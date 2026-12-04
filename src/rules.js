@@ -1,7 +1,7 @@
 export const WEAPONS = [
   { name: 'AK-47', label: 'ШТУРМОВАЯ ВИНТОВКА', damage: 34, rate: .105, magazine: 30, reserve: 120, reload: 2.2, spread: .009, recoil: .018, color: 0x805031 },
   { name: 'M4A1', label: 'ШТУРМОВАЯ ВИНТОВКА', damage: 28, rate: .085, magazine: 30, reserve: 120, reload: 2.0, spread: .006, recoil: .012, color: 0x353f43 },
-  { name: 'USP-S', label: 'ТАКТИЧЕСКИЙ ПИСТОЛЕТ', damage: 43, rate: .24, magazine: 12, reserve: 60, reload: 1.65, spread: .005, recoil: .025, color: 0x272e33 }
+  { name: 'МАКАРОВ ПМ', label: 'ТАКТИЧЕСКИЙ ПИСТОЛЕТ', damage: 43, rate: .24, magazine: 12, reserve: 60, reload: 1.65, spread: .005, recoil: .025, color: 0x272e33 }
 ];
 export const OBSTACLES = [
   { x:-20,z:-13,w:10,d:22,h:8,type:'building' },

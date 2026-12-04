@@ -21,6 +21,8 @@ jobs:
       - run: npm run dist:win
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Validate packaged Windows startup and model loading
+        run: node scripts/smoke-windows.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: Sector-Strike-Windows-x64
@@ -31,4 +33,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="sector-strike-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" "release/Sector-Strike-Windows-x64.exe" --target "$GITHUB_SHA" --title "Sector Strike 1.0 · Windows x64" --notes "Original offline tactical FPS. Download and run Sector-Strike-Windows-x64.exe on Windows 10/11 x64. No installation needed. WASD move, mouse aim, left click shoot, R reload, 1/2/3 weapons, Shift walk, Space jump, Esc pause. Unsigned indie build: Windows SmartScreen may display a warning. Source and licenses included in the repository."
+          gh release create "$TAG" "release/Sector-Strike-Windows-x64.exe" --target "$GITHUB_SHA" --title "Sector Strike 1.1 · Sketchfab model update" --notes "Original offline tactical FPS with CC BY 4.0 Sketchfab gun and SWAT models. Open Models and Authors in the main menu for credits. Download and run Sector-Strike-Windows-x64.exe on Windows 10/11 x64. No installation needed. WASD move, mouse aim, left click shoot, R reload, 1/2/3 weapons, Shift walk, Space jump, Esc pause. Unsigned indie build: Windows SmartScreen may display a warning. Source and licenses included in the repository."

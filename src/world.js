@@ -56,39 +56,4 @@ export function buildWorld(scene){
   for(const z of [-13,10]){const pts=[];for(let i=0;i<=24;i++)pts.push(new THREE.Vector3(-24+i*2,9-Math.sin(i/24*Math.PI)*2,z));const wire=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x393b36}));world.add(wire);}
   return{world,collision,sun};
 }
-export function makeBot(){
-  const root=new THREE.Group(),cloth=mat(0x6a6953),vest=mat(0x303c3a),skin=mat(0xb38c69),black=mat(0x242c2d),scarf=mat(0x9d5140),glass=mat(0x677e7d,.25,.35);
-  box(root,.62,.62,.34,0,1.14,0,cloth);box(root,.65,.45,.4,0,1.17,.015,vest);
-  for(const x of [-.19,0,.19])box(root,.13,.2,.08,x,1.13,-.24,cloth);
-  cylinder(root,.14,.14,.13,0,1.51,0,scarf);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.205,12,10),skin);head.scale.set(.85,1.1,.9);head.position.y=1.71;head.castShadow=true;root.add(head);head.userData.head=true;
-  const helmet=new THREE.Mesh(new THREE.SphereGeometry(.225,12,8,0,Math.PI*2,0,Math.PI*.58),cloth);helmet.position.y=1.76;helmet.castShadow=true;root.add(helmet);helmet.userData.head=true;
-  box(root,.34,.085,.09,0,1.75,-.17,glass).userData.head=true;box(root,.26,.12,.1,0,1.59,-.13,black).userData.head=true;
-  box(root,.7,.1,.36,0,.82,0,black);
-  const legs=[];for(const x of [-.17,.17]){const leg=new THREE.Group();leg.position.set(x,.8,0);box(leg,.23,.66,.25,0,-.33,0,cloth);box(leg,.25,.15,.36,0,-.7,-.045,black);box(leg,.24,.16,.08,0,-.4,-.14,vest);root.add(leg);legs.push(leg);}
-  for(const x of [-.4,.4]){const arm=box(root,.2,.58,.22,x,1.15,-.09,cloth);arm.rotation.x=-.8;box(root,.16,.16,.16,x,.99,-.35,black);}
-  box(root,.12,.14,.58,.15,1.15,-.43,black);box(root,.045,.045,.45,.15,1.17,-.9,black);box(root,.07,.23,.12,.15,1,-.45,black);
-  root.traverse(o=>{if(o.isMesh)o.userData.botRoot=root;});
-  return{root,legs,head};
-}
-export function makeWeapon(index=0){
-  const root=new THREE.Group(),steel=mat(0x303638,.36,.65),dark=mat(0x191e21,.6,.2),wood=mat(index===0?0x855132:0x364143,.7,.1),skin=mat(0x9a8065),glove=mat(0x37433e);
-  if(index<2){
-    box(root,.115,.14,.46,0,0,0,steel);box(root,.105,.095,.33,0,.005,-.38,wood);
-    const barrel=cylinder(root,.023,.023,.43,0,.02,-.75,steel,12);barrel.rotation.x=Math.PI/2;
-    const muzzle=cylinder(root,.034,.034,.09,0,.02,-1,steel);muzzle.rotation.x=Math.PI/2;
-    box(root,.08,.04,.34,0,.09,-.05,dark);box(root,.025,.08,.035,0,.07,-.77,dark);box(root,.075,.035,.05,0,.115,.1,steel);
-    const stock=box(root,.08,.13,.29,0,-.01,.34,wood);stock.rotation.x=-.1;box(root,.1,.18,.04,0,-.02,.48,dark);
-    const grip=box(root,.075,.2,.1,0,-.15,.1,wood);grip.rotation.x=-.25;
-    const mag=box(root,.075,.24,.13,0,-.17,-.12,index===0?steel:dark);mag.rotation.x=.2;
-    if(index===0){const m=box(root,.075,.1,.12,0,-.3,-.09,steel);m.rotation.x=.4;}else{box(root,.14,.02,.27,0,.09,-.36,steel);const sight=cylinder(root,.05,.05,.09,0,.135,-.04,dark);sight.rotation.x=Math.PI/2;}
-  }else{
-    box(root,.105,.115,.33,0,0,-.1,steel);const grip=box(root,.085,.21,.12,0,-.14,.015,dark);grip.rotation.x=-.2;
-    const silencer=cylinder(root,.045,.045,.25,0,.005,-.4,dark);silencer.rotation.x=Math.PI/2;box(root,.025,.025,.025,0,.07,-.24,steel);
-  }
-  const hand=box(root,.14,.13,.16,.035,-.13,.1,glove);hand.rotation.x=-.2;
-  const arm=box(root,.13,.14,.42,.1,-.2,.32,skin);arm.rotation.z=.15;
-  if(index<2){box(root,.13,.12,.21,-.035,-.09,-.36,glove);const a=box(root,.14,.14,.43,-.15,-.2,-.1,skin);a.rotation.y=.5;a.rotation.x=-.35;}
-  const flash=new THREE.Mesh(new THREE.ConeGeometry(.095,.32,6),new THREE.MeshBasicMaterial({color:0xffd388,transparent:true,opacity:.9}));flash.rotation.x=-Math.PI/2;flash.position.set(0,.02,index<2?-1.18:-.64);flash.visible=false;root.add(flash);
-  root.scale.setScalar(.85);return{root,flash};
-}
+export { makeBot, makeWeapon } from './models.js';

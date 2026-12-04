@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#10151b"><title>SECTOR STRIKE — Tactical FPS</title></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#10151b"><title>SECTOR STRIKE — Sketchfab Model Update</title></head>
 <body>
 <div id="app">
   <canvas id="game"></canvas>
@@ -13,7 +13,7 @@
     </header>
     <div id="play-tab" class="tab active">
       <section class="hero">
-        <div class="eyebrow"><span class="live-dot"></span> ТАКТИЧЕСКИЙ ШУТЕР ОТ ПЕРВОГО ЛИЦА <span class="version">V 1.0</span></div>
+        <div class="eyebrow"><span class="live-dot"></span> ТАКТИЧЕСКИЙ ШУТЕР ОТ ПЕРВОГО ЛИЦА <span class="version">V 1.1</span></div>
         <h1>ТОЧНОСТЬ.<br>РЕШАЕТ <em>ВСЁ.</em></h1>
         <p class="hero-description">Один сектор. Пять противников. Твой ход.<br>Займи позицию и доведи раунд до победы.</p>
         <div class="hero-actions"><button id="play" class="primary">НАЧАТЬ ОПЕРАЦИЮ <span>↗</span></button><button id="practice" class="secondary" title="Тренировка без ответного огня">+ <span>ТИР</span></button></div>
@@ -28,7 +28,7 @@
     </div>
     <section id="armory-tab" class="tab content-tab"><div class="eyebrow">СНАРЯЖЕНИЕ ОПЕРАТИВНИКА</div><h2>ВЫБЕРИ СВОЙ <em>АРГУМЕНТ.</em></h2><p>Всё оружие доступно с первого раунда. Переключайся клавишами 1 / 2 / 3.</p><div id="weapon-cards" class="weapon-cards"></div><button class="primary back-play">К ОПЕРАЦИИ ↗</button></section>
     <section id="guide-tab" class="tab content-tab"><div class="eyebrow">БРИФИНГ</div><h2>ЗНАЙ СВОЙ <em>СЕКТОР.</em></h2><div class="guide-grid"><article><b>01 / ЗАДАЧА</b><h3>Зачисти квартал</h3><p>Ликвидируй 5 противников за 2 минуты. Победа в пяти раундах завершает операцию. Следи за здоровьем и используй укрытия.</p></article><article><b>02 / УПРАВЛЕНИЕ</b><p><kbd>W A S D</kbd> Передвижение<br><kbd>МЫШЬ</kbd> Обзор · ЛКМ — огонь<br><kbd>ПКМ</kbd> Прицеливание<br><kbd>R</kbd> Перезарядка · <kbd>1 2 3</kbd> Оружие<br><kbd>SHIFT</kbd> Тихий шаг · <kbd>SPACE</kbd> Прыжок<br><kbd>ESC</kbd> Пауза · <kbd>M</kbd> Звук</p></article><article><b>03 / ТАКТИКА</b><h3>Не стой на открытом</h3><p>Стреляй короткими очередями. Прицеливание снижает разброс. Попадание в голову наносит повышенный урон. Красные точки на радаре — противники.</p></article></div><button class="primary back-play">Я ГОТОВ ↗</button></section>
-    <footer><span><span class="live-dot"></span> ЛОКАЛЬНАЯ СЕССИЯ ГОТОВА</span><span>ОРИГИНАЛЬНЫЙ ИНДИ-ПРОТОТИП <i> / </i> НЕ СВЯЗАН С VALVE</span><span>WASD <span class="footer-arrow">↗</span> LET’S PLAY.</span></footer>
+    <footer><span><span class="live-dot"></span> ЛОКАЛЬНАЯ СЕССИЯ ГОТОВА</span><span>НЕ СВЯЗАН С VALVE <i> / </i> <button id="credits-open">МОДЕЛИ И АВТОРЫ ↗</button></span><span>WASD <span class="footer-arrow">↗</span> LET’S PLAY.</span></footer>
   </main>
   <section id="hud" class="hidden">
     <div class="top-hud"><div class="team-score"><span>ОПЕРАТИВНИК</span><b id="player-score">0</b></div><div class="round-center"><div id="round-label">РАУНД 01</div><strong id="timer">2:00</strong></div><div class="team-score enemy"><b id="enemy-score">0</b><span>ПРОТИВНИК</span></div></div>
@@ -41,8 +41,9 @@
   </section>
   <div id="pause" class="overlay hidden"><div class="dialog"><span class="eyebrow">ТАКТИЧЕСКАЯ ПАУЗА</span><h2>ПЕРЕДЫШКА.</h2><p>Нажми «Продолжить», чтобы вернуться в сектор.</p><button id="resume" class="primary">ПРОДОЛЖИТЬ ↗</button><button id="restart" class="outline">НАЧАТЬ ЗАНОВО</button><button id="leave" class="text-button">В ГЛАВНОЕ МЕНЮ</button></div></div>
   <div id="settings" class="overlay hidden"><div class="dialog"><span class="eyebrow">НАСТРОЙКИ</span><h2>ПОД СЕБЯ.</h2><label>Чувствительность мыши <output id="sensitivity-value">1.0</output><input id="sensitivity" type="range" min="0.3" max="2.5" step="0.1" value="1"></label><label>Громкость <output id="volume-value">60%</output><input id="volume" type="range" min="0" max="100" value="60"></label><label class="check-label"><input id="shadows" type="checkbox" checked> Динамические тени</label><button id="settings-close" class="primary">СОХРАНИТЬ ↗</button></div></div>
-  <div id="loading" class="overlay hidden"><div class="dialog"><span class="eyebrow">ОПЕРАЦИЯ 001</span><h2>ВХОД В СЕКТОР…</h2><p>Подготовка карты и снаряжения</p></div></div>
-  <div id="error" class="overlay hidden"><div class="dialog"><h2>НУЖЕН WEBGL 2</h2><p id="error-message"></p><button onclick="location.reload()" class="primary">ПОПРОБОВАТЬ СНОВА</button></div></div>
+  <div id="credits" class="overlay hidden"><div class="dialog credits-dialog"><span class="eyebrow">SKETCHFAB / CC BY 4.0</span><h2>МОДЕЛИ И АВТОРЫ.</h2><p>Оружие и бойцы заменены моделями со Sketchfab. Оригинальные работы распространяются по Creative Commons Attribution 4.0.</p><ul><li><b>AK-47 и руки:</b> Cristian David Duque Camacho (DuqueCD7)<small>FPS Character Animation Pack Ak-47</small></li><li><b>M4A1:</b> bobeer<small>Assault rifle M4A1</small></li><li><b>Пистолет Макарова:</b> Martin Trafas<small>Makarov PM</small></li><li><b>Боец S.W.A.T.:</b> SpatialNeglect / Mateusz Woliński<small>S.W.A.T. Operator</small></li></ul><p>Анимации: fauze, vadimfedenko, Appsbypaulhamilton, merks11, roffa. Элементы экипировки: ErhanMatur, Bzovius, SrGeneroso, shedmon, Albin, Mayess.</p><p>GLB-копии: nikolajevs/DPILS на GitHub. Масштаб, ориентация, позы и игровые хитбоксы адаптированы для Sector Strike. Лицензия: creativecommons.org/licenses/by/4.0/</p><p class="credits-note">Полные ссылки, авторство и список изменений включены в models/ATTRIBUTION.md и доступны ниже.</p><pre id="credits-full">Загрузка полного списка…</pre><button id="credits-close" class="primary">ЗАКРЫТЬ ↗</button></div></div>
+  <div id="loading" class="overlay hidden"><div class="dialog"><span class="eyebrow">ОПЕРАЦИЯ 001</span><h2>ВХОД В СЕКТОР…</h2><p>Загрузка моделей Sketchfab и подготовка снаряжения</p></div></div>
+  <div id="error" class="overlay hidden"><div class="dialog"><h2>ОШИБКА ЗАГРУЗКИ</h2><p id="error-message"></p><button onclick="location.reload()" class="primary">ПОПРОБОВАТЬ СНОВА</button></div></div>
 </div>
 <script type="module" src="/src/main.js"></script>
 </body></html>

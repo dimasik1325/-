@@ -1,0 +1,46 @@
+[
+  {
+    "file": "ak47.glb",
+    "title": "FPS Character Animation Pack Ak-47",
+    "author": "Cristian David Duque Camacho (https://sketchfab.com/DuqueCD7)",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://sketchfab.com/3d-models/fps-character-animation-pack-ak-47-b95778a564094fc3a49d1d6a3b6a30ab",
+    "mirror": "https://github.com/nikolajevs/DPILS/blob/f877b744f4072520a4832fb845cf11f061a5d5a1/models/fp_ak47.glb",
+    "sha256": "e40f6153363fb1024374efb74d7dca725730755c45d7ac338af42de2b09a5546",
+    "bytes": 3872408
+  },
+  {
+    "file": "m4a1.glb",
+    "title": "Assault rifle M4A1",
+    "author": "bobeer (https://sketchfab.com/bobeer)",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://sketchfab.com/3d-models/assault-rifle-m4a1-1b858701dd7142d9b82bbe3fd121a97b",
+    "mirror": "https://github.com/nikolajevs/DPILS/blob/f877b744f4072520a4832fb845cf11f061a5d5a1/models/fp_m4.glb",
+    "sha256": "fd99510f4cfd6856e993b7a7fd5b382a12e82b62b8b567e560d1832ae9cdad8e",
+    "bytes": 2134644
+  },
+  {
+    "file": "makarov.glb",
+    "title": "Makarov PM",
+    "author": "Martin Trafas (https://sketchfab.com/Bexxie)",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://sketchfab.com/3d-models/makarov-pm-dbf03ce95c834cb7b07edba799dcd46a",
+    "mirror": "https://github.com/nikolajevs/DPILS/blob/f877b744f4072520a4832fb845cf11f061a5d5a1/models/fp_pistol.glb",
+    "sha256": "431b7d251ae51146f0f2f314af9fc4c9993aeceb6f9b8e5ad250b70f72000cb7",
+    "bytes": 625028
+  },
+  {
+    "file": "swat.glb",
+    "title": "S.W.A.T. Operator",
+    "author": "Mateusz Woli\u0144ski (https://sketchfab.com/jeandiz)",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://sketchfab.com/3d-models/swat-operator-9e82fabf26194896b5ad4a364d864eab",
+    "mirror": "https://github.com/nikolajevs/DPILS/blob/f877b744f4072520a4832fb845cf11f061a5d5a1/models/Soldier.glb",
+    "sha256": "95c5828c5ef2696257780d8de7778c84008b36816694755e01b5e6ad6291bc7d",
+    "bytes": 2539780
+  }
+]

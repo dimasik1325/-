@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { WEAPONS, OBSTACLES, moveSlide, findPath, applyDamage, formatTime } from './rules.js';
 import { buildWorld, makeBot, makeWeapon } from './world.js';
 import { AudioEngine } from './audio.js';
+import { loadModels, modelsReady } from './models.js';
 const $=id=>document.getElementById(id),show=id=>$(id).classList.remove('hidden'),hide=id=>$(id).classList.add('hidden');
 const safeLoad=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
 const save=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
@@ -26,7 +27,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dat
 document.querySelectorAll('.back-play').forEach(b=>b.onclick=()=>selectTab('play'));
 $('map-info').onclick=()=>selectTab('guide');
 document.querySelectorAll('[data-difficulty]').forEach(b=>b.onclick=()=>{difficulty=b.dataset.difficulty;document.querySelectorAll('[data-difficulty]').forEach(e=>e.classList.toggle('selected',e===b));});
-$('weapon-cards').innerHTML=WEAPONS.map((w,i)=>`<article class="weapon-card"><span class="card-label">0${i+1} / ${w.label}</span><div class="weapon-drawing"><svg viewBox="0 0 300 100" fill="none" aria-label="${w.name}"><path d="${i===2?'M80 22H205V44H145L138 85H107L111 42H80Z M205 29H255V38H205':'M18 30H72L86 22H166V29H214V34H280V40H212V48H153L147 80H128L123 48H110L103 70H90L92 47H70L22 58Z'}" fill="#77858d"/><path d="M84 28H147V43H84Z" fill="${i===0?'#98643f':'#424e55'}"/><path d="M20 94H280" stroke="#ffffff20"/></svg></div><h3>${w.name}</h3><p>${i===0?'Мощь и характер. Для уверенной руки.':i===1?'Контроль очереди. Хирургическая точность.':'Последний аргумент. Тихий и надёжный.'}</p><div class="spec"><span>УРОН</span><b>${w.damage}</b></div><div class="spec"><span>МАГАЗИН</span><b>${w.magazine} / ${w.reserve}</b></div><div class="spec"><span>ПЕРЕЗАРЯДКА</span><b>${w.reload} СЕК</b></div></article>`).join('');
+$('weapon-cards').innerHTML=WEAPONS.map((w,i)=>`<article class="weapon-card"><span class="card-label">0${i+1} / ${w.label}</span><div class="weapon-drawing"><svg viewBox="0 0 300 100" fill="none" aria-label="${w.name}"><path d="${i===2?'M80 22H205V44H145L138 85H107L111 42H80Z M205 29H255V38H205':'M18 30H72L86 22H166V29H214V34H280V40H212V48H153L147 80H128L123 48H110L103 70H90L92 47H70L22 58Z'}" fill="#77858d"/><path d="M84 28H147V43H84Z" fill="${i===0?'#98643f':'#424e55'}"/><path d="M20 94H280" stroke="#ffffff20"/></svg></div><h3>${w.name}</h3><p>${i===0?'Мощь и характер. Для уверенной руки.':i===1?'Контроль очереди. Хирургическая точность.':'Компактный пистолет Макарова. Надёжный резерв.'}</p><div class="spec"><span>УРОН</span><b>${w.damage}</b></div><div class="spec"><span>МАГАЗИН</span><b>${w.magazine} / ${w.reserve}</b></div><div class="spec"><span>ПЕРЕЗАРЯДКА</span><b>${w.reload} СЕК</b></div></article>`).join('');
 function applySettings(){$('sensitivity').value=settings.sensitivity;$('sensitivity-value').value=Number(settings.sensitivity).toFixed(1);$('volume').value=settings.volume;$('volume-value').value=`${settings.volume}%`;$('shadows').checked=settings.shadows;audio.volume=settings.volume/100;if(renderer)renderer.shadowMap.enabled=settings.shadows;}
 applySettings();
 $('settings-open').onclick=()=>show('settings');
@@ -44,16 +45,18 @@ function init(){
   window.addEventListener('resize',()=>{if(!renderer)return;renderer.setSize(innerWidth,innerHeight);camera.aspect=gunCamera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();gunCamera.updateProjectionMatrix();});
 }
 function resetRound(){
-  bots.forEach(b=>{scene.remove(b.root);b.root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});});
+  bots.forEach(b=>{scene.remove(b.root);b.dispose?.();});
   bots=[];for(let i=0;i<5;i++){const bot=makeBot();const spawn=[[-20,-26],[-1,-25],[20,-27],[-20,1],[10,-13]][i];Object.assign(bot,{health:100,index:i,alive:true,path:[],pathTimer:i*.2,fireTimer:1+i*.24,death:0});bot.root.position.set(spawn[0],0,spawn[1]);scene.add(bot.root);bots.push(bot);}
   Object.assign(player,{x:0,z:24,y:1.68,yaw:0,pitch:0,vy:0,health:100,armor:100});
   inventory=WEAPONS.map(w=>({ammo:w.magazine,reserve:w.reserve}));reloadTime=0;recoil=0;roundTime=120;roundEnd=0;gameFinished=false;shooting=false;aiming=false;
   hide('round-banner');hide('reload-indicator');$('kill-feed').innerHTML='';switchWeapon(0);updateHUD();
   toast(practice?'ТИР · Боты не стреляют. Отработай точность.':'ОПЕРАЦИЯ НАЧАЛАСЬ · Ликвидируй 5 противников',3500);
 }
-function startGame(isPractice=false){
+let starting=false;
+async function startGame(isPractice=false){
+  if(starting)return; starting=true;
   practice=isPractice;audio.init();
-  try{if(!renderer)init();}catch(e){$('error-message').textContent=`Не удалось запустить 3D: ${e.message}. Включи аппаратное ускорение в браузере или используй Windows-сборку.`;show('error');return;}
+  try{if(!modelsReady())show('loading');await loadModels();if(!renderer)init();}catch(e){$('error-message').textContent=`Не удалось загрузить игру: ${e.message}. Проверь целостность файлов и поддержку WebGL 2.`;show('error');return;}finally{hide('loading');starting=false;}
   rounds={player:0,enemy:0,number:1};resetRound();state='playing';hide('menu');hide('pause');show('hud');
   requestLock();lastTime=performance.now();if(!rafStarted){rafStarted=true;requestAnimationFrame(frame);}
 }
@@ -91,7 +94,7 @@ function shot(){
   inv.ammo--;shootCooldown=w.rate;audio.shot(weaponIndex);recoil=Math.min(.13,recoil+w.recoil);flashTime=.045;
   const moving=keys.has('KeyW')||keys.has('KeyA')||keys.has('KeyS')||keys.has('KeyD');const spread=w.spread*(aiming?.28:1)*(moving?2.4:1);
   camera.getWorldDirection(direction);direction.x+=(Math.random()-.5)*spread;direction.y+=(Math.random()-.5)*spread;direction.normalize();ray.set(camera.position,direction);ray.far=100;
-  const targets=[...world.collision,...bots.filter(b=>b.alive).map(b=>b.root)];const hits=ray.intersectObjects(targets,true);const hit=hits[0];const to=hit?hit.point:camera.position.clone().addScaledVector(direction,80);
+  const targets=[...world.collision,...bots.filter(b=>b.alive).flatMap(b=>b.hitboxes||[b.root])];const hits=ray.intersectObjects(targets,true);const hit=hits[0];const to=hit?hit.point:camera.position.clone().addScaledVector(direction,80);
   const from=new THREE.Vector3(.3,-.2,-.8).applyQuaternion(camera.quaternion).add(camera.position);tracer(from,to);
   if(hit?.object.userData.botRoot){
     const bot=bots.find(b=>b.root===hit.object.userData.botRoot);const head=!!hit.object.userData.head;bot.health-=w.damage*(head?3:1);hitTime=.13;$('hitmarker').style.color=head?'#f5a34b':'#fff';audio.hit(head);
@@ -124,6 +127,7 @@ function botUpdate(bot,dt){
       if(Math.random()<chance){const hit=applyDamage(player.health,player.armor,difficulty==='hard'?20:15);Object.assign(player,hit);damageTime=.35;updateHUD();if(player.health<=0)endRound(false);}
     }
   }
+  bot.animate?.(dt,moving);
   bot.legs.forEach((leg,i)=>leg.rotation.x=moving?Math.sin(walkTime*9+bot.index+i*Math.PI)*.5:0);
 }
 function radar(){
@@ -157,4 +161,13 @@ function update(dt){
 }
 function frame(now){const dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;if(state==='playing')update(dt);if(state!=='menu'&&renderer){renderer.clear();renderer.render(scene,camera);renderer.clearDepth();if(player.health>0)renderer.render(gunScene,gunCamera);}requestAnimationFrame(frame);}
 // Explicit opt-in harness for automated WebGL smoke tests; not enabled in normal games.
-if(new URLSearchParams(location.search).has('test'))window.sectorTest={start:()=>{testDriving=true;startGame(true);state='playing';hide('pause');},tick:(seconds)=>{for(let t=0;t<seconds;t+=.016)update(.016);},snapshot:()=>({state,alive:bots.filter(b=>b.alive).length,bots:bots.length,health:player.health,ammo:inventory[weaponIndex].ammo,position:{x:player.x,z:player.z},round:rounds.number}),shoot:()=>{shootCooldown=0;shot();},reload,aimAtBot:(i=0)=>{const b=bots[i];player.x=b.root.position.x;player.z=b.root.position.z+4;player.yaw=0;player.pitch=0;},win:()=>endRound(true),pause};
+if(new URLSearchParams(location.search).has('test'))window.sectorTest={start:async()=>{testDriving=true;await startGame(true);state='playing';hide('pause');},tick:(seconds)=>{for(let t=0;t<seconds;t+=.016)update(.016);},snapshot:()=>({state,modelsLoaded:modelsReady(),importedBots:bots.filter(b=>b.imported).length,importedWeapons:weapons.filter(w=>w.imported).length,alive:bots.filter(b=>b.alive).length,bots:bots.length,health:player.health,ammo:inventory[weaponIndex].ammo,position:{x:player.x,z:player.z},round:rounds.number}),shoot:()=>{shootCooldown=0;shot();},reload,aimAtBot:(i=0)=>{const b=bots[i];player.x=b.root.position.x;player.z=b.root.position.z+4;player.yaw=0;player.pitch=0;},win:()=>endRound(true),pause};
+
+// Warm the local model cache while the player reads the main menu.
+loadModels().catch(()=>{});
+
+$('credits-open').onclick=()=>show('credits');
+$('credits-close').onclick=()=>hide('credits');
+// Vite bundles the complete offline license notice as text, including in Electron file:// mode.
+import creditNotice from '../public/models/ATTRIBUTION.md?raw';
+$('credits-full').textContent=creditNotice;
