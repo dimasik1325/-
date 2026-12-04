@@ -4,7 +4,15 @@
 
 ## Скачать Windows .exe
 
-Откройте [Releases](https://github.com/dimasik1325/-/releases) и найдите релиз **Sector Strike 1.0 · Windows x64**. В Assets скачайте **Sector-Strike-Windows-x64.exe**.
+**[Скачать Sector-Strike-Windows-x64.exe](https://github.com/dimasik1325/-/releases/download/sector-strike-4/Sector-Strike-Windows-x64.exe)** · [Страница релиза](https://github.com/dimasik1325/-/releases/tag/sector-strike-4)
+
+Размер: 111 741 431 байт (~112 МБ). SHA-256, опубликованный GitHub:
+
+```text
+92dadbc2265efdce86cb4fdc490b8d31812b016e9746baeb8893c4dad9599387
+```
+
+[Успешная Windows-сборка в GitHub Actions](https://github.com/dimasik1325/-/actions/runs/47436878406) из коммита `d740853`. Сам запуск на Windows в среде разработки не проверялся. Обратное скачивание бинарника в Linux-среду ограничено сетевым доступом; используйте прямую ссылку GitHub выше.
 
 - Windows 10/11, x64, видеокарта с поддержкой WebGL 2, рекомендуется 4 ГБ ОЗУ.
 - Portable-сборка: запустите `.exe`, установка и интернет для игры не нужны.
@@ -62,3 +70,11 @@ npm run dist:win    # на Windows: portable .exe в release/
 ## Ограничения прототипа
 
 Нет сетевого мультиплеера, Steam, матчмейкинга, покупки оружия, закладки бомбы и ресурсов оригинальной CS 2. Модели low-poly. Обложка меню — иллюстрация, не скриншот геймплея. Sketchfab недоступен из среды разработки, поэтому сторонние модели без проверенной лицензии не использованы.
+
+## Проведённые проверки
+
+- `npm test`: 9/9 тестов прошли.
+- `npm run build`: production-сборка прошла.
+- Headless Chromium / WebGL 2: меню, арсенал, инструкция, старт сцены, расход патронов, перезарядка, следующий раунд, возврат в меню — успешно; ошибок JavaScript нет.
+- Дополнительный браузерный сценарий: движение WASD, смена оружия, урон и уничтожение бота, завершение матча до 5 побед — успешно.
+- GitHub Actions / Windows: `npm ci`, тесты, упаковка portable `.exe`, загрузка артефакта и публикация релиза — успешно.
