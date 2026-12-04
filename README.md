@@ -4,7 +4,15 @@
 
 ## Скачать Windows .exe
 
-**[Скачать последнюю Windows-сборку .exe](https://github.com/dimasik1325/-/releases/latest/download/Sector-Strike-Windows-x64.exe)** · [Релизы](https://github.com/dimasik1325/-/releases)
+**[Скачать Sector Strike 1.1 для Windows (.exe)](https://github.com/dimasik1325/-/releases/download/sector-strike-5/Sector-Strike-Windows-x64.exe)** · [Релиз 1.1](https://github.com/dimasik1325/-/releases/tag/sector-strike-5)
+
+119 498 684 байт (~120 МБ). SHA-256, опубликованный GitHub:
+
+```text
+36c490315c2ec5cf1aac3a5ce7faf600817054b0ec3e24314200f2617e5c05a6
+```
+
+[Сборка и автоматический запуск на Windows прошли успешно](https://github.com/dimasik1325/-/actions/runs/47439161545), исходный коммит `8809a7e`.
 
 ## Обновление 1.1 — модели со Sketchfab
 
@@ -78,3 +86,15 @@ npm run dist:win    # на Windows: portable .exe в release/
 - Headless Chromium / WebGL 2: меню, арсенал, инструкция, старт сцены, расход патронов, перезарядка, следующий раунд, возврат в меню — успешно; ошибок JavaScript нет.
 - Дополнительный браузерный сценарий: движение WASD, смена оружия, урон и уничтожение бота, завершение матча до 5 побед — успешно.
 - GitHub Actions / Windows: перед публикацией новой сборки запускает упакованное приложение через `scripts/smoke-windows.cjs`. Проверяются запуск через `file://`, загрузка моделей, WebGL, пять импортированных ботов, три оружия и перезарядка. Релиз публикуется только при успехе.
+
+### Повторить браузерный smoke-test
+
+При запущенном `npm run dev` в другом терминале:
+
+```sh
+npm install --no-save playwright
+npx playwright install chromium
+node tests/browser-smoke.mjs
+```
+
+Тест проверяет титры, загрузку четырёх GLB, импортированные модели оружия и ботов, движение, смену оружия, патроны/перезарядку, попадания и полный матч. Можно задать `BASE_URL` и `CHROMIUM_EXECUTABLE`. Для медленного программного WebGL используется детерминированный тестовый шаг; в обычной игре тестовый интерфейс не включён.
