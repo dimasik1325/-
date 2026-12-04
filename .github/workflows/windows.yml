@@ -1,0 +1,34 @@
+name: Build Sector Strike for Windows
+on:
+  push:
+    branches: ['arena/255d46f5-repo']
+    paths-ignore: ['README.md', 'tests/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sector-Strike-Windows-x64
+          path: release/Sector-Strike-Windows-x64.exe
+      - name: Publish downloadable Windows game
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="sector-strike-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "release/Sector-Strike-Windows-x64.exe" --target "$GITHUB_SHA" --title "Sector Strike 1.0 · Windows x64" --notes "Original offline tactical FPS. Download and run Sector-Strike-Windows-x64.exe on Windows 10/11 x64. No installation needed. WASD move, mouse aim, left click shoot, R reload, 1/2/3 weapons, Shift walk, Space jump, Esc pause. Unsigned indie build: Windows SmartScreen may display a warning. Source and licenses included in the repository."

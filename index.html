@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#10151b"><title>SECTOR STRIKE — Tactical FPS</title></head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+  <main id="menu" class="screen">
+    <div class="menu-backdrop"></div><div class="noise"></div>
+    <header class="header">
+      <a class="brand" href="#" aria-label="Sector Strike"><span class="brand-mark">S<span>╱</span></span><span>SECTOR<strong>STRIKE</strong></span></a>
+      <nav><button class="nav-button active" data-tab="play">ИГРАТЬ</button><button class="nav-button" data-tab="armory">АРСЕНАЛ</button><button class="nav-button" data-tab="guide">КАК ИГРАТЬ</button></nav>
+      <button id="settings-open" class="profile"><span class="avatar">◈</span><span>ОПЕРАТИВНИК<small>ЛОКАЛЬНЫЙ ПРОФИЛЬ</small></span><span class="gear">⚙</span></button>
+    </header>
+    <div id="play-tab" class="tab active">
+      <section class="hero">
+        <div class="eyebrow"><span class="live-dot"></span> ТАКТИЧЕСКИЙ ШУТЕР ОТ ПЕРВОГО ЛИЦА <span class="version">V 1.0</span></div>
+        <h1>ТОЧНОСТЬ.<br>РЕШАЕТ <em>ВСЁ.</em></h1>
+        <p class="hero-description">Один сектор. Пять противников. Твой ход.<br>Займи позицию и доведи раунд до победы.</p>
+        <div class="hero-actions"><button id="play" class="primary">НАЧАТЬ ОПЕРАЦИЮ <span>↗</span></button><button id="practice" class="secondary" title="Тренировка без ответного огня">+ <span>ТИР</span></button></div>
+        <div class="local-note"><span>●</span> БЕЗ СЕТИ <i></i> БЕЗ РЕГИСТРАЦИИ <i></i> ТОЛЬКО ТВОЙ СКИЛЛ</div>
+      </section>
+      <aside class="operation-label"><span>ОПЕРАЦИЯ 001</span><strong>ПЫЛЬНЫЙ<br>КВАРТАЛ</strong><div>35° 12′ N &nbsp; 04° 08′ E</div></aside>
+      <section class="dashboard">
+        <button class="map-card" id="map-info"><div class="map-thumbnail"><div class="map-shape shape1"></div><div class="map-shape shape2"></div><div class="map-shape shape3"></div><span class="site-a">A</span><span class="map-pin">↗</span></div><div><span class="card-label">ТЕКУЩАЯ КАРТА</span><h3>Пыльный квартал <span>↗</span></h3><p>Ближний Восток · Дневная операция</p></div></button>
+        <div class="mode-card"><span class="card-label">РЕЖИМ ОПЕРАЦИИ</span><h3>Ликвидация <span class="tag">PVE</span></h3><p>1 против 5 ботов · До 5 побед</p><div class="difficulty"><span>СЛОЖНОСТЬ</span><button data-difficulty="easy">ЛЕГКО</button><button class="selected" data-difficulty="normal">НОРМАЛЬНО</button><button data-difficulty="hard">СЛОЖНО</button></div></div>
+        <div class="record-card"><span class="card-label">ТВОЯ СТАТИСТИКА</span><div class="record-values"><div><strong id="stat-kills">0</strong><small>ЛИКВИДАЦИЙ</small></div><div><strong id="stat-wins">0</strong><small>ПОБЕД</small></div><span class="rank-badge" aria-label="Ранг новобранец"></span></div></div>
+      </section>
+    </div>
+    <section id="armory-tab" class="tab content-tab"><div class="eyebrow">СНАРЯЖЕНИЕ ОПЕРАТИВНИКА</div><h2>ВЫБЕРИ СВОЙ <em>АРГУМЕНТ.</em></h2><p>Всё оружие доступно с первого раунда. Переключайся клавишами 1 / 2 / 3.</p><div id="weapon-cards" class="weapon-cards"></div><button class="primary back-play">К ОПЕРАЦИИ ↗</button></section>
+    <section id="guide-tab" class="tab content-tab"><div class="eyebrow">БРИФИНГ</div><h2>ЗНАЙ СВОЙ <em>СЕКТОР.</em></h2><div class="guide-grid"><article><b>01 / ЗАДАЧА</b><h3>Зачисти квартал</h3><p>Ликвидируй 5 противников за 2 минуты. Победа в пяти раундах завершает операцию. Следи за здоровьем и используй укрытия.</p></article><article><b>02 / УПРАВЛЕНИЕ</b><p><kbd>W A S D</kbd> Передвижение<br><kbd>МЫШЬ</kbd> Обзор · ЛКМ — огонь<br><kbd>ПКМ</kbd> Прицеливание<br><kbd>R</kbd> Перезарядка · <kbd>1 2 3</kbd> Оружие<br><kbd>SHIFT</kbd> Тихий шаг · <kbd>SPACE</kbd> Прыжок<br><kbd>ESC</kbd> Пауза · <kbd>M</kbd> Звук</p></article><article><b>03 / ТАКТИКА</b><h3>Не стой на открытом</h3><p>Стреляй короткими очередями. Прицеливание снижает разброс. Попадание в голову наносит повышенный урон. Красные точки на радаре — противники.</p></article></div><button class="primary back-play">Я ГОТОВ ↗</button></section>
+    <footer><span><span class="live-dot"></span> ЛОКАЛЬНАЯ СЕССИЯ ГОТОВА</span><span>ОРИГИНАЛЬНЫЙ ИНДИ-ПРОТОТИП <i> / </i> НЕ СВЯЗАН С VALVE</span><span>WASD <span class="footer-arrow">↗</span> LET’S PLAY.</span></footer>
+  </main>
+  <section id="hud" class="hidden">
+    <div class="top-hud"><div class="team-score"><span>ОПЕРАТИВНИК</span><b id="player-score">0</b></div><div class="round-center"><div id="round-label">РАУНД 01</div><strong id="timer">2:00</strong></div><div class="team-score enemy"><b id="enemy-score">0</b><span>ПРОТИВНИК</span></div></div>
+    <div class="radar-panel"><canvas id="radar" width="200" height="200"></canvas><span>ПЫЛЬНЫЙ КВАРТАЛ</span></div>
+    <div id="kill-feed"></div><div id="crosshair"><i></i><i></i><i></i><i></i></div><div id="hitmarker">╳</div><div id="damage-overlay"></div>
+    <div id="round-banner" class="hidden"><span id="banner-eyebrow">СЕКТОР ЗАЧИЩЕН</span><h2 id="banner-title">РАУНД ВЫИГРАН</h2><p id="banner-subtitle"></p></div>
+    <div id="reload-indicator" class="hidden">ПЕРЕЗАРЯДКА <div><i></i></div></div>
+    <div class="bottom-hud"><div class="health-panel"><span class="health-icon">✚</span><strong id="health">100</strong><div class="health-line"><i id="health-bar"></i></div><span class="armor-icon">◇</span><b id="armor">100</b></div><div class="alive-panel"><span id="alive-count">5</span> ПРОТИВНИКОВ <small>WASD ДВИЖЕНИЕ &nbsp; R ПЕРЕЗАРЯДКА &nbsp; ESC ПАУЗА</small></div><div class="ammo-panel"><span id="weapon-name">AK-47</span><div><strong id="ammo">30</strong><span> / </span><b id="reserve">120</b></div><small>1 &nbsp; АК-47 &nbsp;&nbsp; 2 &nbsp; M4 &nbsp;&nbsp; 3 &nbsp; ПИСТОЛЕТ</small></div></div>
+    <div id="game-toast"></div>
+  </section>
+  <div id="pause" class="overlay hidden"><div class="dialog"><span class="eyebrow">ТАКТИЧЕСКАЯ ПАУЗА</span><h2>ПЕРЕДЫШКА.</h2><p>Нажми «Продолжить», чтобы вернуться в сектор.</p><button id="resume" class="primary">ПРОДОЛЖИТЬ ↗</button><button id="restart" class="outline">НАЧАТЬ ЗАНОВО</button><button id="leave" class="text-button">В ГЛАВНОЕ МЕНЮ</button></div></div>
+  <div id="settings" class="overlay hidden"><div class="dialog"><span class="eyebrow">НАСТРОЙКИ</span><h2>ПОД СЕБЯ.</h2><label>Чувствительность мыши <output id="sensitivity-value">1.0</output><input id="sensitivity" type="range" min="0.3" max="2.5" step="0.1" value="1"></label><label>Громкость <output id="volume-value">60%</output><input id="volume" type="range" min="0" max="100" value="60"></label><label class="check-label"><input id="shadows" type="checkbox" checked> Динамические тени</label><button id="settings-close" class="primary">СОХРАНИТЬ ↗</button></div></div>
+  <div id="loading" class="overlay hidden"><div class="dialog"><span class="eyebrow">ОПЕРАЦИЯ 001</span><h2>ВХОД В СЕКТОР…</h2><p>Подготовка карты и снаряжения</p></div></div>
+  <div id="error" class="overlay hidden"><div class="dialog"><h2>НУЖЕН WEBGL 2</h2><p id="error-message"></p><button onclick="location.reload()" class="primary">ПОПРОБОВАТЬ СНОВА</button></div></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body></html>

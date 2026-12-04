@@ -1,0 +1,12 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { blocked, moveSlide, findPath, applyDamage, formatTime, OBSTACLES, WEAPONS } from '../src/rules.js';
+test('spawn and bot spawns are walkable',()=>{for(const [x,z] of [[0,24],[-20,-26],[-1,-25],[20,-27],[-20,1],[10,-13]])assert.equal(blocked(x,z),false,`${x}, ${z}`);});
+test('buildings and boundaries block movement',()=>{for(const o of OBSTACLES)assert.ok(blocked(o.x,o.z));assert.ok(blocked(25,0));assert.ok(blocked(0,30));});
+test('movement cannot tunnel through buildings',()=>{const p={x:-7,z:12};moveSlide(p,0,-28);assert.ok(p.z>=4.38);assert.equal(blocked(p.x,p.z),false);});
+test('diagonal movement slides around walls',()=>{const p={x:-1,z:0};moveSlide(p,-4,3);assert.ok(p.z>2);assert.ok(p.x>-3);});
+test('pathfinding routes around central obstacles',()=>{const p=findPath({x:-1,z:-25},{x:0,z:24});assert.ok(p.length>10);for(const point of p)assert.equal(blocked(point.x,point.z,.55),false);const end=p.at(-1);assert.ok(Math.hypot(end.x,end.z-24)<3);});
+test('every bot can reach the player spawn',()=>{for(const [x,z] of [[-20,-26],[-1,-25],[20,-27],[-20,1],[10,-13]]){const p=findPath({x,z},{x:0,z:24});assert.ok(p.length>0);const end=p.at(-1);assert.ok(Math.hypot(end.x,end.z-24)<3,JSON.stringify({x,z,end}));}});
+test('armor absorbs damage but never heals',()=>{assert.deepEqual(applyDamage(100,100,20),{health:89,armor:91});assert.deepEqual(applyDamage(10,0,40),{health:0,armor:0});assert.deepEqual(applyDamage(100,2,20),{health:82,armor:0});});
+test('round timer clamps and zero-pads',()=>{assert.equal(formatTime(120),'2:00');assert.equal(formatTime(9.1),'0:10');assert.equal(formatTime(-5),'0:00');});
+test('all weapons have valid magazines and timings',()=>{assert.equal(WEAPONS.length,3);for(const w of WEAPONS){assert.ok(w.magazine>0);assert.ok(w.reload>0);assert.ok(w.rate>0);assert.ok(w.reserve>=w.magazine);}});
