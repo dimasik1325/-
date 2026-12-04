@@ -1,0 +1,48 @@
+name: Build Windows game
+on:
+  push:
+    branches: ["arena/a82dc013-repo"]
+    paths: ["godot/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot and Windows export templates
+        shell: pwsh
+        run: |
+          $v = "4.4.1-stable"
+          Invoke-WebRequest "https://github.com/godotengine/godot/releases/download/$v/Godot_v${v}_win64.exe.zip" -OutFile godot.zip
+          Expand-Archive godot.zip -DestinationPath godot-bin
+          Invoke-WebRequest "https://github.com/godotengine/godot/releases/download/$v/Godot_v${v}_export_templates.tpz" -OutFile templates.zip
+          Expand-Archive templates.zip -DestinationPath export-templates
+          New-Item -ItemType Directory -Force "$env:APPDATA/Godot/export_templates/$v" | Out-Null
+          Copy-Item "export-templates/templates/*" "$env:APPDATA/Godot/export_templates/$v" -Recurse -Force
+      - name: Import and export native Windows game
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path 'godot-bin/*.exe').Path
+          & $exe --headless --path godot --editor --import --quit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force build | Out-Null
+          & $exe --headless --path godot --export-release "Windows Desktop" ../build/Desert-Strike.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Desert-Strike-Windows
+          path: build/Desert-Strike.exe
+      - name: Publish executable to GitHub Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view desktop-v2 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create desktop-v2 --target "${{ github.sha }}" --title "Desert Strike — Windows" --notes "Godot Windows x64 application. Download Desert-Strike.exe and run it."
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          gh release upload desktop-v2 build/Desert-Strike.exe --clobber
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
