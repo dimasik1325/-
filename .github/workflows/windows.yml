@@ -32,10 +32,11 @@ jobs:
             Get-Content import.log | Select-Object -Last 25 | ForEach-Object { Write-Host "::error::$_" }
             exit $result
           }
-          & $exe --headless --path godot --quit-after 5 *> run.log
+          & $exe --headless --path godot --script res://tests/smoke_test.gd *> run.log
+          $testResult = $LASTEXITCODE
           Get-Content run.log | ForEach-Object { Write-Host $_ }
           $errors = Select-String -Path run.log -Pattern 'SCRIPT ERROR|Parse Error|ERROR:'
-          if ($errors) {
+          if ($errors -or $testResult -ne 0) {
             $errors | ForEach-Object { Write-Host "::error::$($_.Line)" }
             exit 1
           }
