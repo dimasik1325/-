@@ -6,12 +6,12 @@ import { VIEWMODEL, spriteState, viewmodelFrame } from '../packs/GunsAndHunts_BP
 const read=path=>JSON.parse(fs.readFileSync(new URL('../'+path,import.meta.url),'utf8'));
 const controls=read('packs/GunsAndHunts_RP/ui/hud_screen.json').hud_actionbar_text.controls;
 
-test('50 separate original 2D sprites and nine poses per weapon are exported',()=>{
+test('50 separate original 2D sprites and two lightweight poses per weapon are exported',()=>{
   assert.equal(Object.keys(VIEWMODEL.weaponTokens).length,50);
-  assert.equal(VIEWMODEL.frames,9);
+  assert.equal(VIEWMODEL.frames,2);
   const sprites=controls.filter(c=>Object.keys(c)[0].startsWith('gh_weapon_'));
-  assert.equal(sprites.length,450);
-  for (const g of CATALOG.weapons) for(let f=0;f<9;f++){
+  assert.equal(sprites.length,100);
+  for (const g of CATALOG.weapons) for(let f=0;f<2;f++){
     assert.ok(fs.existsSync(new URL(`../packs/GunsAndHunts_RP/textures/viewmodels/${g.id}_${f}.png`,import.meta.url)));
   }
 });
@@ -28,7 +28,7 @@ test('no sprite rectangle can cover the center on wide or tall screens',()=>{
 });
 test('idle and reload sprites have a single unambiguous visible state for every gun',()=>{
   const candidates=CATALOG.weapons.flatMap(g=>VIEWMODEL.frameTokens.map((frame,f)=>({id:g.id,f,weapon:VIEWMODEL.weaponTokens[g.id],frame})));
-  for(const g of CATALOG.weapons) for(let f=0;f<9;f++){
+  for(const g of CATALOG.weapons) for(let f=0;f<2;f++){
     const text=VIEWMODEL.weaponTokens[g.id]+VIEWMODEL.frameTokens[f];
     const visible=candidates.filter(c=>text.includes(c.weapon)&&text.includes(c.frame));
     assert.equal(visible.length,1,g.id+' pose '+f);
@@ -37,15 +37,16 @@ test('idle and reload sprites have a single unambiguous visible state for every 
     assert.equal(text.replace(/§[0-9a-fr]/g,''),'');
   }
 });
-test('reload progresses over eight frames and returns to idle after completion',()=>{
-  assert.equal(viewmodelFrame(undefined),0);assert.equal(viewmodelFrame(0),1);assert.equal(viewmodelFrame(.5),5);assert.equal(viewmodelFrame(1),8);
-  assert.equal(viewmodelFrame(-10),1);assert.equal(viewmodelFrame(10),8);
+test('reload uses one lightweight lowered pose and returns to idle after completion',()=>{
+  assert.equal(viewmodelFrame(undefined),0);assert.equal(viewmodelFrame(0),1);assert.equal(viewmodelFrame(.5),1);assert.equal(viewmodelFrame(1),1);
+  assert.equal(viewmodelFrame(-10),1);assert.equal(viewmodelFrame(10),1);
   assert.ok(spriteState('ak47').includes(VIEWMODEL.frameTokens[0]));
-  assert.ok(spriteState('ak47',.7).includes(VIEWMODEL.frameTokens[6]));
+  assert.ok(spriteState('ak47',.7).includes(VIEWMODEL.frameTokens[1]));
 });
 test('native model cannot reappear at center for normal or reloading weapon',()=>{
   const hold=read('packs/GunsAndHunts_RP/animations/weapons.animation.json').animations['animation.gh.hold'];
   assert.deepEqual(hold.bones.rightitem.scale,Array(3).fill('c.is_first_person ? 0 : 0.75'));
+  assert.deepEqual(hold.bones.rightitem.rotation,[0,90,0],'third-person card long axis stays along forward direction');
   for(const g of CATALOG.weapons){
     for(const suffix of ['', '_reloading']){
       const a=read(`packs/GunsAndHunts_RP/attachables/${g.id}${suffix}.json`)['minecraft:attachable'].description;
@@ -55,4 +56,18 @@ test('native model cannot reappear at center for normal or reloading weapon',()=
     const item=read(`packs/GunsAndHunts_BP/items/${g.id}.json`)['minecraft:item'];
     assert.equal(item.components['minecraft:use_animation'],'none');
   }
+});
+
+test('lite HUD asset budget and forward projection metadata',()=>{
+  assert.equal(VIEWMODEL.projection,'forward_2d_approximation');
+  const path=new URL('../packs/GunsAndHunts_RP/textures/viewmodels/',import.meta.url);
+  const files=fs.readdirSync(path).filter(n=>n.endsWith('.png'));
+  assert.equal(files.length,100,'old large reload frames must be removed');
+  let decodedBytes=0;
+  for(const file of files){
+    const png=fs.readFileSync(new URL(file,path));
+    assert.equal(png.readUInt32BE(16),256);assert.equal(png.readUInt32BE(20),192);
+    decodedBytes+=png.readUInt32BE(16)*png.readUInt32BE(20)*4;
+  }
+  assert.ok(decodedBytes<=20*1024*1024,'base RGBA budget exceeds 20 MiB');
 });

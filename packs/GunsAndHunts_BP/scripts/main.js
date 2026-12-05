@@ -30,7 +30,7 @@ function inventory(player) { return player.getComponent("minecraft:inventory")?.
 function state(player) {
   let s = players.get(player.id);
   if (!s) {
-    s = { trigger: false, nextShot: 0, reload: undefined, hud: false, lastDry: -100, hitsUntil: 0, holdingSerial: "", holdingSlot: -1, guidePending: false };
+    s = { trigger: false, nextShot: 0, reload: undefined, hud: false, lastHudText: "", lastHudTick: -100, lastDry: -100, hitsUntil: 0, holdingSerial: "", holdingSlot: -1, guidePending: false };
     players.set(player.id, s);
   }
   return s;
@@ -211,12 +211,16 @@ function clearHud(player, s) {
   player.onScreenDisplay.setActionBar("");
   player.onScreenDisplay.setHudVisibility(HudVisibility.Reset, [HudElement.Crosshair]);
   s.hud = false;
+  s.lastHudText = "";
+  s.lastHudTick = -100;
 }
 function hud(player, s, eq, gun) {
   if (!gun) { clearHud(player, s); return; }
   if (!s.hud) {
     player.onScreenDisplay.setHudVisibility(HudVisibility.Hide, [HudElement.Crosshair]);
     s.hud = true;
+    s.lastHudText = "";
+    s.lastHudTick = -100;
   }
   const marker = gun.category === "shotgun" ? "S" : gun.category === "sniper" ? "N" : "R";
   const reserve = countItems(eq.inv, NS + gun.ammo);
@@ -230,7 +234,14 @@ function hud(player, s, eq, gun) {
     text = `§f${gun.name}  ${n ? "§e" : "§c"}${n}§7/§f${gun.magazine}  §8│ §7${ammo.get(gun.ammo).name}: §f${reserve}${s.hitsUntil > system.currentTick ? "  §c×" : ""}`;
   }
   const progress = s.reload ? Math.min(1, (system.currentTick - s.reload.start) / gun.reloadTicks) : undefined;
-  player.onScreenDisplay.setActionBar(`§0GH_${marker}§r${spriteState(gun.id, progress)}${text}`);
+  const message = `§0GH_${marker}§r${spriteState(gun.id, progress)}${text}`;
+  // setActionBar rebuilds the JSON-UI factory: do not recreate 100 controls
+  // every three ticks while nothing changed. Refresh before the label fades.
+  if (message !== s.lastHudText || system.currentTick - s.lastHudTick >= 20) {
+    player.onScreenDisplay.setActionBar(message);
+    s.lastHudText = message;
+    s.lastHudTick = system.currentTick;
+  }
 }
 system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
@@ -434,9 +445,9 @@ world.afterEvents.playerSpawn.subscribe(event => {
       s.hud = false;
       deliverGuide(player, s);
       if (s.guidePending) tell(player, "§eОсвободи один слот: руководство появится в первом слоте, предметы не удаляются.");
-      if (!player.getDynamicProperty("gh:welcomed_1_2")) {
-        tell(player, "§aGuns and Hunts 1.2: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
-        player.setDynamicProperty("gh:welcomed_1_2", true);
+      if (!player.getDynamicProperty("gh:welcomed_1_3_1")) {
+        tell(player, "§aGuns and Hunts 1.3.1 Lite: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
+        player.setDynamicProperty("gh:welcomed_1_3_1", true);
       }
     } catch (error) { report(error); }
   }, 2);

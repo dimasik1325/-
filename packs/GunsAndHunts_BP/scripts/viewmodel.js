@@ -12,7 +12,8 @@ export const VIEWMODEL = {
       "-8%"
     ]
   },
-  "frames": 9,
+  "frames": 2,
+  "projection": "forward_2d_approximation",
   "weaponTokens": {
     "glock17": "§r§0§r§0§0§0§r",
     "glock18": "§r§0§r§0§0§1§r",
@@ -67,19 +68,12 @@ export const VIEWMODEL = {
   },
   "frameTokens": [
     "§r§1§r§1§0§r",
-    "§r§1§r§1§1§r",
-    "§r§1§r§1§2§r",
-    "§r§1§r§1§3§r",
-    "§r§1§r§1§4§r",
-    "§r§1§r§1§5§r",
-    "§r§1§r§1§6§r",
-    "§r§1§r§1§7§r",
-    "§r§1§r§1§8§r"
+    "§r§1§r§1§1§r"
   ]
 };
 export function viewmodelFrame(progress) {
   if (progress === undefined) return 0;
-  return Math.max(1, Math.min(VIEWMODEL.frames - 1, 1 + Math.floor(Math.max(0, progress) * (VIEWMODEL.frames - 1))));
+  return 1;
 }
 export function spriteState(gunId, progress) {
   return (VIEWMODEL.weaponTokens[gunId] ?? "") + VIEWMODEL.frameTokens[viewmodelFrame(progress)];

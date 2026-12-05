@@ -59,7 +59,7 @@ def main():
         require('gh:'+g['ammo'] in items,'Missing ammo item')
         require(isinstance(g.get('description'),str) and len(g['description'])>40,'Missing encyclopedia description')
         geometry=geometries['geometry.gh.'+g['id']]
-        require(geometry['description']['texture_width']==256 and geometry['description']['texture_height']==256,'Wrong sprite UV dimensions')
+        require(geometry['description']['texture_width']==128 and geometry['description']['texture_height']==128,'Wrong sprite UV dimensions')
         cubes=[cube for bone in geometry['bones'] for cube in bone.get('cubes',[])]
         require(len(cubes)==1 and cubes[0]['size']==[16,16,0],'Volumetric gun remains instead of a flat card')
         require(not (RP/f'textures/entity/{g["id"]}.png').exists(),'Old 3D weapon texture was not removed')
@@ -85,13 +85,13 @@ def main():
     ui=load(RP/'ui/hud_screen.json')['hud_actionbar_text'];require(ui['size']==['100%','100%'],'HUD must cover full screen')
     require(len([c for c in ui['controls'] if next(iter(c)).startswith('gh_reticle_')])==3,'Expected three crosshairs')
     vm=load(ROOT/'data/viewmodel.json')
-    require(vm['frames']==9 and len(vm['weaponTokens'])==50,'Missing 2D sprite state')
+    require(vm['frames']==2 and len(vm['weaponTokens'])==50,'Missing 2D sprite state')
     require(len(set(vm['weaponTokens'].values()))==50,'Duplicate weapon UI tokens')
-    require(len(set(vm['frameTokens']))==9,'Duplicate frame UI tokens')
+    require(len(set(vm['frameTokens']))==2,'Duplicate frame UI tokens')
     hold=animations['animation.gh.hold']['bones']['rightitem']
     require(hold['scale']==['c.is_first_person ? 0 : 0.75']*3,'Centered native first-person item is not hidden')
     sprite_controls={next(iter(c)):next(iter(c.values())) for c in ui['controls'] if next(iter(c)).startswith('gh_weapon_')}
-    require(len(sprite_controls)==50*9,'Missing 2D weapon/frame controls')
+    require(len(sprite_controls)==50*2,'Missing 2D weapon/frame controls')
     for index,g in enumerate(data['weapons']):
         for frame in range(vm['frames']):
             c=sprite_controls[f'gh_weapon_{g["id"]}_{frame}']
@@ -100,7 +100,8 @@ def main():
             condition=c['bindings'][0]['source_property_name']
             require(vm['weaponTokens'][g['id']] in condition and vm['frameTokens'][frame] in condition,'Script/UI sprite tokens mismatch')
             asset=RP/(c['texture']+'.png');require(asset.is_file(),'Missing sprite frame')
-            require(struct.unpack('>II',asset.read_bytes()[16:24])==(512,320),'Wrong sprite dimensions')
+            require(struct.unpack('>II',asset.read_bytes()[16:24])==(256,192),'Wrong sprite dimensions')
+    require(len(list((RP/'textures/viewmodels').glob('*.png')))==100,'Stale viewmodel textures inflate pack')
     release=ROOT/f'releases/Guns_and_Hunts_{".".join(map(str,data["version"]))}.mcaddon'
     with zipfile.ZipFile(release) as addon:
         require(addon.testzip() is None,'Corrupt mcaddon')

@@ -208,3 +208,15 @@ test('HUD connects the selected 2D weapon and real reload timer to the sprite fr
   await tick(34);assert.ok(p.actionbar.includes(VIEWMODEL.frameTokens[0]));
   p.selectedSlotIndex=5;await tick(3);assert.equal(p.actionbar,'');
 });
+
+test('unchanged idle HUD is cached but ammo, reload and unequip still update',async()=>{
+  const p=setup();loaded(p,17);
+  const original=p.onScreenDisplay.setActionBar.bind(p.onScreenDisplay);let calls=0;
+  p.onScreenDisplay.setActionBar=text=>{calls++;original(text);};
+  await tick(3);assert.ok(p.actionbar.includes('Glock 17'));const initial=calls;
+  await tick(15);assert.equal(calls,initial,'idle actionbar should not rebuild every three ticks');
+  await tick(9);assert.ok(calls>initial,'unchanged HUD must refresh before expiry');
+  const beforeShot=calls;start(p);await tick(3);stop(p);assert.ok(calls>beforeShot);
+  p.isSneaking=true;start(p);await tick(3);assert.ok(p.actionbar.includes('Перезарядка'));
+  p.selectedSlotIndex=5;await tick(3);assert.equal(p.actionbar,'');assert.equal(p.visible,true);
+});

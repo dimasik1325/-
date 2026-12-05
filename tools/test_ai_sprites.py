@@ -29,14 +29,14 @@ class GeneratedSpriteTests(unittest.TestCase):
                         self.assertEqual(packed.tobytes(), image.tobytes())
                     bbox = image.getbbox()
                     self.assertIsNotNone(bbox)
-                    self.assertTrue(0 < bbox[0] < bbox[2] < 512)
-                    self.assertTrue(0 < bbox[1] < bbox[3] < 320)
+                    self.assertTrue(0 < bbox[0] < bbox[2] < 256)
+                    self.assertTrue(0 < bbox[1] < bbox[3] < 192)
                     self.assertEqual(image.getchannel('A').getextrema(), (0, 255))
                     checksum = hashlib.sha256(image.tobytes()).hexdigest()
                     poses.add(checksum)
                     if pose == 0:
                         idle_hashes.add(checksum)
-                self.assertEqual(len(poses), 9, 'Reload poses must be distinct')
+                self.assertEqual(len(poses), 2, 'Reload poses must be distinct')
         self.assertEqual(len(idle_hashes), 50)
 
     def test_integration_provenance(self):
@@ -46,11 +46,22 @@ class GeneratedSpriteTests(unittest.TestCase):
         self.assertEqual(manifest['integration'], integration)
         self.assertEqual(integration['sources'], {id: r['sha256'] for id, r in sprites.records().items()})
         self.assertEqual(integration['artifact_sha256'], hashlib.sha256((ROOT / integration['artifact']).read_bytes()).hexdigest())
-        self.assertEqual(integration['version'], [1, 3, 0])
+        self.assertEqual(integration['version'], [1, 3, 1])
         self.assertEqual(integration['layout'], sprites.LAYOUT)
 
+    def test_forward_projection_constraints(self):
+        for quad in [sprites.FORWARD_QUAD, sprites.RELOAD_QUAD]:
+            far_top, far_bottom, near_bottom, near_top = quad
+            far_center = [(far_top[i] + far_bottom[i]) / 2 for i in [0, 1]]
+            near_center = [(near_top[i] + near_bottom[i]) / 2 for i in [0, 1]]
+            self.assertLess(far_center[0], near_center[0])
+            self.assertLess(far_center[1], near_center[1])
+            far_size = sum((far_top[i] - far_bottom[i])**2 for i in [0, 1])
+            near_size = sum((near_top[i] - near_bottom[i])**2 for i in [0, 1])
+            self.assertLess(far_size, near_size)
+
     def test_invalid_pose_rejected(self):
-        for pose in [-1, 9]:
+        for pose in [-1, 2]:
             with self.assertRaises(ValueError):
                 sprites.frame({'id': 'ak47'}, pose)
 
