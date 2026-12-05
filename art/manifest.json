@@ -1,0 +1,356 @@
+{
+  "target_count": 50,
+  "ready_count": 7,
+  "integrated_into_addon": false,
+  "note": "Actual generated-image artwork in progress. Stable addon 1.2.0 still uses the earlier programmatic pixel sprites. Do not claim all 50 images are ready.",
+  "weapons": [
+    {
+      "id": "glock17",
+      "name": "Glock 17",
+      "status": "ready",
+      "path": "art/weapons/glock17.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1536,
+        1024
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One Glock 17 pistol, complete single weapon, isolated on a perfectly plain pure white background. Strict flat 2D side-view game inventory illustration, muzzle pointing LEFT, grip downward. Beautiful hand-painted stylized realism, crisp dark outlines, layered charcoal polymer and brushed steel highlights, tasteful wear, readable silhouette. Entire weapon inside frame with generous white margins. No hands, no person, no ground shadow, no text, no labels, no other objects. Landscape composition.",
+      "sha256": "6ce271318a2fc5e08dd580ca81c177b1348bf155c7d30b5cb6d2b1d45d97b8b8"
+    },
+    {
+      "id": "glock18",
+      "name": "Glock 18",
+      "status": "pending"
+    },
+    {
+      "id": "m1911",
+      "name": "M1911",
+      "status": "pending"
+    },
+    {
+      "id": "usp45",
+      "name": "USP .45",
+      "status": "ready",
+      "path": "art/weapons/usp45.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1536,
+        1024
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One USP .45 pistol, angular black slide and textured dark polymer grip, complete gun isolated on pure white. Strict flat 2D side view, muzzle pointing LEFT. High quality hand-painted game inventory art, stylized realism, crisp dark outlines, blue-gray steel highlights, realistic proportions and tasteful wear. Whole weapon inside landscape frame with white padding. No hands, people, text, background shadows, labels, accessories or extra objects.",
+      "sha256": "3be2722a9902c461ca8a3933d3fd64b5fb0dc0a31993ebc7aa143d88d7c2a200"
+    },
+    {
+      "id": "p226",
+      "name": "P226",
+      "status": "ready",
+      "path": "art/weapons/p226.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1536,
+        1024
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One P226 pistol, two-tone brushed silver slide and charcoal metal frame with black grip, isolated on pure white. Flat 2D side-view painted video game item, muzzle facing LEFT, grip downward. Stylized realism, clean outlines, beautiful steel highlights, restrained wear and recognizable silhouette. Entire weapon visible with generous margins, landscape. No hands, people, text, ground shadow, labels or extra objects.",
+      "sha256": "2817c57c5c2c9ae8f13e4ad56fab82179558ef0312c9ff92b92fb1cd0b16f508"
+    },
+    {
+      "id": "beretta92",
+      "name": "Beretta 92",
+      "status": "ready",
+      "path": "art/weapons/beretta92.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1536,
+        1024
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One Beretta 92 pistol, classic open-top blued steel slide, exposed barrel and black grip panels, isolated on pure white. Flat 2D side-view video game inventory art, muzzle LEFT, grip down. Detailed hand-painted stylized realism with crisp outline, cool metal highlights and restrained wear. Full weapon uncropped with white margins. No person, hands, text, ground shadow, labels or extra objects. Landscape.",
+      "sha256": "1ff31f1b20ffcf395d4be5ea7eb2e19c11789e858a0414af6ecd0971e4368726"
+    },
+    {
+      "id": "deagle",
+      "name": "Desert Eagle",
+      "status": "ready",
+      "path": "art/weapons/deagle.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1536,
+        1024
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One Desert Eagle heavy pistol, large angular brushed steel slide and black grip, isolated on pure white. Flat 2D side profile game item illustration, muzzle pointing LEFT and grip downward. Hand-painted stylized realism, beautifully shaded silver metal, clean dark outline, restrained scratches, bold readable silhouette. Entire weapon visible with white margins. No hands, person, text, labels, background shadows or other objects. Landscape.",
+      "sha256": "a4c3ac6184d3bc02290897d4532a49dee80b057149a0a2d2b6572fb45ddfcf8a"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "status": "pending"
+    },
+    {
+      "id": "cz75",
+      "name": "CZ 75",
+      "status": "ready",
+      "path": "art/weapons/cz75.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1536,
+        1024
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One CZ 75 pistol, slim classic blued steel frame and slide with warm wooden grip panels, isolated on pure white. Strict flat 2D side-profile game inventory illustration, barrel points LEFT, grip downward. Hand-painted stylized realism, crisp outline, beautiful metal edge highlights and subtle wear, recognizable silhouette. Whole weapon visible with generous margins. No hands, people, text, labels, ground shadows or extra objects. Landscape.",
+      "sha256": "bacbfa74b9e191afedc9f36e4a307a2a662ad4c6bcdc68dc0831b7d0d8199be8"
+    },
+    {
+      "id": "five7",
+      "name": "Five-Seven",
+      "status": "ready",
+      "path": "art/weapons/five7.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1536,
+        1024
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One Five-Seven pistol with distinctive tall rounded black slide and sand-tan polymer grip frame, isolated on pure white. Flat 2D side view painted video game item, muzzle LEFT, grip down. High quality stylized realism, clean dark outlines, subtle surface wear, charcoal and tan shading, readable silhouette. Entire weapon visible with white margins. No hands, people, text, labels, background shadows or other objects. Landscape.",
+      "sha256": "bdb25f6a933a920f6a14f45c0c99b17a35e4bd2deda97e0588211259f278d4b9"
+    },
+    {
+      "id": "mp5",
+      "name": "MP5",
+      "status": "pending"
+    },
+    {
+      "id": "mp7",
+      "name": "MP7",
+      "status": "pending"
+    },
+    {
+      "id": "ump45",
+      "name": "UMP .45",
+      "status": "pending"
+    },
+    {
+      "id": "vector",
+      "name": "Vector",
+      "status": "pending"
+    },
+    {
+      "id": "p90",
+      "name": "P90",
+      "status": "pending"
+    },
+    {
+      "id": "uzi",
+      "name": "Uzi",
+      "status": "pending"
+    },
+    {
+      "id": "mac10",
+      "name": "MAC-10",
+      "status": "pending"
+    },
+    {
+      "id": "bizon",
+      "name": "PP-19 Bizon",
+      "status": "pending"
+    },
+    {
+      "id": "ak47",
+      "name": "AK-47",
+      "status": "pending"
+    },
+    {
+      "id": "ak74",
+      "name": "AK-74",
+      "status": "pending"
+    },
+    {
+      "id": "m4a1",
+      "name": "M4A1",
+      "status": "pending"
+    },
+    {
+      "id": "m16a4",
+      "name": "M16A4",
+      "status": "pending"
+    },
+    {
+      "id": "scarh",
+      "name": "SCAR-H",
+      "status": "pending"
+    },
+    {
+      "id": "g36c",
+      "name": "G36C",
+      "status": "pending"
+    },
+    {
+      "id": "aug",
+      "name": "AUG",
+      "status": "pending"
+    },
+    {
+      "id": "famas",
+      "name": "FAMAS",
+      "status": "pending"
+    },
+    {
+      "id": "f2000",
+      "name": "F2000",
+      "status": "pending"
+    },
+    {
+      "id": "hk416",
+      "name": "HK416",
+      "status": "pending"
+    },
+    {
+      "id": "galil",
+      "name": "Galil",
+      "status": "pending"
+    },
+    {
+      "id": "tavor",
+      "name": "Tavor",
+      "status": "pending"
+    },
+    {
+      "id": "m870",
+      "name": "Remington 870",
+      "status": "pending"
+    },
+    {
+      "id": "mossberg",
+      "name": "Mossberg 500",
+      "status": "pending"
+    },
+    {
+      "id": "benellim4",
+      "name": "Benelli M4",
+      "status": "pending"
+    },
+    {
+      "id": "spas12",
+      "name": "SPAS-12",
+      "status": "pending"
+    },
+    {
+      "id": "aa12",
+      "name": "AA-12",
+      "status": "pending"
+    },
+    {
+      "id": "doublebarrel",
+      "name": "Double Barrel",
+      "status": "pending"
+    },
+    {
+      "id": "awp",
+      "name": "AWP",
+      "status": "pending"
+    },
+    {
+      "id": "m24",
+      "name": "M24",
+      "status": "pending"
+    },
+    {
+      "id": "svd",
+      "name": "SVD",
+      "status": "pending"
+    },
+    {
+      "id": "barrett",
+      "name": "Barrett M82",
+      "status": "pending"
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "status": "pending"
+    },
+    {
+      "id": "mosin",
+      "name": "Mosin",
+      "status": "pending"
+    },
+    {
+      "id": "mk14",
+      "name": "Mk 14",
+      "status": "pending"
+    },
+    {
+      "id": "vss",
+      "name": "VSS",
+      "status": "pending"
+    },
+    {
+      "id": "m249",
+      "name": "M249",
+      "status": "pending"
+    },
+    {
+      "id": "pkm",
+      "name": "PKM",
+      "status": "pending"
+    },
+    {
+      "id": "rpk",
+      "name": "RPK",
+      "status": "pending"
+    },
+    {
+      "id": "mg42",
+      "name": "MG 42",
+      "status": "pending"
+    },
+    {
+      "id": "m60",
+      "name": "M60",
+      "status": "pending"
+    },
+    {
+      "id": "negev",
+      "name": "Negev",
+      "status": "pending"
+    }
+  ]
+}
