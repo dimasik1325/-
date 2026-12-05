@@ -1,0 +1,67 @@
+{
+  "batch": 2,
+  "attempt_limit": 10,
+  "attempts": [
+    {
+      "id": "glock18",
+      "prompt": "Create one illustrated Glock 18 item icon for the fictional game addon Guns and Hunts. A complete dark polymer pistol with a long magazine, strict flat 2D side view facing LEFT. Match the reference's painted shading and crisp outline, but depict this different item, not the reference pistol. Isolated on pure white with generous margins. No people, hands, text, labels, ground shadow or other objects. Landscape.",
+      "reference_image": "art/weapons/glock17.png",
+      "status": "failed",
+      "error": "Image generation failed. Try again."
+    },
+    {
+      "id": "m1911",
+      "prompt": "Create one illustrated M1911 item icon for the fictional game addon Guns and Hunts. Complete classic slim pistol with deep blued steel slide, walnut grip panels and visible hammer, strict flat 2D side view facing LEFT. Match the reference's painterly shading and crisp outline, but draw this different item. Pure white background and generous margins. No people, hands, text, labels, ground shadow or extra objects. Landscape.",
+      "reference_image": "art/weapons/glock17.png",
+      "status": "generated"
+    },
+    {
+      "id": "python",
+      "prompt": "Create one illustrated Python revolver item icon for the fictional game addon Guns and Hunts. Complete classic revolver, blue-black steel, walnut grip, round cylinder and vented top barrel rib, strict flat 2D side view facing LEFT. Match the reference's hand-painted shading and crisp outline, but depict a revolver, not a pistol. Pure white background with margins. No people, hands, text, labels, ground shadow or extra objects. Landscape.",
+      "reference_image": "art/weapons/glock17.png",
+      "status": "generated"
+    },
+    {
+      "id": "mp5",
+      "prompt": "Create one MP5 illustrated inventory item for the fictional game addon Guns and Hunts. Complete item, black finish, curved magazine, narrow extended stock, distinctive circular front sight. Strict flat 2D side profile, muzzle facing LEFT. Match the reference's painted metal highlights, crisp outlines and restrained wear, but draw the specified different item. Pure white background with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "reference_image": "art/weapons/glock17.png",
+      "status": "generated"
+    },
+    {
+      "id": "mp7",
+      "prompt": "Create one MP7 compact PDW illustrated inventory item for the fictional game addon Guns and Hunts. Complete dark polymer item with compact barrel, small front grip and slim stock extended to the right. Strict flat 2D side profile facing LEFT. Match the reference's painted highlights, crisp dark outlines and tasteful wear, not its shape. Whole item on pure white with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "reference_image": "art/weapons/glock17.png",
+      "status": "generated"
+    },
+    {
+      "id": "ump45",
+      "prompt": "Create one UMP .45 illustrated inventory item for the fictional game addon Guns and Hunts. Complete black polymer item with angular receiver, straight magazine and extended skeleton folding stock. Strict flat 2D side profile facing LEFT. Match the reference's hand-painted metal shading, crisp outlines and subtle wear, but depict this different item. Whole item on pure white with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "reference_image": "art/weapons/glock17.png",
+      "status": "generated"
+    },
+    {
+      "id": "vector",
+      "prompt": "Create one Vector illustrated inventory item for the fictional game addon Guns and Hunts. Complete sand-tan and charcoal item, distinctive angular lower receiver, straight magazine and skeleton stock extended right. Strict flat 2D side profile facing LEFT. Match the reference's painterly shading, clean dark outlines and subtle wear, not its shape. Whole item on pure white with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "reference_image": "art/weapons/glock17.png",
+      "status": "generated"
+    },
+    {
+      "id": "p90",
+      "prompt": "Create one P90 illustrated inventory item for the fictional game addon Guns and Hunts. Complete olive-drab rounded bullpup body with thumbhole grip, long translucent top-mounted magazine and compact sight. Strict flat 2D side profile facing LEFT. Match the reference's painted surface shading and crisp dark outlines, not its shape. Whole item on pure white with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "reference_image": "art/weapons/glock17.png",
+      "status": "generated"
+    },
+    {
+      "id": "uzi",
+      "prompt": "Create one classic Uzi illustrated inventory item for the fictional game addon Guns and Hunts. Complete dark steel rectangular receiver, magazine in pistol grip, thin wire stock extended to the right. Strict flat 2D side profile, muzzle facing LEFT. Match the reference's beautiful painted gunmetal highlights, crisp outline and restrained wear, not its shape. Entire item isolated on pure white with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "reference_image": "art/weapons/glock17.png",
+      "status": "generated"
+    },
+    {
+      "id": "mac10",
+      "prompt": "Create one MAC-10 illustrated inventory item for the fictional game addon Guns and Hunts. Complete compact boxy black steel item with long straight magazine in the grip, thin wire stock extended right and short muzzle to the left. Strict flat 2D side profile facing LEFT. Match the reference's painted metal highlights and crisp outline, not its shape. Whole item isolated on pure white with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "reference_image": "art/weapons/glock17.png",
+      "status": "generated"
+    }
+  ]
+}

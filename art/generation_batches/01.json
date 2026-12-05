@@ -1,0 +1,56 @@
+{
+  "batch": 1,
+  "attempt_limit": 10,
+  "attempts": [
+    {
+      "id": "glock17",
+      "status": "generated",
+      "prompt": "One Glock 17 pistol, complete single weapon, isolated on a perfectly plain pure white background. Strict flat 2D side-view game inventory illustration, muzzle pointing LEFT, grip downward. Beautiful hand-painted stylized realism, crisp dark outlines, layered charcoal polymer and brushed steel highlights, tasteful wear, readable silhouette. Entire weapon inside frame with generous white margins. No hands, no person, no ground shadow, no text, no labels, no other objects. Landscape composition."
+    },
+    {
+      "id": "usp45",
+      "status": "generated",
+      "prompt": "One USP .45 pistol, angular black slide and textured dark polymer grip, complete gun isolated on pure white. Strict flat 2D side view, muzzle pointing LEFT. High quality hand-painted game inventory art, stylized realism, crisp dark outlines, blue-gray steel highlights, realistic proportions and tasteful wear. Whole weapon inside landscape frame with white padding. No hands, people, text, background shadows, labels, accessories or extra objects."
+    },
+    {
+      "id": "p226",
+      "status": "generated",
+      "prompt": "One P226 pistol, two-tone brushed silver slide and charcoal metal frame with black grip, isolated on pure white. Flat 2D side-view painted video game item, muzzle facing LEFT, grip downward. Stylized realism, clean outlines, beautiful steel highlights, restrained wear and recognizable silhouette. Entire weapon visible with generous margins, landscape. No hands, people, text, ground shadow, labels or extra objects."
+    },
+    {
+      "id": "beretta92",
+      "status": "generated",
+      "prompt": "One Beretta 92 pistol, classic open-top blued steel slide, exposed barrel and black grip panels, isolated on pure white. Flat 2D side-view video game inventory art, muzzle LEFT, grip down. Detailed hand-painted stylized realism with crisp outline, cool metal highlights and restrained wear. Full weapon uncropped with white margins. No person, hands, text, ground shadow, labels or extra objects. Landscape."
+    },
+    {
+      "id": "deagle",
+      "status": "generated",
+      "prompt": "One Desert Eagle heavy pistol, large angular brushed steel slide and black grip, isolated on pure white. Flat 2D side profile game item illustration, muzzle pointing LEFT and grip downward. Hand-painted stylized realism, beautifully shaded silver metal, clean dark outline, restrained scratches, bold readable silhouette. Entire weapon visible with white margins. No hands, person, text, labels, background shadows or other objects. Landscape."
+    },
+    {
+      "id": "cz75",
+      "status": "generated",
+      "prompt": "One CZ 75 pistol, slim classic blued steel frame and slide with warm wooden grip panels, isolated on pure white. Strict flat 2D side-profile game inventory illustration, barrel points LEFT, grip downward. Hand-painted stylized realism, crisp outline, beautiful metal edge highlights and subtle wear, recognizable silhouette. Whole weapon visible with generous margins. No hands, people, text, labels, ground shadows or extra objects. Landscape."
+    },
+    {
+      "id": "five7",
+      "status": "generated",
+      "prompt": "One Five-Seven pistol with distinctive tall rounded black slide and sand-tan polymer grip frame, isolated on pure white. Flat 2D side view painted video game item, muzzle LEFT, grip down. High quality stylized realism, clean dark outlines, subtle surface wear, charcoal and tan shading, readable silhouette. Entire weapon visible with white margins. No hands, people, text, labels, background shadows or other objects. Landscape."
+    },
+    {
+      "id": "glock18",
+      "status": "failed",
+      "error": "Content filter declined image request"
+    },
+    {
+      "id": "m1911",
+      "status": "failed",
+      "error": "Content filter declined image request"
+    },
+    {
+      "id": "python",
+      "status": "failed",
+      "error": "Content filter declined image request"
+    }
+  ]
+}

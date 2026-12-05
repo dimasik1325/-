@@ -1,8 +1,23 @@
 {
   "target_count": 50,
-  "ready_count": 7,
+  "ready_count": 15,
+  "generated_count": 16,
   "integrated_into_addon": false,
-  "note": "Actual generated-image artwork in progress. Stable addon 1.2.0 still uses the earlier programmatic pixel sprites. Do not claim all 50 images are ready.",
+  "note": "Actual generated-image artwork in progress. Stable addon 1.2.0 still uses the earlier programmatic pixel sprites.",
+  "batches": [
+    {
+      "batch": 1,
+      "requests": 10,
+      "generated": 7,
+      "archive": "art/Guns_and_Hunts_AI_art_batch_01.zip"
+    },
+    {
+      "batch": 2,
+      "requests": 10,
+      "generated": 9,
+      "archive": "art/Guns_and_Hunts_AI_art_batch_02.zip"
+    }
+  ],
   "weapons": [
     {
       "id": "glock17",
@@ -21,17 +36,35 @@
       "orientation": "muzzle_left",
       "processing": "white-background removal, transparent padding and Lanczos downscale only",
       "prompt": "One Glock 17 pistol, complete single weapon, isolated on a perfectly plain pure white background. Strict flat 2D side-view game inventory illustration, muzzle pointing LEFT, grip downward. Beautiful hand-painted stylized realism, crisp dark outlines, layered charcoal polymer and brushed steel highlights, tasteful wear, readable silhouette. Entire weapon inside frame with generous white margins. No hands, no person, no ground shadow, no text, no labels, no other objects. Landscape composition.",
-      "sha256": "6ce271318a2fc5e08dd580ca81c177b1348bf155c7d30b5cb6d2b1d45d97b8b8"
+      "sha256": "6ce271318a2fc5e08dd580ca81c177b1348bf155c7d30b5cb6d2b1d45d97b8b8",
+      "generation_batch": 1
     },
     {
       "id": "glock18",
       "name": "Glock 18",
-      "status": "pending"
+      "status": "pending",
+      "last_generation_error": "Image generation failed. Try again."
     },
     {
       "id": "m1911",
       "name": "M1911",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/m1911.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1376,
+        768
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "Create one illustrated M1911 item icon for the fictional game addon Guns and Hunts. Complete classic slim pistol with deep blued steel slide, walnut grip panels and visible hammer, strict flat 2D side view facing LEFT. Match the reference's painterly shading and crisp outline, but draw this different item. Pure white background and generous margins. No people, hands, text, labels, ground shadow or extra objects. Landscape.",
+      "generation_batch": 2,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "c0d60f7dee51940a8ead2c925e56276b1e730939a78f47e54ac4bdb53768eb74"
     },
     {
       "id": "usp45",
@@ -50,7 +83,8 @@
       "orientation": "muzzle_left",
       "processing": "white-background removal, transparent padding and Lanczos downscale only",
       "prompt": "One USP .45 pistol, angular black slide and textured dark polymer grip, complete gun isolated on pure white. Strict flat 2D side view, muzzle pointing LEFT. High quality hand-painted game inventory art, stylized realism, crisp dark outlines, blue-gray steel highlights, realistic proportions and tasteful wear. Whole weapon inside landscape frame with white padding. No hands, people, text, background shadows, labels, accessories or extra objects.",
-      "sha256": "3be2722a9902c461ca8a3933d3fd64b5fb0dc0a31993ebc7aa143d88d7c2a200"
+      "sha256": "3be2722a9902c461ca8a3933d3fd64b5fb0dc0a31993ebc7aa143d88d7c2a200",
+      "generation_batch": 1
     },
     {
       "id": "p226",
@@ -69,7 +103,8 @@
       "orientation": "muzzle_left",
       "processing": "white-background removal, transparent padding and Lanczos downscale only",
       "prompt": "One P226 pistol, two-tone brushed silver slide and charcoal metal frame with black grip, isolated on pure white. Flat 2D side-view painted video game item, muzzle facing LEFT, grip downward. Stylized realism, clean outlines, beautiful steel highlights, restrained wear and recognizable silhouette. Entire weapon visible with generous margins, landscape. No hands, people, text, ground shadow, labels or extra objects.",
-      "sha256": "2817c57c5c2c9ae8f13e4ad56fab82179558ef0312c9ff92b92fb1cd0b16f508"
+      "sha256": "2817c57c5c2c9ae8f13e4ad56fab82179558ef0312c9ff92b92fb1cd0b16f508",
+      "generation_batch": 1
     },
     {
       "id": "beretta92",
@@ -88,7 +123,8 @@
       "orientation": "muzzle_left",
       "processing": "white-background removal, transparent padding and Lanczos downscale only",
       "prompt": "One Beretta 92 pistol, classic open-top blued steel slide, exposed barrel and black grip panels, isolated on pure white. Flat 2D side-view video game inventory art, muzzle LEFT, grip down. Detailed hand-painted stylized realism with crisp outline, cool metal highlights and restrained wear. Full weapon uncropped with white margins. No person, hands, text, ground shadow, labels or extra objects. Landscape.",
-      "sha256": "1ff31f1b20ffcf395d4be5ea7eb2e19c11789e858a0414af6ecd0971e4368726"
+      "sha256": "1ff31f1b20ffcf395d4be5ea7eb2e19c11789e858a0414af6ecd0971e4368726",
+      "generation_batch": 1
     },
     {
       "id": "deagle",
@@ -107,12 +143,29 @@
       "orientation": "muzzle_left",
       "processing": "white-background removal, transparent padding and Lanczos downscale only",
       "prompt": "One Desert Eagle heavy pistol, large angular brushed steel slide and black grip, isolated on pure white. Flat 2D side profile game item illustration, muzzle pointing LEFT and grip downward. Hand-painted stylized realism, beautifully shaded silver metal, clean dark outline, restrained scratches, bold readable silhouette. Entire weapon visible with white margins. No hands, person, text, labels, background shadows or other objects. Landscape.",
-      "sha256": "a4c3ac6184d3bc02290897d4532a49dee80b057149a0a2d2b6572fb45ddfcf8a"
+      "sha256": "a4c3ac6184d3bc02290897d4532a49dee80b057149a0a2d2b6572fb45ddfcf8a",
+      "generation_batch": 1
     },
     {
       "id": "python",
       "name": "Python",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/python.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1376,
+        768
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "Create one illustrated Python revolver item icon for the fictional game addon Guns and Hunts. Complete classic revolver, blue-black steel, walnut grip, round cylinder and vented top barrel rib, strict flat 2D side view facing LEFT. Match the reference's hand-painted shading and crisp outline, but depict a revolver, not a pistol. Pure white background with margins. No people, hands, text, labels, ground shadow or extra objects. Landscape.",
+      "generation_batch": 2,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "caa7b19093571dc1811cf1b097538b70b3d6373b37196e4368530ab436481b23"
     },
     {
       "id": "cz75",
@@ -131,7 +184,8 @@
       "orientation": "muzzle_left",
       "processing": "white-background removal, transparent padding and Lanczos downscale only",
       "prompt": "One CZ 75 pistol, slim classic blued steel frame and slide with warm wooden grip panels, isolated on pure white. Strict flat 2D side-profile game inventory illustration, barrel points LEFT, grip downward. Hand-painted stylized realism, crisp outline, beautiful metal edge highlights and subtle wear, recognizable silhouette. Whole weapon visible with generous margins. No hands, people, text, labels, ground shadows or extra objects. Landscape.",
-      "sha256": "bacbfa74b9e191afedc9f36e4a307a2a662ad4c6bcdc68dc0831b7d0d8199be8"
+      "sha256": "bacbfa74b9e191afedc9f36e4a307a2a662ad4c6bcdc68dc0831b7d0d8199be8",
+      "generation_batch": 1
     },
     {
       "id": "five7",
@@ -150,42 +204,156 @@
       "orientation": "muzzle_left",
       "processing": "white-background removal, transparent padding and Lanczos downscale only",
       "prompt": "One Five-Seven pistol with distinctive tall rounded black slide and sand-tan polymer grip frame, isolated on pure white. Flat 2D side view painted video game item, muzzle LEFT, grip down. High quality stylized realism, clean dark outlines, subtle surface wear, charcoal and tan shading, readable silhouette. Entire weapon visible with white margins. No hands, people, text, labels, background shadows or other objects. Landscape.",
-      "sha256": "bdb25f6a933a920f6a14f45c0c99b17a35e4bd2deda97e0588211259f278d4b9"
+      "sha256": "bdb25f6a933a920f6a14f45c0c99b17a35e4bd2deda97e0588211259f278d4b9",
+      "generation_batch": 1
     },
     {
       "id": "mp5",
       "name": "MP5",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/mp5.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1376,
+        768
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "Create one MP5 illustrated inventory item for the fictional game addon Guns and Hunts. Complete item, black finish, curved magazine, narrow extended stock, distinctive circular front sight. Strict flat 2D side profile, muzzle facing LEFT. Match the reference's painted metal highlights, crisp outlines and restrained wear, but draw the specified different item. Pure white background with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "generation_batch": 2,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "143a55f9be0a2f022d5e85de9420a9d72536dbd3a601b356053e36c109866b44"
     },
     {
       "id": "mp7",
       "name": "MP7",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/mp7.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1376,
+        768
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "Create one MP7 compact PDW illustrated inventory item for the fictional game addon Guns and Hunts. Complete dark polymer item with compact barrel, small front grip and slim stock extended to the right. Strict flat 2D side profile facing LEFT. Match the reference's painted highlights, crisp dark outlines and tasteful wear, not its shape. Whole item on pure white with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "generation_batch": 2,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "8a03efc500ad7e73cbe950df6d00509738221467b946cc9b28c9c6fcc51c0fab"
     },
     {
       "id": "ump45",
       "name": "UMP .45",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/ump45.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1376,
+        768
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "Create one UMP .45 illustrated inventory item for the fictional game addon Guns and Hunts. Complete black polymer item with angular receiver, straight magazine and extended skeleton folding stock. Strict flat 2D side profile facing LEFT. Match the reference's hand-painted metal shading, crisp outlines and subtle wear, but depict this different item. Whole item on pure white with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "generation_batch": 2,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "8ffec97dbc3684023ed84c4fbb51a894ddceb101cb843603fc5e017dc675451c"
     },
     {
       "id": "vector",
       "name": "Vector",
-      "status": "pending"
+      "status": "needs_revision",
+      "path": "art/weapons/vector.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1376,
+        768
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "Create one Vector illustrated inventory item for the fictional game addon Guns and Hunts. Complete sand-tan and charcoal item, distinctive angular lower receiver, straight magazine and skeleton stock extended right. Strict flat 2D side profile facing LEFT. Match the reference's painterly shading, clean dark outlines and subtle wear, not its shape. Whole item on pure white with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "generation_batch": 2,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "8f3852adcf54b351ff3268d2e9e9a7b46d3afb5c1107191cbe2e1e26c2fedd2e",
+      "review_note": "Сгенерированное изображение больше похоже на винтовку семейства AR, чем на характерный Vector. Нужна повторная генерация, не включать в финальный аддон."
     },
     {
       "id": "p90",
       "name": "P90",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/p90.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1376,
+        768
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "Create one P90 illustrated inventory item for the fictional game addon Guns and Hunts. Complete olive-drab rounded bullpup body with thumbhole grip, long translucent top-mounted magazine and compact sight. Strict flat 2D side profile facing LEFT. Match the reference's painted surface shading and crisp dark outlines, not its shape. Whole item on pure white with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "generation_batch": 2,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "7dbb80390d694428bdfbbe00e65f30b3cc3f2f270795388534c030342282dc6a"
     },
     {
       "id": "uzi",
       "name": "Uzi",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/uzi.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1376,
+        768
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "Create one classic Uzi illustrated inventory item for the fictional game addon Guns and Hunts. Complete dark steel rectangular receiver, magazine in pistol grip, thin wire stock extended to the right. Strict flat 2D side profile, muzzle facing LEFT. Match the reference's beautiful painted gunmetal highlights, crisp outline and restrained wear, not its shape. Entire item isolated on pure white with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "generation_batch": 2,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "46664fc215017f9fa30b747f888013994dd48f4506cb5beeb6bcb7785647f853"
     },
     {
       "id": "mac10",
       "name": "MAC-10",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/mac10.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1376,
+        768
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "Create one MAC-10 illustrated inventory item for the fictional game addon Guns and Hunts. Complete compact boxy black steel item with long straight magazine in the grip, thin wire stock extended right and short muzzle to the left. Strict flat 2D side profile facing LEFT. Match the reference's painted metal highlights and crisp outline, not its shape. Whole item isolated on pure white with generous margins. No people, hands, text, labels, background shadows or extra objects. Landscape.",
+      "generation_batch": 2,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "da041cca93873db92eabe154fe770ee9babb908a9708d401598b644fd3f70d72"
     },
     {
       "id": "bizon",

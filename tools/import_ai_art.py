@@ -12,15 +12,13 @@ ROOT=Path(__file__).resolve().parent.parent
 SOURCE=ROOT/'.cache/generated_guns'
 DEST=ROOT/'art/weapons'
 SIZE=(768,512)
-PROMPTS={
-'glock17': 'One Glock 17 pistol, complete single weapon, isolated on a perfectly plain pure white background. Strict flat 2D side-view game inventory illustration, muzzle pointing LEFT, grip downward. Beautiful hand-painted stylized realism, crisp dark outlines, layered charcoal polymer and brushed steel highlights, tasteful wear, readable silhouette. Entire weapon inside frame with generous white margins. No hands, no person, no ground shadow, no text, no labels, no other objects. Landscape composition.',
-'usp45':'One USP .45 pistol, angular black slide and textured dark polymer grip, complete gun isolated on pure white. Strict flat 2D side view, muzzle pointing LEFT. High quality hand-painted game inventory art, stylized realism, crisp dark outlines, blue-gray steel highlights, realistic proportions and tasteful wear. Whole weapon inside landscape frame with white padding. No hands, people, text, background shadows, labels, accessories or extra objects.',
-'p226':'One P226 pistol, two-tone brushed silver slide and charcoal metal frame with black grip, isolated on pure white. Flat 2D side-view painted video game item, muzzle facing LEFT, grip downward. Stylized realism, clean outlines, beautiful steel highlights, restrained wear and recognizable silhouette. Entire weapon visible with generous margins, landscape. No hands, people, text, ground shadow, labels or extra objects.',
-'beretta92':'One Beretta 92 pistol, classic open-top blued steel slide, exposed barrel and black grip panels, isolated on pure white. Flat 2D side-view video game inventory art, muzzle LEFT, grip down. Detailed hand-painted stylized realism with crisp outline, cool metal highlights and restrained wear. Full weapon uncropped with white margins. No person, hands, text, ground shadow, labels or extra objects. Landscape.',
-'deagle':'One Desert Eagle heavy pistol, large angular brushed steel slide and black grip, isolated on pure white. Flat 2D side profile game item illustration, muzzle pointing LEFT and grip downward. Hand-painted stylized realism, beautifully shaded silver metal, clean dark outline, restrained scratches, bold readable silhouette. Entire weapon visible with white margins. No hands, person, text, labels, background shadows or other objects. Landscape.',
-'cz75':'One CZ 75 pistol, slim classic blued steel frame and slide with warm wooden grip panels, isolated on pure white. Strict flat 2D side-profile game inventory illustration, barrel points LEFT, grip downward. Hand-painted stylized realism, crisp outline, beautiful metal edge highlights and subtle wear, recognizable silhouette. Whole weapon visible with generous margins. No hands, people, text, labels, ground shadows or extra objects. Landscape.',
-'five7':'One Five-Seven pistol with distinctive tall rounded black slide and sand-tan polymer grip frame, isolated on pure white. Flat 2D side view painted video game item, muzzle LEFT, grip down. High quality stylized realism, clean dark outlines, subtle surface wear, charcoal and tan shading, readable silhouette. Entire weapon visible with white margins. No hands, people, text, labels, background shadows or other objects. Landscape.',
-}
+def generation_metadata():
+    latest={};batches=[]
+    for path in sorted((ROOT/'art/generation_batches').glob('*.json')):
+        batch=json.loads(path.read_text());batches.append(batch)
+        for attempt in batch['attempts']:latest[attempt['id']]={**attempt,'batch':batch['batch']}
+    return latest,batches
+
 
 def prepare(source):
     image=Image.open(source).convert('RGB')
@@ -45,6 +43,9 @@ def main():
     previous_path=ROOT/'art/manifest.json'
     previous=json.loads(previous_path.read_text()) if previous_path.exists() else {}
     records={a['id']:a for a in previous.get('weapons',[])}
+    metadata,batches=generation_metadata()
+    review_path=ROOT/'art/reviews.json'
+    reviews=json.loads(review_path.read_text()) if review_path.exists() else {}
     DEST.mkdir(parents=True,exist_ok=True)
     for gun in catalog['weapons']:
         id=gun['id'];source=SOURCE/f'{id}.png';dest=DEST/f'{id}.png'
@@ -52,25 +53,57 @@ def main():
         if source.is_file():
             image,original_size=prepare(source);image.save(dest,optimize=True)
             record.update(status='ready',path=dest.relative_to(ROOT).as_posix(),source_type='generated_image',original_dimensions=list(original_size),dimensions=list(SIZE),orientation='muzzle_left',processing='white-background removal, transparent padding and Lanczos downscale only')
-            if id in PROMPTS:record['prompt']=PROMPTS[id]
-        if dest.is_file() and record.get('status')=='ready':record['sha256']=hashlib.sha256(dest.read_bytes()).hexdigest()
+            provenance=metadata.get(id,{})
+            if provenance.get('status')=='generated':
+                record['prompt']=provenance['prompt'];record['generation_batch']=provenance['batch']
+                if provenance.get('reference_image'):record['reference_image']=provenance['reference_image']
+            record.pop('last_generation_error',None)
+        elif record.get('status')!='ready' and metadata.get(id,{}).get('status')=='failed':
+            record['last_generation_error']=metadata[id]['error']
+        if dest.is_file() and record.get('status') in ('ready','needs_revision'):
+            record['sha256']=hashlib.sha256(dest.read_bytes()).hexdigest()
+            review=reviews.get(id)
+            if review and review['source_sha256']==record['sha256']:
+                record['status']=review['status'];record['review_note']=review['reason']
+            else:record.pop('review_note',None)
         records[id]=record
-    output=dict(target_count=50,ready_count=sum(r['status']=='ready' for r in records.values()),integrated_into_addon=False,
-        note='Actual generated-image artwork in progress. Stable addon 1.2.0 still uses the earlier programmatic pixel sprites. Do not claim all 50 images are ready.',
+    output=dict(target_count=50,ready_count=sum(r['status']=='ready' for r in records.values()),generated_count=sum(r['status'] in ('ready','needs_revision') for r in records.values()),integrated_into_addon=False,
+        note='Actual generated-image artwork in progress. Stable addon 1.2.0 still uses the earlier programmatic pixel sprites.',
+        batches=[dict(batch=b['batch'],requests=len(b['attempts']),generated=sum(a['status']=='generated' for a in b['attempts']),archive=f'art/Guns_and_Hunts_AI_art_batch_{b["batch"]:02d}.zip') for b in batches],
         weapons=[records[g['id']] for g in catalog['weapons']])
     previous_path.write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n')
     ready=[r for r in output['weapons'] if r['status']=='ready']
-    with zipfile.ZipFile(ROOT/'art/Guns_and_Hunts_AI_art_batch_01.zip','w',zipfile.ZIP_DEFLATED) as z:
-        for record in ready:
-            p=ROOT/record['path'];z.write(p,'weapons/'+p.name)
-        z.writestr('manifest.json',json.dumps(output,ensure_ascii=False,indent=2))
-    lines=['# AI-изображения для всех 50 оружий — работа продолжается','',f'**Готово {len(ready)} из 50.** Это настоящие результаты генератора изображений, не программно нарисованные пиксельные спрайты из версии 1.2.','',
-        'В текущем ответе генератор разрешил 10 запросов: 7 успешных, 3 отклонены фильтром. Последующие запросы остановлены лимитом. Недостающие картинки не подменяются старыми спрайтами.','',
+    available=[r for r in output['weapons'] if r['status'] in ('ready','needs_revision')]
+    drafts=[r for r in available if r['status']=='needs_revision']
+    def write_archive(path,items,manifest):
+        with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED) as z:
+            for record in items:
+                p=ROOT/record['path'];info=zipfile.ZipInfo('weapons/'+p.name,(2026,12,5,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED
+                z.writestr(info,p.read_bytes())
+            info=zipfile.ZipInfo('manifest.json',(2026,12,5,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED
+            z.writestr(info,json.dumps(manifest,ensure_ascii=False,indent=2))
+    # Individual batches are immutable; the progress ZIP contains all ready PNGs.
+    for b in batches:
+        dest=ROOT/f'art/Guns_and_Hunts_AI_art_batch_{b["batch"]:02d}.zip'
+        if dest.exists():continue
+        ids={a['id'] for a in b['attempts'] if a['status']=='generated'}
+        items=[r for r in available if r['id'] in ids]
+        if len(items)!=len(ids):raise ValueError('Generated batch has a missing PNG')
+        write_archive(dest,items,dict(batch=b['batch'],count=len(items),weapons=items))
+    write_archive(ROOT/'art/Guns_and_Hunts_AI_art_progress.zip',available,output)
+    lines=['# AI-изображения для всех 50 оружий — работа продолжается','',f'**Готово к использованию {len(ready)} из 50; всего сгенерировано {len(available)}. Осталось подготовить {50-len(ready)}.** Это настоящие результаты генератора изображений, не программно нарисованные пиксельные спрайты из версии 1.2.','',
+        'Генерация идёт партиями: инструмент разрешает не более 10 запросов за ответ, включая неудачные. Недостающие картинки не подменяются старыми спрайтами.','',
         '**В аддон пока не включены:** стабильная сборка 1.2.0 не изменилась. После завершения полного набора нужно обновить иконки и кадры перезарядки, сохранив размещение справа внизу.','',
-        '[Скачать готовые PNG одним архивом](../art/Guns_and_Hunts_AI_art_batch_01.zip)','',
-        'PNG 768×512 с прозрачным фоном. После генерации выполнены только удаление белого фона, обрезка полей и уменьшение размера. Направление ствола — влево. Перечень и контрольные суммы: `art/manifest.json`.','']
+        '[Скачать все сгенерированные PNG одним архивом (черновики отмечены в манифесте)](../art/Guns_and_Hunts_AI_art_progress.zip)','',
+        'PNG 768×512 с прозрачным фоном. После генерации выполнены только удаление белого фона, обрезка полей и уменьшение размера. Направление ствола — влево. Перечень, промпты и контрольные суммы: `art/manifest.json`.','',
+        '## Партии','', '| Партия | Успешных изображений | Запросов | Архив |', '|---|---:|---:|---|']
+    for b in output['batches']:lines.append(f'| {b["batch"]} | {b["generated"]} | {b["requests"]} | [Скачать](../{b["archive"]}) |')
+    lines+=['']
     for record in ready:lines += ['## '+record['name'],f'![{record["name"]}](../{record["path"]})','']
-    lines += ['## Осталось сгенерировать','',', '.join(r['name'] for r in output['weapons'] if r['status']!='ready'),'']
+    if drafts:
+        lines+=['## Требуют перегенерации — не включать в финальный аддон','']
+        for record in drafts:lines += ['### '+record['name'],record['review_note'],f'![Черновик {record["name"]}](../{record["path"]})','']
+    lines += ['## Осталось сгенерировать или исправить','',', '.join(r['name'] for r in output['weapons'] if r['status']!='ready'),'']
     (ROOT/'docs/AI_ART_PROGRESS.md').write_text('\n'.join(lines))
-    print(f'Prepared actual generated artwork: {len(ready)}/50; addon deliberately unchanged.')
+    print(f'Prepared artwork: {len(ready)}/50 ready; {len(available)} generated; {len(drafts)} need revision; addon unchanged.')
 if __name__=='__main__':main()
