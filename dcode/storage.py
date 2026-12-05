@@ -5,6 +5,7 @@ import hashlib
 import os
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 from .model import CodeModel
 
 MAX_CODE_BYTES = 256 * 1024
@@ -90,7 +91,7 @@ class Store:
     def export_backup(self, path: Path):
         if path.resolve() == Path(self.db.execute("PRAGMA database_list").fetchone()[2]).resolve():
             raise ValueError("Выберите другой файл для резервной копии.")
-        with sqlite3.connect(path) as backup:
+        with closing(sqlite3.connect(path)) as backup:
             self.db.backup(backup)
 
     def close(self):

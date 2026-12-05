@@ -1,6 +1,7 @@
 """Persistent chat + atomic LoRA checkpoints. No torch dependency in this module."""
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 
 
 class ChatStore:
@@ -59,7 +60,7 @@ class ChatStore:
         source = Path(self.db.execute("PRAGMA database_list").fetchone()[2])
         if Path(destination).resolve() == source.resolve():
             raise ValueError("Нельзя заменить рабочую базу её же копией.")
-        with sqlite3.connect(destination) as other:
+        with closing(sqlite3.connect(destination)) as other:
             self.db.backup(other)
 
     def close(self):

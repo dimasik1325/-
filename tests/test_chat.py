@@ -1,4 +1,5 @@
 from pathlib import Path
+from contextlib import closing
 import sqlite3
 import tempfile
 import unittest
@@ -64,7 +65,7 @@ class ChatStoreTests(unittest.TestCase):
         self.store.save(b"weights", 4, 1.5)
         path = self.directory / "backup.sqlite3"
         self.store.backup(path)
-        with sqlite3.connect(path) as other:
+        with closing(sqlite3.connect(path)) as other:
             self.assertEqual(other.execute("SELECT steps FROM adapter").fetchone()[0], 4)
             self.assertEqual(other.execute("SELECT prompt FROM turns").fetchone()[0], "prompt")
         with self.assertRaises(ValueError):

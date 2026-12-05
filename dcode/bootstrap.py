@@ -36,7 +36,8 @@ def safe_extract(archive, destination):
             raise ValueError("Слишком большой архив среды Python.")
         for item in zf.infolist():
             target = (destination / item.filename).resolve()
-            if not target.is_relative_to(destination) or ":" in item.filename or "\\" in item.filename:
+            if (not target.is_relative_to(destination) or ":" in item.filename
+                    or "\\" in item.filename or ".." in item.filename.split("/")):
                 raise ValueError("Небезопасный путь в архиве.")
         zf.extractall(destination)
 
