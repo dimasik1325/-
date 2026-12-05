@@ -1,0 +1,49 @@
+name: Build Dcode Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/a5c8a5c6-repo
+    paths:
+      - 'dcode/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'launcher.py'
+      - 'requirements*.txt'
+      - 'build.ps1'
+      - '.github/workflows/build-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Build, unit test and smoke test real executable
+        shell: pwsh
+        run: ./build.ps1
+      - name: Package portable application
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package | Out-Null
+          Copy-Item dist/Dcode.exe, README.md, LICENSE -Destination package
+          $hash = (Get-FileHash package/Dcode.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  Dcode.exe" | Set-Content package/SHA256SUMS.txt -Encoding ascii
+          Compress-Archive -Path package/* -DestinationPath Dcode-Windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Dcode-Windows-x64
+          path: |
+            dist/Dcode.exe
+            Dcode-Windows-x64.zip
+            package/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30

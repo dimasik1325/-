@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.spec
+release/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+instance.lock
+error.log
