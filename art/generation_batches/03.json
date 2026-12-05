@@ -1,0 +1,66 @@
+{
+  "batch": 3,
+  "attempt_limit": 10,
+  "attempts": [
+    {
+      "id": "glock18",
+      "status": "generated",
+      "prompt": "One standalone 2D illustrated game inventory icon: a Glock 18, in the same painted art style as the reference. Black polymer pistol with a long straight extended magazine below the grip. Entire item seen in exact side profile, barrel facing LEFT. Crisp dark contour, cool gunmetal highlights, subtle painted wear. Isolated on plain pure WHITE with generous margins. Only one item, no hands, people, text, labels, shadows on the background, or additional objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "vector",
+      "status": "generated",
+      "prompt": "One standalone KRISS Vector illustrated 2D game inventory icon. Recognizable Vector silhouette: very short front barrel facing LEFT, tall angular tan receiver with a large vertical rectangular housing descending in front of the pistol grip, long thin straight magazine below that forward housing, folding skeletal stock extended RIGHT. Compact asymmetric SMG, NOT an AR-style rifle; no long rifle handguard, no curved magazine. Exact side profile. Use reference only for painted shading and crisp outlines. Entire item isolated on pure WHITE, generous margins, no hands, people, text, labels, background shadow, or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "bizon",
+      "status": "generated",
+      "prompt": "One PP-19 Bizon illustrated inventory item for a fictional game. Recognizable dark AK-derived compact body, large long cylindrical helical magazine mounted horizontally UNDER the barrel, slim skeleton stock extended to the RIGHT. Complete item in strict flat 2D side profile, muzzle LEFT. Match reference's painted gunmetal highlights, crisp dark outline and restrained wear, not its pistol shape. Isolated on plain pure WHITE with generous margins. No hands, people, text, labels, background shadows, extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "ak47",
+      "status": "generated",
+      "prompt": "One AK-47 illustrated game inventory item. Warm walnut fixed stock and wooden handguard, dark blued steel receiver, strongly curved magazine and distinctive tall front sight. Complete weapon in exact flat 2D side profile, muzzle facing LEFT, stock RIGHT. Match reference's detailed painted shading, crisp dark outlines, restrained metal wear, but depict this rifle rather than a pistol. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "ak74",
+      "status": "generated",
+      "prompt": "One AK-74 illustrated game inventory item. Reddish laminated wood stock and handguard, dark steel body, curved reddish-brown magazine and elongated muzzle brake. Strict flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference's detailed painted highlights, crisp dark contours and subtle wear, not its pistol shape. Entire complete rifle on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "m4a1",
+      "status": "generated",
+      "prompt": "One M4A1 illustrated inventory item for a fictional game. Charcoal AR-style carbine, flat-top receiver with small reflex sight, ribbed tactical handguard, gently curved magazine, collapsible stock extended RIGHT, barrel facing LEFT. Exact flat 2D side profile. Match reference's finely painted gunmetal shading, crisp dark contours, subtle wear, not its pistol shape. Whole item isolated on plain pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "m16a4",
+      "status": "generated",
+      "prompt": "One M16A4 illustrated game inventory item. Long dark AR-pattern rifle with fixed triangular polymer stock, long ribbed handguard, classic carry handle on top, gently curved magazine and tall front sight. Exact flat 2D side profile, muzzle facing LEFT and stock RIGHT. Match reference's finely painted metal shading, crisp outlines and restrained wear, not its pistol shape. Entire item on pure WHITE with generous margins. No people, hands, text, labels, background shadows, extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "scarh",
+      "status": "generated",
+      "prompt": "One SCAR-H illustrated game inventory item. Sand-tan boxy upper receiver and vented handguard, distinctive thick folding adjustable tan stock, short straight dark magazine, small reflex sight. Complete item in exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference's fine painted surface shading, crisp dark outline, gunmetal edge highlights and subtle wear, not its pistol shape. Isolated on pure WHITE with generous margins. No hands, people, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "g36c",
+      "status": "generated",
+      "prompt": "One G36C illustrated game inventory item. Compact charcoal polymer rifle with angular receiver, prominent elevated carry handle, triangular open skeleton folding stock, slightly curved translucent magazine, short vented handguard. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference's painted charcoal shading, crisp dark outlines and restrained wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "aug",
+      "status": "generated",
+      "prompt": "One AUG illustrated game inventory item. Recognizable olive-drab bullpup rifle with smooth triangular stock body, curved translucent magazine BEHIND the pistol grip, integrated raised tubular scope, long slender black barrel and short vertical front grip. Exact flat 2D side profile, muzzle LEFT and stock RIGHT. Match reference's finely painted shading and crisp dark outlines, not its pistol shape. Whole item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    }
+  ]
+}

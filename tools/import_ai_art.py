@@ -6,7 +6,7 @@ Original temporary generator output is kept in .cache (not versioned).
 from pathlib import Path
 import hashlib, io, json, zipfile
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT=Path(__file__).resolve().parent.parent
 SOURCE=ROOT/'.cache/generated_guns'
@@ -22,6 +22,12 @@ def generation_metadata():
 
 def prepare(source):
     image=Image.open(source).convert('RGB')
+    cleanup_path=ROOT/'art/cleanup'/f'{source.stem}.json'
+    if cleanup_path.exists():
+        cleanup=json.loads(cleanup_path.read_text())
+        if cleanup['source_sha256']==hashlib.sha256(source.read_bytes()).hexdigest():
+            draw=ImageDraw.Draw(image)
+            for polygon in cleanup.get('white_fill_polygons',[]):draw.polygon([tuple(p) for p in polygon],fill='white')
     rgb=np.asarray(image).copy()
     # Pure-white generated background, including the inside of the trigger guard.
     # Feather only almost-white edge pixels; no generated gun is drawn by this tool.
@@ -57,6 +63,12 @@ def main():
             if provenance.get('status')=='generated':
                 record['prompt']=provenance['prompt'];record['generation_batch']=provenance['batch']
                 if provenance.get('reference_image'):record['reference_image']=provenance['reference_image']
+            cleanup_path=ROOT/'art/cleanup'/f'{id}.json'
+            if cleanup_path.exists():
+                cleanup=json.loads(cleanup_path.read_text())
+                if cleanup['source_sha256']==hashlib.sha256(source.read_bytes()).hexdigest():
+                    record['cleanup_note']=cleanup['description']
+                    record['processing']='documented spurious-object cleanup; white-background removal, transparent padding and Lanczos downscale'
             record.pop('last_generation_error',None)
         elif record.get('status')!='ready' and metadata.get(id,{}).get('status')=='failed':
             record['last_generation_error']=metadata[id]['error']
@@ -95,7 +107,7 @@ def main():
         'Генерация идёт партиями: инструмент разрешает не более 10 запросов за ответ, включая неудачные. Недостающие картинки не подменяются старыми спрайтами.','',
         '**В аддон пока не включены:** стабильная сборка 1.2.0 не изменилась. После завершения полного набора нужно обновить иконки и кадры перезарядки, сохранив размещение справа внизу.','',
         '[Скачать все сгенерированные PNG одним архивом (черновики отмечены в манифесте)](../art/Guns_and_Hunts_AI_art_progress.zip)','',
-        'PNG 768×512 с прозрачным фоном. После генерации выполнены только удаление белого фона, обрезка полей и уменьшение размера. Направление ствола — влево. Перечень, промпты и контрольные суммы: `art/manifest.json`.','',
+        'PNG 768×512 с прозрачным фоном. После генерации выполнены удаление белого фона, обрезка полей и уменьшение размера. У Glock 18 дополнительно удалён ошибочно нарисованный лишний объект, без перерисовки пистолета; правка описана в `art/cleanup/glock18.json`. Направление ствола — влево. Перечень, промпты и контрольные суммы: `art/manifest.json`.','',
         '## Партии','', '| Партия | Успешных изображений | Запросов | Архив |', '|---|---:|---:|---|']
     for b in output['batches']:lines.append(f'| {b["batch"]} | {b["generated"]} | {b["requests"]} | [Скачать](../{b["archive"]}) |')
     lines+=['']
