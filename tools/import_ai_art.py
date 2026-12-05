@@ -4,7 +4,7 @@ Never draws replacement guns and never marks a missing image as generated.
 Original temporary generator output is kept in .cache (not versioned).
 """
 from pathlib import Path
-import hashlib, io, json, zipfile
+import hashlib, json, zipfile
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -94,7 +94,7 @@ def main():
                 z.writestr(info,p.read_bytes())
             info=zipfile.ZipInfo('manifest.json',(2026,12,5,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED
             z.writestr(info,json.dumps(manifest,ensure_ascii=False,indent=2))
-    # Individual batches are immutable; the progress ZIP contains all ready PNGs.
+    # Individual batches are immutable; the cumulative ZIP includes labeled drafts, if any.
     for b in batches:
         dest=ROOT/f'art/Guns_and_Hunts_AI_art_batch_{b["batch"]:02d}.zip'
         if dest.exists():continue
@@ -103,11 +103,13 @@ def main():
         if len(items)!=len(ids):raise ValueError('Generated batch has a missing PNG')
         write_archive(dest,items,dict(batch=b['batch'],count=len(items),weapons=items))
     write_archive(ROOT/'art/Guns_and_Hunts_AI_art_progress.zip',available,output)
-    lines=['# AI-изображения для всех 50 оружий — работа продолжается','',f'**Готово к использованию {len(ready)} из 50; всего сгенерировано {len(available)}. Осталось подготовить {50-len(ready)}.** Это настоящие результаты генератора изображений, не программно нарисованные пиксельные спрайты из версии 1.2.','',
+    complete=len(ready)==len(catalog['weapons'])==50
+    title='# AI-изображения для всех 50 оружий — набор готов' if complete else '# AI-изображения для всех 50 оружий — работа продолжается'
+    lines=[title,'',f'**Готово к использованию {len(ready)} из 50; всего сгенерировано {len(available)}. Осталось подготовить {50-len(ready)}.** Это настоящие результаты генератора изображений, не программно нарисованные пиксельные спрайты из версии 1.2.','',
         'Генерация идёт партиями: инструмент разрешает не более 10 запросов за ответ, включая неудачные. Недостающие картинки не подменяются старыми спрайтами.','',
-        '**В аддон пока не включены:** стабильная сборка 1.2.0 не изменилась. После завершения полного набора нужно обновить иконки и кадры перезарядки, сохранив размещение справа внизу.','',
-        '[Скачать все сгенерированные PNG одним архивом (черновики отмечены в манифесте)](../art/Guns_and_Hunts_AI_art_progress.zip)','',
-        'PNG 768×512 с прозрачным фоном. После генерации выполнены удаление белого фона, обрезка полей и уменьшение размера. У Glock 18 удалён ошибочно нарисованный лишний объект, а у F2000, Galil, AA-12 и Scout — тонкая линия на краю фона. Оружие не перерисовывалось; правки задокументированы в `art/cleanup/`. Направление ствола — влево. Перечень, промпты и контрольные суммы: `art/manifest.json`.','',
+        '**В аддон пока не включены:** стабильная сборка 1.2.0 не изменилась. Следующий этап — обновить иконки и кадры перезарядки, сохранив размещение справа внизу, и проверить новую сборку в игре.','',
+        ('[Скачать полный набор — 50 PNG](../art/Guns_and_Hunts_AI_art_progress.zip)' if complete else '[Скачать все сгенерированные PNG одним архивом (черновики отмечены в манифесте)](../art/Guns_and_Hunts_AI_art_progress.zip)'),'',
+        'PNG 768×512 с прозрачным фоном. После генерации выполнены удаление белого фона, обрезка полей и уменьшение размера. У Glock 18 удалён ошибочно нарисованный лишний объект, а у F2000, Galil, AA-12, Scout, MG 42 и M60 — тонкая линия на краю фона. Оружие не перерисовывалось; правки задокументированы в `art/cleanup/`. Направление ствола — влево. Перечень, промпты и контрольные суммы: `art/manifest.json`.','',
         '## Партии','', '| Партия | Успешных изображений | Запросов | Архив |', '|---|---:|---:|---|']
     for b in output['batches']:lines.append(f'| {b["batch"]} | {b["generated"]} | {b["requests"]} | [Скачать](../{b["archive"]}) |')
     lines+=['']
@@ -115,7 +117,8 @@ def main():
     if drafts:
         lines+=['## Требуют перегенерации — не включать в финальный аддон','']
         for record in drafts:lines += ['### '+record['name'],record['review_note'],f'![Черновик {record["name"]}](../{record["path"]})','']
-    lines += ['## Осталось сгенерировать или исправить','',', '.join(r['name'] for r in output['weapons'] if r['status']!='ready'),'']
+    pending=[r['name'] for r in output['weapons'] if r['status']!='ready']
+    lines += ['## Осталось сгенерировать или исправить','',', '.join(pending) if pending else 'Нет. Все 50 отдельных изображений сгенерированы и подготовлены. Это готовый набор графики, а не новая сборка `.mcaddon`.','']
     (ROOT/'docs/AI_ART_PROGRESS.md').write_text('\n'.join(lines))
     print(f'Prepared artwork: {len(ready)}/50 ready; {len(available)} generated; {len(drafts)} need revision; addon unchanged.')
 if __name__=='__main__':main()

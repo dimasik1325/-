@@ -1,0 +1,36 @@
+{
+  "batch": 6,
+  "attempt_limit": 10,
+  "attempts": [
+    {
+      "id": "pkm",
+      "status": "generated",
+      "prompt": "One PKM machine gun illustrated inventory item for a fictional game. Recognizable long slender dark barrel with conical flash hider, carrying handle above front receiver, ribbed dark receiver, reddish walnut skeleton shoulder stock and dark pistol grip, olive ammunition box under receiver, folded bipod under barrel. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted gunmetal shading, crisp contours and subtle wear, not its pistol shape. Entire single item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "rpk",
+      "status": "generated",
+      "prompt": "One classic RPK light machine gun illustrated game inventory item. Recognizable AK-derived dark steel receiver, long heavy barrel, reddish walnut handguard, distinctive broad clubfoot walnut shoulder stock, dark pistol grip and very long curved dark magazine. Folded bipod under barrel. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted wood and metal shading, crisp contours and restrained wear, not its pistol shape. Entire single item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "mg42",
+      "status": "generated",
+      "prompt": "One MG 42 machine gun illustrated inventory item for a fictional game. Recognizable very long dark perforated tubular barrel shroud with oval ventilation holes, heavy dark receiver with raised top cover, short brown wooden fishtail stock, separate dark pistol grip, small round belt container on receiver side and folded bipod near muzzle. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted gunmetal highlights, crisp contours and restrained wear, not its pistol shape. Entire single item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "m60",
+      "status": "generated",
+      "prompt": "One classic M60 machine gun illustrated inventory item for a fictional game. Long dark barrel with tall front sight, long ribbed black handguard around barrel, rectangular charcoal receiver, carry handle above, separate dark pistol grip, broad black fixed shoulder stock, olive ammunition pouch under receiver and folded bipod. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted gunmetal shading, crisp contours and restrained wear, not its pistol shape. Entire single item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "negev",
+      "status": "generated",
+      "prompt": "One IWI Negev light machine gun illustrated inventory item for a fictional game. Dark charcoal angular receiver and vented handguard, long barrel, raised carry handle above receiver, separate black pistol grip, folding triangular skeleton stock extended RIGHT, large olive ammunition box below receiver and folded bipod along barrel. Small reflex sight. Exact flat 2D side profile, muzzle LEFT. Match reference only for hand-painted metal shading, crisp contours and restrained wear, not its pistol shape. Entire single item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    }
+  ]
+}
