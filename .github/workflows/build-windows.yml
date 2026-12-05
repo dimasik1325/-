@@ -2,6 +2,12 @@ name: Build Dcode Windows
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publish Dcode 1.0.0 (fails if the tag already exists)'
+        required: false
+        default: false
+        type: boolean
   push:
     branches:
       - arena/a5c8a5c6-repo
@@ -47,3 +53,27 @@ jobs:
             package/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
+
+  publish:
+    needs: windows
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish_release) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-dcode]')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Dcode-Windows-x64
+          path: release_assets
+      - name: Publish tested Windows executable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create dcode-v1.0.0 \
+            release_assets/dist/Dcode.exe \
+            release_assets/Dcode-Windows-x64.zip \
+            release_assets/package/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" \
+            --title "Dcode 1.0.0 — локальная нейросеть для кода · Windows x64" \
+            --notes-file RELEASE_NOTES.md
