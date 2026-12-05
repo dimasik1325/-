@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:mosin",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/mosin"
+      },
+      "geometry": {
+        "default": "geometry.gh.mosin"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.mosin.reload",
+        "reload_controller": "controller.animation.gh.mosin.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

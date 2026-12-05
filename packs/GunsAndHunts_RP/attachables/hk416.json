@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:hk416",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/hk416"
+      },
+      "geometry": {
+        "default": "geometry.gh.hk416"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.hk416.reload",
+        "reload_controller": "controller.animation.gh.hk416.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

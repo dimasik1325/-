@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "gh:f2000",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.gh:f2000.name"
+      },
+      "minecraft:icon": {
+        "textures": {
+          "default": "gh_f2000"
+        }
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:allow_off_hand": false,
+      "minecraft:food": {
+        "nutrition": 0,
+        "saturation_modifier": 0,
+        "can_always_eat": true
+      },
+      "minecraft:use_modifiers": {
+        "use_duration": 72000,
+        "movement_modifier": 1.0
+      },
+      "minecraft:use_animation": "bow",
+      "minecraft:interact_button": "action.interact.gh.fire"
+    }
+  }
+}

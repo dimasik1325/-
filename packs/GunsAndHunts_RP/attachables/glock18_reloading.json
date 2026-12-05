@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:glock18_reloading",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/glock18"
+      },
+      "geometry": {
+        "default": "geometry.gh.glock18"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.glock18.reload",
+        "reload_controller": "controller.animation.gh.glock18.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold",
+          "reload_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

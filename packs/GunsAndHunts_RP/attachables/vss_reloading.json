@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:vss_reloading",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/vss"
+      },
+      "geometry": {
+        "default": "geometry.gh.vss"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.vss.reload",
+        "reload_controller": "controller.animation.gh.vss.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold",
+          "reload_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

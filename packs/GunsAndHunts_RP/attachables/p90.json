@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:p90",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/p90"
+      },
+      "geometry": {
+        "default": "geometry.gh.p90"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.p90.reload",
+        "reload_controller": "controller.animation.gh.p90.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

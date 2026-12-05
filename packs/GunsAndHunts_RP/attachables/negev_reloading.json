@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:negev_reloading",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/negev"
+      },
+      "geometry": {
+        "default": "geometry.gh.negev"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.negev.reload",
+        "reload_controller": "controller.animation.gh.negev.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold",
+          "reload_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

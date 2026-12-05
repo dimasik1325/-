@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:spas12",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/spas12"
+      },
+      "geometry": {
+        "default": "geometry.gh.spas12"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.spas12.reload",
+        "reload_controller": "controller.animation.gh.spas12.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:m870",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/m870"
+      },
+      "geometry": {
+        "default": "geometry.gh.m870"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.m870.reload",
+        "reload_controller": "controller.animation.gh.m870.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

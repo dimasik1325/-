@@ -1,0 +1,120 @@
+{
+  "namespace": "hud",
+  "hud_actionbar_text": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "offset": [
+      0,
+      0
+    ],
+    "alpha": "@hud.anim_actionbar_text_alpha_out",
+    "controls": [
+      {
+        "gh_state": {
+          "type": "panel",
+          "size": [
+            0,
+            0
+          ],
+          "property_bag": {
+            "#gh_text": "$actionbar_text"
+          }
+        }
+      },
+      {
+        "actionbar_message": {
+          "type": "label",
+          "anchor_from": "bottom_middle",
+          "anchor_to": "bottom_middle",
+          "offset": [
+            0,
+            -65
+          ],
+          "size": [
+            "100%",
+            12
+          ],
+          "text": "#text",
+          "shadow": true,
+          "localize": false,
+          "text_alignment": "center",
+          "layer": 31,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "gh_state",
+              "source_property_name": "(#gh_text - '§0GH_R§r' - '§0GH_S§r' - '§0GH_N§r')",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "gh_reticle_rifle": {
+          "type": "image",
+          "texture": "textures/ui/gh_rifle",
+          "size": [
+            28,
+            28
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "layer": 40,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "gh_state",
+              "source_property_name": "(not ((#gh_text - '§0GH_R§r') = #gh_text))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "gh_reticle_shotgun": {
+          "type": "image",
+          "texture": "textures/ui/gh_shotgun",
+          "size": [
+            28,
+            28
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "layer": 40,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "gh_state",
+              "source_property_name": "(not ((#gh_text - '§0GH_S§r') = #gh_text))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "gh_reticle_sniper": {
+          "type": "image",
+          "texture": "textures/ui/gh_sniper",
+          "size": [
+            40,
+            40
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "layer": 40,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "gh_state",
+              "source_property_name": "(not ((#gh_text - '§0GH_N§r') = #gh_text))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

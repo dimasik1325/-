@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:glock17",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/glock17"
+      },
+      "geometry": {
+        "default": "geometry.gh.glock17"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.glock17.reload",
+        "reload_controller": "controller.animation.gh.glock17.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

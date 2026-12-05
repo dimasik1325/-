@@ -1,0 +1,16 @@
+{
+  "name": "guns-and-hunts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python tools/build.py",
+    "test": "node --import ./tests/register-mocks.js --test tests/*.test.js && python tools/validate.py",
+    "typecheck": "tsc -p jsconfig.json"
+  },
+  "devDependencies": {
+    "@minecraft/server": "2.0.0",
+    "@minecraft/server-ui": "2.0.0",
+    "typescript": "^5.9.3"
+  }
+}

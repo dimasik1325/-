@@ -1,0 +1,35 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Guns and Hunts | Resources",
+    "description": "Original 3D models, pixel art, animations, sounds & HUD / Модели, анимации и прицел",
+    "uuid": "e6b9d946-fa90-551d-9861-357ea8000bbf",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "5a0e610c-6434-54bd-a974-f620b1e9f2a4",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Guns and Hunts"
+    ],
+    "license": "MIT"
+  }
+}

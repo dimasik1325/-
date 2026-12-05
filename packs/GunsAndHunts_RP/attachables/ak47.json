@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:ak47",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/ak47"
+      },
+      "geometry": {
+        "default": "geometry.gh.ak47"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.ak47.reload",
+        "reload_controller": "controller.animation.gh.ak47.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

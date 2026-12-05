@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:mk14_reloading",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/mk14"
+      },
+      "geometry": {
+        "default": "geometry.gh.mk14"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.mk14.reload",
+        "reload_controller": "controller.animation.gh.mk14.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold",
+          "reload_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

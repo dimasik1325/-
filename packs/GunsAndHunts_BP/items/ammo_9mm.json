@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "gh:ammo_9mm",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.gh:ammo_9mm.name"
+      },
+      "minecraft:icon": {
+        "textures": {
+          "default": "gh_ammo_9mm"
+        }
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

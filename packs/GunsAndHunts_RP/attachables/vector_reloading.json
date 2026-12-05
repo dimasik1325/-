@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:vector_reloading",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/vector"
+      },
+      "geometry": {
+        "default": "geometry.gh.vector"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.vector.reload",
+        "reload_controller": "controller.animation.gh.vector.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold",
+          "reload_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

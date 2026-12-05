@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:m4a1_reloading",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/m4a1"
+      },
+      "geometry": {
+        "default": "geometry.gh.m4a1"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.m4a1.reload",
+        "reload_controller": "controller.animation.gh.m4a1.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold",
+          "reload_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

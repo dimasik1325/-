@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:aug_reloading",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/aug"
+      },
+      "geometry": {
+        "default": "geometry.gh.aug"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.aug.reload",
+        "reload_controller": "controller.animation.gh.aug.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold",
+          "reload_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

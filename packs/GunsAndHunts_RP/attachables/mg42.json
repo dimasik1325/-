@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:mg42",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/mg42"
+      },
+      "geometry": {
+        "default": "geometry.gh.mg42"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.mg42.reload",
+        "reload_controller": "controller.animation.gh.mg42.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

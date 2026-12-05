@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:benellim4",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/benellim4"
+      },
+      "geometry": {
+        "default": "geometry.gh.benellim4"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.benellim4.reload",
+        "reload_controller": "controller.animation.gh.benellim4.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

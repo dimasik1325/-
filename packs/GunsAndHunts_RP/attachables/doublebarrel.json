@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:doublebarrel",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/doublebarrel"
+      },
+      "geometry": {
+        "default": "geometry.gh.doublebarrel"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.doublebarrel.reload",
+        "reload_controller": "controller.animation.gh.doublebarrel.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

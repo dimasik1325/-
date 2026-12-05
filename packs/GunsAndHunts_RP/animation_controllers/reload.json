@@ -1,0 +1,805 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.gh.glock17.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.glock18.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.m1911.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.usp45.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.p226.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.beretta92.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.deagle.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.python.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.cz75.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.five7.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.mp5.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.mp7.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.ump45.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.vector.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.p90.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.uzi.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.mac10.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.bizon.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.ak47.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.ak74.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.m4a1.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.m16a4.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.scarh.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.g36c.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.aug.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.famas.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.f2000.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.hk416.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.galil.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.tavor.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.m870.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.mossberg.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.benellim4.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.spas12.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.aa12.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.doublebarrel.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.awp.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.m24.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.svd.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.barrett.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.scout.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.mosin.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.mk14.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.vss.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.m249.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.pkm.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.rpk.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.mg42.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.m60.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    },
+    "controller.animation.gh.negev.reload": {
+      "initial_state": "reload",
+      "states": {
+        "reload": {
+          "animations": [
+            "reload"
+          ],
+          "transitions": [
+            {
+              "done": "q.all_animations_finished"
+            }
+          ]
+        },
+        "done": {}
+      }
+    }
+  }
+}

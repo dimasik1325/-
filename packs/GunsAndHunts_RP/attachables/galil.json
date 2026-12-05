@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:galil",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/galil"
+      },
+      "geometry": {
+        "default": "geometry.gh.galil"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.galil.reload",
+        "reload_controller": "controller.animation.gh.galil.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

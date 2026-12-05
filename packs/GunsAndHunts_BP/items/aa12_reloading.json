@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "gh:aa12_reloading"
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.gh:aa12.name"
+      },
+      "minecraft:icon": {
+        "textures": {
+          "default": "gh_aa12"
+        }
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:allow_off_hand": false
+    }
+  }
+}

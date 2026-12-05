@@ -1,0 +1,183 @@
+{
+  "resource_pack_name": "Guns and Hunts",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "gh_glock17": {
+      "textures": "textures/items/glock17"
+    },
+    "gh_glock18": {
+      "textures": "textures/items/glock18"
+    },
+    "gh_m1911": {
+      "textures": "textures/items/m1911"
+    },
+    "gh_usp45": {
+      "textures": "textures/items/usp45"
+    },
+    "gh_p226": {
+      "textures": "textures/items/p226"
+    },
+    "gh_beretta92": {
+      "textures": "textures/items/beretta92"
+    },
+    "gh_deagle": {
+      "textures": "textures/items/deagle"
+    },
+    "gh_python": {
+      "textures": "textures/items/python"
+    },
+    "gh_cz75": {
+      "textures": "textures/items/cz75"
+    },
+    "gh_five7": {
+      "textures": "textures/items/five7"
+    },
+    "gh_mp5": {
+      "textures": "textures/items/mp5"
+    },
+    "gh_mp7": {
+      "textures": "textures/items/mp7"
+    },
+    "gh_ump45": {
+      "textures": "textures/items/ump45"
+    },
+    "gh_vector": {
+      "textures": "textures/items/vector"
+    },
+    "gh_p90": {
+      "textures": "textures/items/p90"
+    },
+    "gh_uzi": {
+      "textures": "textures/items/uzi"
+    },
+    "gh_mac10": {
+      "textures": "textures/items/mac10"
+    },
+    "gh_bizon": {
+      "textures": "textures/items/bizon"
+    },
+    "gh_ak47": {
+      "textures": "textures/items/ak47"
+    },
+    "gh_ak74": {
+      "textures": "textures/items/ak74"
+    },
+    "gh_m4a1": {
+      "textures": "textures/items/m4a1"
+    },
+    "gh_m16a4": {
+      "textures": "textures/items/m16a4"
+    },
+    "gh_scarh": {
+      "textures": "textures/items/scarh"
+    },
+    "gh_g36c": {
+      "textures": "textures/items/g36c"
+    },
+    "gh_aug": {
+      "textures": "textures/items/aug"
+    },
+    "gh_famas": {
+      "textures": "textures/items/famas"
+    },
+    "gh_f2000": {
+      "textures": "textures/items/f2000"
+    },
+    "gh_hk416": {
+      "textures": "textures/items/hk416"
+    },
+    "gh_galil": {
+      "textures": "textures/items/galil"
+    },
+    "gh_tavor": {
+      "textures": "textures/items/tavor"
+    },
+    "gh_m870": {
+      "textures": "textures/items/m870"
+    },
+    "gh_mossberg": {
+      "textures": "textures/items/mossberg"
+    },
+    "gh_benellim4": {
+      "textures": "textures/items/benellim4"
+    },
+    "gh_spas12": {
+      "textures": "textures/items/spas12"
+    },
+    "gh_aa12": {
+      "textures": "textures/items/aa12"
+    },
+    "gh_doublebarrel": {
+      "textures": "textures/items/doublebarrel"
+    },
+    "gh_awp": {
+      "textures": "textures/items/awp"
+    },
+    "gh_m24": {
+      "textures": "textures/items/m24"
+    },
+    "gh_svd": {
+      "textures": "textures/items/svd"
+    },
+    "gh_barrett": {
+      "textures": "textures/items/barrett"
+    },
+    "gh_scout": {
+      "textures": "textures/items/scout"
+    },
+    "gh_mosin": {
+      "textures": "textures/items/mosin"
+    },
+    "gh_mk14": {
+      "textures": "textures/items/mk14"
+    },
+    "gh_vss": {
+      "textures": "textures/items/vss"
+    },
+    "gh_m249": {
+      "textures": "textures/items/m249"
+    },
+    "gh_pkm": {
+      "textures": "textures/items/pkm"
+    },
+    "gh_rpk": {
+      "textures": "textures/items/rpk"
+    },
+    "gh_mg42": {
+      "textures": "textures/items/mg42"
+    },
+    "gh_m60": {
+      "textures": "textures/items/m60"
+    },
+    "gh_negev": {
+      "textures": "textures/items/negev"
+    },
+    "gh_ammo_9mm": {
+      "textures": "textures/items/ammo_9mm"
+    },
+    "gh_ammo_45": {
+      "textures": "textures/items/ammo_45"
+    },
+    "gh_ammo_357": {
+      "textures": "textures/items/ammo_357"
+    },
+    "gh_ammo_556": {
+      "textures": "textures/items/ammo_556"
+    },
+    "gh_ammo_762": {
+      "textures": "textures/items/ammo_762"
+    },
+    "gh_ammo_12g": {
+      "textures": "textures/items/ammo_12g"
+    },
+    "gh_ammo_308": {
+      "textures": "textures/items/ammo_308"
+    },
+    "gh_ammo_50": {
+      "textures": "textures/items/ammo_50"
+    },
+    "gh_guide": {
+      "textures": "textures/items/field_guide"
+    }
+  }
+}

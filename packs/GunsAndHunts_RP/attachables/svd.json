@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:svd",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/svd"
+      },
+      "geometry": {
+        "default": "geometry.gh.svd"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.svd.reload",
+        "reload_controller": "controller.animation.gh.svd.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

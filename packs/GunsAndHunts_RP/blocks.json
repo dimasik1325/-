@@ -1,0 +1,23 @@
+{
+  "format_version": [
+    1,
+    1,
+    0
+  ],
+  "gh:weapon_table": {
+    "sound": "wood",
+    "textures": {
+      "up": "gh_weapon_table_top",
+      "down": "gh_weapon_table_side",
+      "side": "gh_weapon_table_side"
+    }
+  },
+  "gh:ammo_table": {
+    "sound": "wood",
+    "textures": {
+      "up": "gh_ammo_table_top",
+      "down": "gh_ammo_table_side",
+      "side": "gh_ammo_table_side"
+    }
+  }
+}

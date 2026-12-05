@@ -1,0 +1,125 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "gh.pistol": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/gh/pistol",
+          "stream": false,
+          "volume": 1
+        }
+      ]
+    },
+    "gh.smg": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/gh/smg",
+          "stream": false,
+          "volume": 1
+        }
+      ]
+    },
+    "gh.rifle": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/gh/rifle",
+          "stream": false,
+          "volume": 1
+        }
+      ]
+    },
+    "gh.shotgun": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/gh/shotgun",
+          "stream": false,
+          "volume": 1
+        }
+      ]
+    },
+    "gh.sniper": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/gh/sniper",
+          "stream": false,
+          "volume": 1
+        }
+      ]
+    },
+    "gh.lmg": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/gh/lmg",
+          "stream": false,
+          "volume": 1
+        }
+      ]
+    },
+    "gh.mag_out": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/gh/mag_out",
+          "stream": false,
+          "volume": 1
+        }
+      ]
+    },
+    "gh.mag_in": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/gh/mag_in",
+          "stream": false,
+          "volume": 1
+        }
+      ]
+    },
+    "gh.bolt": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/gh/bolt",
+          "stream": false,
+          "volume": 1
+        }
+      ]
+    },
+    "gh.dry": {
+      "category": "neutral",
+      "sounds": [
+        {
+          "name": "sounds/gh/dry",
+          "stream": false,
+          "volume": 1
+        }
+      ]
+    },
+    "gh.buy": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/gh/buy",
+          "stream": false,
+          "volume": 0.75
+        }
+      ]
+    },
+    "gh.hit": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/gh/hit",
+          "stream": false,
+          "volume": 0.75
+        }
+      ]
+    }
+  }
+}

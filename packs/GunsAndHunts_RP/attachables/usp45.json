@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:usp45",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/usp45"
+      },
+      "geometry": {
+        "default": "geometry.gh.usp45"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.usp45.reload",
+        "reload_controller": "controller.animation.gh.usp45.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

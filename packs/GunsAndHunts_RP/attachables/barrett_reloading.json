@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:barrett_reloading",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/barrett"
+      },
+      "geometry": {
+        "default": "geometry.gh.barrett"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.barrett.reload",
+        "reload_controller": "controller.animation.gh.barrett.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold",
+          "reload_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

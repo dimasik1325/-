@@ -1,0 +1,24 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "gh:field_guide",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.gh:field_guide.name"
+      },
+      "minecraft:icon": {
+        "textures": {
+          "default": "gh_guide"
+        }
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:interact_button": "action.interact.gh.guide",
+      "gh:guide": {}
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:five7_reloading",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/five7"
+      },
+      "geometry": {
+        "default": "geometry.gh.five7"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.five7.reload",
+        "reload_controller": "controller.animation.gh.five7.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold",
+          "reload_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

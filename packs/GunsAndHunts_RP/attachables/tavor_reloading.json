@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:tavor_reloading",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tavor"
+      },
+      "geometry": {
+        "default": "geometry.gh.tavor"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.tavor.reload",
+        "reload_controller": "controller.animation.gh.tavor.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold",
+          "reload_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}

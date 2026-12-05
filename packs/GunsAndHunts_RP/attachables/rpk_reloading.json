@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "gh:rpk_reloading",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/rpk"
+      },
+      "geometry": {
+        "default": "geometry.gh.rpk"
+      },
+      "animations": {
+        "hold": "animation.gh.hold",
+        "reload": "animation.gh.rpk.reload",
+        "reload_controller": "controller.animation.gh.rpk.reload"
+      },
+      "scripts": {
+        "animate": [
+          "hold",
+          "reload_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.gh.weapon"
+      ]
+    }
+  }
+}
