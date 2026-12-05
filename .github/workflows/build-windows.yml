@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: 'Publish Dcode 1.0.0 (fails if the tag already exists)'
+        description: 'Publish Dcode 2.0.0 (fails if the tag already exists)'
         required: false
         default: false
         type: boolean
@@ -17,6 +17,7 @@ on:
       - 'tools/**'
       - 'launcher.py'
       - 'requirements*.txt'
+      - 'engine-requirements.txt'
       - 'build.ps1'
       - '.github/workflows/build-windows.yml'
 
@@ -26,7 +27,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,6 +42,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force package | Out-Null
           Copy-Item dist/Dcode.exe, README.md, LICENSE -Destination package
+          Copy-Item test-reports -Destination package -Recurse
           $hash = (Get-FileHash package/Dcode.exe -Algorithm SHA256).Hash.ToLower()
           "$hash  Dcode.exe" | Set-Content package/SHA256SUMS.txt -Encoding ascii
           Compress-Archive -Path package/* -DestinationPath Dcode-Windows-x64.zip
@@ -51,12 +53,13 @@ jobs:
             dist/Dcode.exe
             Dcode-Windows-x64.zip
             package/SHA256SUMS.txt
+            test-reports/*.json
           if-no-files-found: error
           retention-days: 30
 
   publish:
     needs: windows
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish_release) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-dcode]')) }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish_release) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[release-dcode-2]')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -70,10 +73,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create dcode-v1.0.0 \
+          gh release create dcode-v2.0.0 \
             release_assets/dist/Dcode.exe \
             release_assets/Dcode-Windows-x64.zip \
             release_assets/package/SHA256SUMS.txt \
+            release_assets/test-reports/*.json \
             --target "$GITHUB_SHA" \
-            --title "Dcode 1.0.0 — локальная нейросеть для кода · Windows x64" \
+            --title "Dcode 2.0.0 — чат-программист + настоящее LoRA-обучение · Windows x64" \
             --notes-file RELEASE_NOTES.md

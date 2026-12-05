@@ -11,3 +11,8 @@ release/
 *.sqlite3-shm
 instance.lock
 error.log
+test-reports/
+engine-runtime-*/
+instruction-model/
+hf-cache/
+*.log
