@@ -68,7 +68,7 @@ def main():
                 cleanup=json.loads(cleanup_path.read_text())
                 if cleanup['source_sha256']==hashlib.sha256(source.read_bytes()).hexdigest():
                     record['cleanup_note']=cleanup['description']
-                    record['processing']='documented spurious-object cleanup; white-background removal, transparent padding and Lanczos downscale'
+                    record['processing']='documented generated-artifact cleanup; white-background removal, transparent padding and Lanczos downscale'
             record.pop('last_generation_error',None)
         elif record.get('status')!='ready' and metadata.get(id,{}).get('status')=='failed':
             record['last_generation_error']=metadata[id]['error']
@@ -107,7 +107,7 @@ def main():
         'Генерация идёт партиями: инструмент разрешает не более 10 запросов за ответ, включая неудачные. Недостающие картинки не подменяются старыми спрайтами.','',
         '**В аддон пока не включены:** стабильная сборка 1.2.0 не изменилась. После завершения полного набора нужно обновить иконки и кадры перезарядки, сохранив размещение справа внизу.','',
         '[Скачать все сгенерированные PNG одним архивом (черновики отмечены в манифесте)](../art/Guns_and_Hunts_AI_art_progress.zip)','',
-        'PNG 768×512 с прозрачным фоном. После генерации выполнены удаление белого фона, обрезка полей и уменьшение размера. У Glock 18 дополнительно удалён ошибочно нарисованный лишний объект, без перерисовки пистолета; правка описана в `art/cleanup/glock18.json`. Направление ствола — влево. Перечень, промпты и контрольные суммы: `art/manifest.json`.','',
+        'PNG 768×512 с прозрачным фоном. После генерации выполнены удаление белого фона, обрезка полей и уменьшение размера. У Glock 18 удалён ошибочно нарисованный лишний объект, а у F2000, Galil и AA-12 — тонкая линия на краю фона. Оружие не перерисовывалось; правки задокументированы в `art/cleanup/`. Направление ствола — влево. Перечень, промпты и контрольные суммы: `art/manifest.json`.','',
         '## Партии','', '| Партия | Успешных изображений | Запросов | Архив |', '|---|---:|---:|---|']
     for b in output['batches']:lines.append(f'| {b["batch"]} | {b["generated"]} | {b["requests"]} | [Скачать](../{b["archive"]}) |')
     lines+=['']

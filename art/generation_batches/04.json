@@ -1,0 +1,66 @@
+{
+  "batch": 4,
+  "attempt_limit": 10,
+  "attempts": [
+    {
+      "id": "famas",
+      "status": "generated",
+      "prompt": "One FAMAS F1 illustrated game inventory item. Recognizable black bullpup rifle with very tall elongated carry handle above receiver, straight magazine BEHIND pistol grip, thick fixed stock, ribbed front grip and slender barrel. Strict flat 2D side profile, muzzle facing LEFT, stock RIGHT. Match reference's hand-painted gunmetal highlights, crisp contours and subtle wear, not its pistol shape. Entire single item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "f2000",
+      "status": "generated",
+      "prompt": "One FN F2000 illustrated game inventory item. Recognizable rounded olive green futuristic bullpup body, large oval trigger guard and thumbhole, enclosed integrated top sight housing, curved black magazine BEHIND grip, short protruding black barrel. Strict flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference's hand-painted shading, crisp dark contours and restrained wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "hk416",
+      "status": "generated",
+      "prompt": "One HK416 illustrated game inventory item. Charcoal AR-pattern rifle with rectangular ventilated quad-rail handguard, flat-top receiver with small reflex sight, gently curved dark magazine and adjustable extended stock. Strict flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference's hand-painted gunmetal highlights, crisp dark contours and subtle wear, not its pistol shape. Whole item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "galil",
+      "status": "generated",
+      "prompt": "One classic Galil ARM illustrated game inventory item. Dark AK-derived steel receiver, warm wooden handguard, black pistol grip, open tubular skeleton stock extended to right, long curved dark magazine and tall front sight. Folded bipod along the underside of barrel. Strict flat 2D side profile, muzzle LEFT. Match reference's hand-painted metal shading, crisp dark contours and restrained wear, not its pistol shape. Entire item on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "tavor",
+      "status": "generated",
+      "prompt": "One Tavor TAR-21 illustrated game inventory item. Recognizable sand-tan compact angular bullpup body, large sweeping enclosed trigger guard, curved black magazine BEHIND pistol grip near stock, small reflex sight, short black barrel. Strict flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference's hand-painted surface shading, crisp dark contours and restrained wear, not its pistol shape. Entire item on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "m870",
+      "status": "generated",
+      "prompt": "One Remington 870 illustrated game inventory item. Classic pump-action shotgun with long dark blued barrel, tubular magazine below barrel, ribbed walnut sliding fore-end and warm walnut traditional shoulder stock, no pistol grip and no box magazine. Strict flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference's hand-painted metal and wood shading, crisp dark contours and subtle wear, not its pistol shape. Whole item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "mossberg",
+      "status": "generated",
+      "prompt": "One Mossberg 500 illustrated game inventory item. Matte black pump-action shotgun, plain long barrel and tubular magazine below it, chunky ribbed sliding fore-end, black synthetic traditional shoulder stock with narrow wrist. No box magazine. Strict flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference's hand-painted gunmetal highlights, crisp dark contours and subtle wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "benellim4",
+      "status": "generated",
+      "prompt": "One Benelli M4 illustrated game inventory item. Matte black tactical semi-automatic shotgun, long barrel with tubular magazine below it, short smooth two-piece polymer fore-end, distinct pistol grip and extended skeleton telescoping stock, small ghost-ring sight. No box magazine. Strict flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference's painted gunmetal highlights, crisp contours and subtle wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "spas12",
+      "status": "generated",
+      "prompt": "One SPAS-12 illustrated game inventory item. Recognizable dark tactical shotgun with perforated metal barrel heat shield, large rectangular ribbed black pump fore-end, pistol grip and distinctive metal folding skeleton stock extended to the RIGHT with hooked butt detail. Long tubular magazine beneath barrel, no box magazine. Strict flat 2D side profile, muzzle LEFT. Match reference's hand-painted gunmetal shading, crisp dark contours and restrained wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    },
+    {
+      "id": "aa12",
+      "status": "generated",
+      "prompt": "One AA-12 illustrated game inventory item. Recognizable bulky dark automatic shotgun with long rounded rectangular receiver, short thick barrel protruding LEFT, separate pistol grip, broad fixed black stock to RIGHT and large circular drum magazine BELOW receiver in front of grip. Strict flat 2D side profile. Match reference's hand-painted surface shading, crisp dark contours and subtle wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows or extra objects.",
+      "reference_image": "art/weapons/glock17.png"
+    }
+  ]
+}
