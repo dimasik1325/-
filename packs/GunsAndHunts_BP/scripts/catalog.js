@@ -3,7 +3,7 @@ export const CATALOG = {
   "name": "Guns and Hunts",
   "version": [
     1,
-    0,
+    1,
     0
   ],
   "ammo": [
@@ -108,6 +108,7 @@ export const CATALOG = {
     {
       "id": "glock17",
       "name": "Glock 17",
+      "description": "Универсальный пистолет для начала игры: умеренный урон, вместительный магазин и недорогие 9×19.",
       "category": "pistol",
       "ammo": "ammo_9mm",
       "damage": 5,
@@ -123,6 +124,7 @@ export const CATALOG = {
     {
       "id": "glock18",
       "name": "Glock 18",
+      "description": "Автоматический пистолет для ближнего боя. Быстро расходует магазин и сильнее рассеивает пули.",
       "category": "pistol",
       "ammo": "ammo_9mm",
       "damage": 4,
@@ -138,6 +140,7 @@ export const CATALOG = {
     {
       "id": "m1911",
       "name": "M1911",
+      "description": "Медленный пистолет .45 с повышенным уроном. Семь патронов требуют аккуратной стрельбы.",
       "category": "pistol",
       "ammo": "ammo_45",
       "damage": 7,
@@ -153,6 +156,7 @@ export const CATALOG = {
     {
       "id": "usp45",
       "name": "USP .45",
+      "description": "Сбалансированный .45: больше патронов, чем у M1911, и удобный темп одиночного огня.",
       "category": "pistol",
       "ammo": "ammo_45",
       "damage": 6,
@@ -168,6 +172,7 @@ export const CATALOG = {
     {
       "id": "p226",
       "name": "P226",
+      "description": "Точный пистолет 9×19 для короткой и средней дистанции, магазин на 15 патронов.",
       "category": "pistol",
       "ammo": "ammo_9mm",
       "damage": 6,
@@ -183,6 +188,7 @@ export const CATALOG = {
     {
       "id": "beretta92",
       "name": "Beretta 92",
+      "description": "Доступный пистолет с быстрой перезарядкой. Подходит для первых охотничьих вылазок.",
       "category": "pistol",
       "ammo": "ammo_9mm",
       "damage": 5,
@@ -198,6 +204,7 @@ export const CATALOG = {
     {
       "id": "deagle",
       "name": "Desert Eagle",
+      "description": "Тяжёлый пистолет с большим разовым уроном и низким темпом. Здесь использует игровой калибр .357.",
       "category": "pistol",
       "ammo": "ammo_357",
       "damage": 12,
@@ -213,6 +220,7 @@ export const CATALOG = {
     {
       "id": "python",
       "name": "Python",
+      "description": "Шестизарядный револьвер: мощный и точный, но медленно перезаряжается.",
       "category": "pistol",
       "ammo": "ammo_357",
       "damage": 13,
@@ -228,6 +236,7 @@ export const CATALOG = {
     {
       "id": "cz75",
       "name": "CZ 75",
+      "description": "Быстрый одиночный пистолет с магазином на 16. Хороший запасной вариант к винтовке.",
       "category": "pistol",
       "ammo": "ammo_9mm",
       "damage": 5,
@@ -243,6 +252,7 @@ export const CATALOG = {
     {
       "id": "five7",
       "name": "Five-Seven",
+      "description": "Лёгкий пистолет на 20 патронов. Для упрощения снабжения использует в аддоне 5.56.",
       "category": "pistol",
       "ammo": "ammo_556",
       "damage": 5,
@@ -258,6 +268,7 @@ export const CATALOG = {
     {
       "id": "mp5",
       "name": "MP5",
+      "description": "Контролируемый ПП для близкой и средней дистанции. Хороший первый автоматический ствол.",
       "category": "smg",
       "ammo": "ammo_9mm",
       "damage": 4,
@@ -273,6 +284,7 @@ export const CATALOG = {
     {
       "id": "mp7",
       "name": "MP7",
+      "description": "Компактный ПП с большим магазином и высоким темпом; здесь использует 9×19.",
       "category": "smg",
       "ammo": "ammo_9mm",
       "damage": 4,
@@ -288,6 +300,7 @@ export const CATALOG = {
     {
       "id": "ump45",
       "name": "UMP .45",
+      "description": "Более медленный ПП .45 с повышенным уроном отдельной пули.",
       "category": "smg",
       "ammo": "ammo_45",
       "damage": 6,
@@ -303,6 +316,7 @@ export const CATALOG = {
     {
       "id": "vector",
       "name": "Vector",
+      "description": "Очень высокий темп и короткая дистанция. Следи за запасом .45 и чаще перезаряжайся.",
       "category": "smg",
       "ammo": "ammo_45",
       "damage": 4,
@@ -318,6 +332,7 @@ export const CATALOG = {
     {
       "id": "p90",
       "name": "P90",
+      "description": "ПП с верхним магазином на 50 патронов — длительный огонь на близкой дистанции.",
       "category": "smg",
       "ammo": "ammo_9mm",
       "damage": 4,
@@ -333,6 +348,7 @@ export const CATALOG = {
     {
       "id": "uzi",
       "name": "Uzi",
+      "description": "Простой недорогой ПП. Менее точен, зато доступен в начале выживания.",
       "category": "smg",
       "ammo": "ammo_9mm",
       "damage": 5,
@@ -348,6 +364,7 @@ export const CATALOG = {
     {
       "id": "mac10",
       "name": "MAC-10",
+      "description": "Быстрый компактный ПП .45 с большим разбросом. Эффективнее вблизи.",
       "category": "smg",
       "ammo": "ammo_45",
       "damage": 4,
@@ -363,6 +380,7 @@ export const CATALOG = {
     {
       "id": "bizon",
       "name": "PP-19 Bizon",
+      "description": "ПП с характерным подствольным магазином. 64 патрона компенсируются долгой перезарядкой.",
       "category": "smg",
       "ammo": "ammo_9mm",
       "damage": 4,
@@ -378,6 +396,7 @@ export const CATALOG = {
     {
       "id": "ak47",
       "name": "AK-47",
+      "description": "Мощная автоматическая винтовка 7.62 с изогнутым магазином. Сильнее рассеивает огонь, чем M4A1.",
       "category": "rifle",
       "ammo": "ammo_762",
       "damage": 8,
@@ -393,6 +412,7 @@ export const CATALOG = {
     {
       "id": "ak74",
       "name": "AK-74",
+      "description": "Более управляемая винтовка семейства AK. В игровом балансе использует 5.56.",
       "category": "rifle",
       "ammo": "ammo_556",
       "damage": 7,
@@ -408,6 +428,7 @@ export const CATALOG = {
     {
       "id": "m4a1",
       "name": "M4A1",
+      "description": "Быстрая универсальная винтовка с телескопическим прикладом. Удобна на средней дистанции.",
       "category": "rifle",
       "ammo": "ammo_556",
       "damage": 6,
@@ -423,6 +444,7 @@ export const CATALOG = {
     {
       "id": "m16a4",
       "name": "M16A4",
+      "description": "Точная длинноствольная винтовка. В этой версии стреляет одиночными по нажатию.",
       "category": "rifle",
       "ammo": "ammo_556",
       "damage": 8,
@@ -438,6 +460,7 @@ export const CATALOG = {
     {
       "id": "scarh",
       "name": "SCAR-H",
+      "description": "Тяжёлая винтовка 7.62: высокий урон, но магазин только на 20 патронов.",
       "category": "rifle",
       "ammo": "ammo_762",
       "damage": 10,
@@ -453,6 +476,7 @@ export const CATALOG = {
     {
       "id": "g36c",
       "name": "G36C",
+      "description": "Укороченная автоматическая винтовка для подвижного боя на средней дистанции.",
       "category": "rifle",
       "ammo": "ammo_556",
       "damage": 6,
@@ -468,6 +492,7 @@ export const CATALOG = {
     {
       "id": "aug",
       "name": "AUG",
+      "description": "Винтовка булл-пап с интегрированным рисунком оптики и умеренным темпом.",
       "category": "rifle",
       "ammo": "ammo_556",
       "damage": 7,
@@ -483,6 +508,7 @@ export const CATALOG = {
     {
       "id": "famas",
       "name": "FAMAS",
+      "description": "Быстрый булл-пап на 25 патронов. Расходует боезапас быстрее большинства винтовок.",
       "category": "rifle",
       "ammo": "ammo_556",
       "damage": 5,
@@ -498,6 +524,7 @@ export const CATALOG = {
     {
       "id": "f2000",
       "name": "F2000",
+      "description": "Компактный булл-пап с закрытым корпусом и высоким темпом автоматического огня.",
       "category": "rifle",
       "ammo": "ammo_556",
       "damage": 6,
@@ -513,6 +540,7 @@ export const CATALOG = {
     {
       "id": "hk416",
       "name": "HK416",
+      "description": "Универсальная точная винтовка, дороже M4A1 и с более высоким уроном отдельной пули.",
       "category": "rifle",
       "ammo": "ammo_556",
       "damage": 7,
@@ -528,6 +556,7 @@ export const CATALOG = {
     {
       "id": "galil",
       "name": "Galil",
+      "description": "Доступная винтовка 7.62 на 35 патронов; медленнее, но имеет хороший запас магазина.",
       "category": "rifle",
       "ammo": "ammo_762",
       "damage": 8,
@@ -543,6 +572,7 @@ export const CATALOG = {
     {
       "id": "tavor",
       "name": "Tavor",
+      "description": "Компактная винтовка булл-пап с магазином позади рукояти, сбалансированная для средней дистанции.",
       "category": "rifle",
       "ammo": "ammo_556",
       "damage": 7,
@@ -558,6 +588,7 @@ export const CATALOG = {
     {
       "id": "m870",
       "name": "Remington 870",
+      "description": "Помповый дробовик. Восемь дробин одним выстрелом, высокая эффективность вблизи.",
       "category": "shotgun",
       "ammo": "ammo_12g",
       "damage": 4,
@@ -573,6 +604,7 @@ export const CATALOG = {
     {
       "id": "mossberg",
       "name": "Mossberg 500",
+      "description": "Мощный помповый дробовик с шестизарядным трубчатым магазином и широким разлётом.",
       "category": "shotgun",
       "ammo": "ammo_12g",
       "damage": 5,
@@ -588,6 +620,7 @@ export const CATALOG = {
     {
       "id": "benellim4",
       "name": "Benelli M4",
+      "description": "Полуавтоматический дробовик: быстрее помповых моделей, но требует нажатия для каждого выстрела.",
       "category": "shotgun",
       "ammo": "ammo_12g",
       "damage": 4,
@@ -603,6 +636,7 @@ export const CATALOG = {
     {
       "id": "spas12",
       "name": "SPAS-12",
+      "description": "Тяжёлый дробовик на 8 патронов с девятью дробинами в игровом выстреле.",
       "category": "shotgun",
       "ammo": "ammo_12g",
       "damage": 4,
@@ -618,6 +652,7 @@ export const CATALOG = {
     {
       "id": "aa12",
       "name": "AA-12",
+      "description": "Автоматический дробовик с барабаном на 20. Очень быстро расходует дорогие патроны.",
       "category": "shotgun",
       "ammo": "ammo_12g",
       "damage": 3,
@@ -633,6 +668,7 @@ export const CATALOG = {
     {
       "id": "doublebarrel",
       "name": "Double Barrel",
+      "description": "Двустволка: два мощных выстрела и обязательная перезарядка. Самый доступный дробовик.",
       "category": "shotgun",
       "ammo": "ammo_12g",
       "damage": 5,
@@ -648,6 +684,7 @@ export const CATALOG = {
     {
       "id": "awp",
       "name": "AWP",
+      "description": "Точная снайперская винтовка .308 с высоким разовым уроном и медленным повторным выстрелом.",
       "category": "sniper",
       "ammo": "ammo_308",
       "damage": 28,
@@ -663,6 +700,7 @@ export const CATALOG = {
     {
       "id": "m24",
       "name": "M24",
+      "description": "Сбалансированная болтовая снайперская винтовка на 5 патронов, дешевле AWP.",
       "category": "sniper",
       "ammo": "ammo_308",
       "damage": 25,
@@ -678,6 +716,7 @@ export const CATALOG = {
     {
       "id": "svd",
       "name": "SVD",
+      "description": "Полуавтоматическая снайперская винтовка 7.62 с характерным прикладом и изогнутым магазином.",
       "category": "sniper",
       "ammo": "ammo_762",
       "damage": 18,
@@ -693,6 +732,7 @@ export const CATALOG = {
     {
       "id": "barrett",
       "name": "Barrett M82",
+      "description": "Самая мощная снайперская винтовка, использует редкие .50. Большая цена и долгая перезарядка.",
       "category": "sniper",
       "ammo": "ammo_50",
       "damage": 38,
@@ -708,6 +748,7 @@ export const CATALOG = {
     {
       "id": "scout",
       "name": "Scout",
+      "description": "Более лёгкая снайперская винтовка .308 на 10 патронов. Быстрее перезаряжается.",
       "category": "sniper",
       "ammo": "ammo_308",
       "damage": 21,
@@ -723,6 +764,7 @@ export const CATALOG = {
     {
       "id": "mosin",
       "name": "Mosin",
+      "description": "Доступная длинная винтовка с деревянным ложем и открытым прицелом. Медленный темп.",
       "category": "sniper",
       "ammo": "ammo_762",
       "damage": 24,
@@ -738,6 +780,7 @@ export const CATALOG = {
     {
       "id": "mk14",
       "name": "Mk 14",
+      "description": "Самозарядная марксманская винтовка .308: большой магазин и быстрые повторные выстрелы.",
       "category": "sniper",
       "ammo": "ammo_308",
       "damage": 16,
@@ -753,6 +796,7 @@ export const CATALOG = {
     {
       "id": "vss",
       "name": "VSS",
+      "description": "Компактная винтовка с интегрированным глушителем и более тихим звуком. Здесь использует 9×19.",
       "category": "sniper",
       "ammo": "ammo_9mm",
       "damage": 11,
@@ -768,6 +812,7 @@ export const CATALOG = {
     {
       "id": "m249",
       "name": "M249",
+      "description": "Лёгкий пулемёт 5.56 с коробом на 100 патронов. Долгая перезарядка, высокий темп.",
       "category": "lmg",
       "ammo": "ammo_556",
       "damage": 6,
@@ -783,6 +828,7 @@ export const CATALOG = {
     {
       "id": "pkm",
       "name": "PKM",
+      "description": "Мощный пулемёт 7.62 для длительного огня. Стреляет медленнее M249, но сильнее каждой пулей.",
       "category": "lmg",
       "ammo": "ammo_762",
       "damage": 9,
@@ -798,6 +844,7 @@ export const CATALOG = {
     {
       "id": "rpk",
       "name": "RPK",
+      "description": "Винтовка-пулемёт с сошками и барабаном на 75. Быстрее перезаряжается, чем ленточные пулемёты.",
       "category": "lmg",
       "ammo": "ammo_762",
       "damage": 8,
@@ -813,6 +860,7 @@ export const CATALOG = {
     {
       "id": "mg42",
       "name": "MG 42",
+      "description": "Очень высокий темп и широкий разброс. Магазин опустошается быстро — нужен большой запас 7.62.",
       "category": "lmg",
       "ammo": "ammo_762",
       "damage": 6,
@@ -828,6 +876,7 @@ export const CATALOG = {
     {
       "id": "m60",
       "name": "M60",
+      "description": "Медленный мощный пулемёт 7.62 с хорошей дальностью и магазином на 100.",
       "category": "lmg",
       "ammo": "ammo_762",
       "damage": 10,
@@ -843,6 +892,7 @@ export const CATALOG = {
     {
       "id": "negev",
       "name": "Negev",
+      "description": "Самый вместительный пулемёт: 150 патронов 5.56, но самая долгая перезарядка.",
       "category": "lmg",
       "ammo": "ammo_556",
       "damage": 6,

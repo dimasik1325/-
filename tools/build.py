@@ -6,10 +6,11 @@ import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
 from catalog import catalog
+import models
 
 ROOT=Path(__file__).resolve().parent.parent
 BP=ROOT/'packs/GunsAndHunts_BP'; RP=ROOT/'packs/GunsAndHunts_RP'
-DATA=catalog(); VERSION=[1,0,0]
+DATA=catalog(); VERSION=DATA["version"]
 NAMESPACE=uuid.UUID('cc98d46e-e24a-47d5-b788-396a923ed109')
 def uid(name): return str(uuid.uuid5(NAMESPACE,name))
 def dump(path,data):
@@ -21,51 +22,12 @@ def manifest():
     dump(BP/'manifest.json',dict(format_version=2,header=dict(name='Guns and Hunts | Behavior',description='50 guns • ammo • reloads • iron shops / Оружие, патроны, перезарядка, магазины',uuid=uid('bp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='data',uuid=uid('data'),version=VERSION),dict(type='script',language='javascript',entry='scripts/main.js',uuid=uid('script'),version=VERSION)],dependencies=[dict(uuid=uid('rp'),version=VERSION),dict(module_name='@minecraft/server',version='2.0.0'),dict(module_name='@minecraft/server-ui',version='2.0.0')],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
     dump(RP/'manifest.json',dict(format_version=2,header=dict(name='Guns and Hunts | Resources',description='Original 3D models, pixel art, animations, sounds & HUD / Модели, анимации и прицел',uuid=uid('rp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='resources',uuid=uid('resources'),version=VERSION)],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
 
-def shade(c,delta): return tuple(max(0,min(255,v+delta)) for v in c)
-PALETTES=[((49,60,66),(103,130,103)),((57,58,66),(161,115,66)),((53,63,68),(112,119,124)),((63,70,63),(120,141,87)),((59,58,58),(161,104,65)),((48,55,64),(92,121,147))]
-def gun_texture(g,index):
-    metal,stock=PALETTES[index%len(PALETTES)]; rnd=random.Random(index)
-    im=Image.new('RGB',(64,64),metal);p=im.load()
-    for y in range(64):
-        for x in range(64):
-            base=metal if y<24 else stock if y<48 else (197,162,86)
-            p[x,y]=shade(base,rnd.choice([-10,-5,0,0,5,12]))
-    d=ImageDraw.Draw(im)
-    for x in range(0,64,8):d.line((x,0,x,20),fill=shade(metal,25))
-    save(im,RP/f'textures/entity/{g["id"]}.png')
-
-def cube(origin,size,uv=(0,0),**extra):return dict(origin=origin,size=size,uv=list(uv),**extra)
-def gun_geometry(g,index):
-    c=g['category']; pistol=c=='pistol'; short=c=='smg'; long=c in ('sniper','lmg'); shotgun=c=='shotgun'
-    length=7+(index%3)*0.6 if pistol else 11+(index%4) if short else 17+(index%3)*1.5 if long else 14+(index%3)
-    body=5 if pistol else 7 if short else 9
-    cubes=[cube([-1.3,0,-body],[2.6,2.4,body+1]),cube([-.55,.6,-length],[1.1,1.1,length-body],(0,0)),cube([-1,-3,-.3],[2,3,2],(0,25)),cube([-.25,2.4,-body+1],[.5,.65,1],(0,0))]
-    # A unique rail/receiver silhouette for each catalog entry.
-    cubes.append(cube([-1.4,2.4,-body+2],[2.8,.35,2+(index%3)],(0,0)))
-    if not pistol:
-        cubes += [cube([-1,0,1],[2,1.5,4+(index%3)],(0,26)),cube([-1,-1,4+(index%3)],[2,3,1],(0,26)),cube([-1.4,-.1,-body-2],[2.8,2,3],(0,26))]
-    if c=='sniper' or g['id'] in ('aug','p90','g36c','scarh'):
-        cubes += [cube([-.5,2.4,-5],[1,1,2]),cube([-.8,3.1,-7],[1.6,1.6,5])]
-    if shotgun:
-        cubes.append(cube([-.6,-.6,-length],[1.2,1,length-body],(0,0)))
-    if c=='lmg':
-        cubes += [cube([-3,-2,-4],[3,3,4],(0,25)),cube([-2,-1,-length+3],[.5,4,.5],rotation=[0,0,-15],pivot=[-2,-1,-length+3]),cube([1.5,-1,-length+3],[.5,4,.5],rotation=[0,0,15],pivot=[1.5,-1,-length+3])]
-    if g['id']=='doublebarrel':cubes.append(cube([.65,.6,-length],[1,1.1,length-body]))
-    mag_width=1.5 if pistol else 2
-    mag=cube([-mag_width/2,-(2.5 if pistol else 4.5),-2.8],[mag_width,3 if pistol else 4.5,2],(0,25))
-    if g['id'] in ('p90','bizon'):mag=cube([-1.2,-1.5,-8],[2.4,1.5,7],(0,25))
-    return {'format_version':'1.16.0','minecraft:geometry':[dict(description=dict(identifier='geometry.gh.'+g['id'],texture_width=64,texture_height=64,visible_bounds_width=4,visible_bounds_height=3,visible_bounds_offset=[0,0,0]),bones=[dict(name='rightitem',binding='q.item_slot_to_bone_name(c.item_slot)',pivot=[0,0,0]),dict(name='body',parent='rightitem',pivot=[0,0,0],cubes=cubes),dict(name='magazine',parent='body',pivot=[0,-1,-2],cubes=[mag])])]}
-
+def gun_texture(g,index):save(models.texture(g,index),RP/f'textures/entity/{g["id"]}.png')
+def gun_geometry(g,index):return models.geometry(g,index)
 def gun_icon(g,index):
-    metal,stock=PALETTES[index%6]; im=Image.new('RGBA',(64,32));d=ImageDraw.Draw(im)
-    pistol=g['category']=='pistol';end=45 if pistol else 58
-    d.rectangle((12,10,end-6,16),fill=metal,outline=shade(metal,45));d.rectangle((end-6,11,end,13),fill=shade(metal,35))
-    d.rectangle((19,17,23,25),fill=stock,outline=shade(stock,-25));d.rectangle((30,17,34,24+(index%3)),fill=shade(metal,15))
-    if not pistol:d.polygon([(3,12),(12,12),(12,17),(3,21)],fill=stock)
-    if g['category']=='sniper':d.rectangle((28,5,43,8),fill=shade(metal,50));d.rectangle((32,8,35,10),fill=metal)
-    if g['category']=='lmg':d.rectangle((26,17,38,25),fill=stock)
-    if g['category']=='shotgun':d.rectangle((40,15,53,18),fill=stock)
-    d.point((end,11),fill='#f3c76f'); save(im,RP/f'textures/items/{g["id"]}.png')
+    im=models.render(g,models.geometry(g,index),size=(256,128))
+    canvas=Image.new('RGBA',(256,256));canvas.alpha_composite(im,(0,64))
+    save(canvas.resize((128,128),Image.Resampling.LANCZOS),RP/f'textures/items/{g["id"]}.png')
 
 def items_and_models():
     atlas={};ru=[];en=[]
@@ -94,8 +56,13 @@ def items_and_models():
         save(im,RP/f'textures/items/{id}.png');atlas['gh_'+id]=dict(textures='textures/items/'+id)
         ru.append(f'item.gh:{id}.name=Патроны: {a["name"]}');en.append(f'item.gh:{id}.name={a["en"]}')
     dump(BP/'items/field_guide.json',{'format_version':'1.21.90','minecraft:item':dict(description=dict(identifier='gh:field_guide',menu_category=dict(category='items')),components={'minecraft:display_name':dict(value='item.gh:field_guide.name'),'minecraft:icon':dict(textures=dict(default='gh_guide')),'minecraft:max_stack_size':1,'minecraft:interact_button':'action.interact.gh.guide'})})
-    # Guide uses the immediate custom onUse path. itemUse is also handled by the script.
-    guide_path=BP/'items/field_guide.json'; guide=json.loads(guide_path.read_text());guide['minecraft:item']['components']['gh:guide']={};dump(guide_path,guide)
+    # Guide uses an immediate, non-consuming custom onUse component.
+    guide_path=BP/'items/field_guide.json'; guide=json.loads(guide_path.read_text());guide['minecraft:item']['components'].update({
+        'gh:guide':{},
+        'minecraft:food':dict(nutrition=0,saturation_modifier=0,can_always_eat=True),
+        'minecraft:use_modifiers':dict(use_duration=72000,movement_modifier=1.0),
+        'minecraft:use_animation':'none',
+    });dump(guide_path,guide)
     im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im);d.rounded_rectangle((4,2,27,29),radius=2,fill='#263b36',outline='#dfb970',width=2);d.line((9,4,9,27),fill='#dfb970');d.ellipse((13,9,24,20),outline='#e7d1a4',width=2);d.line((18,7,18,23),fill='#dfb970');save(im,RP/'textures/items/field_guide.png');atlas['gh_guide']=dict(textures='textures/items/field_guide')
     ru += ['item.gh:field_guide.name=Guns and Hunts — руководство','action.interact.gh.fire=Стрелять / перезарядить','action.interact.gh.guide=Открыть руководство']
     en += ['item.gh:field_guide.name=Guns and Hunts — field guide','action.interact.gh.fire=Fire / reload','action.interact.gh.guide=Open field guide']
@@ -112,6 +79,17 @@ def animations():
             'body':dict(rotation=frames([(0,[0,0,0]),(.16,[12,0,-28]),(.75,[12,0,-28]),(1,[0,0,0])]),position=frames([(0,[0,0,0]),(.2,[0,-1,1]),(.8,[0,-1,1]),(1,[0,0,0])])),
             'magazine':dict(position=frames([(0,[0,0,0]),(.2,[0,0,0]),(.35,[0,-8,1]),(.6,[0,-8,1]),(.78,[0,0,0]),(1,[0,0,0])]),rotation=frames([(0,[0,0,0]),(.35,[0,0,18]),(.6,[0,0,18]),(.78,[0,0,0])]))})
         anim['animation.gh.'+id+'.arms_reload']=dict(loop=False,animation_length=s,bones={'rightarm':dict(rotation=frames([(0,[0,0,0]),(.15,[-35,-15,20]),(.8,[-35,-15,20]),(1,[0,0,0])])),'leftarm':dict(rotation=frames([(0,[0,0,0]),(.25,[-60,15,-25]),(.6,[-20,10,-10]),(.8,[-60,15,-25]),(1,[0,0,0])]))})
+        magazine_kind=models.PROFILES[id][5]
+        mag_bone=anim['animation.gh.'+id+'.reload']['bones']['magazine']
+        if magazine_kind=='top':
+            mag_bone['position']=frames([(0,[0,0,0]),(.2,[0,0,0]),(.4,[0,4,1]),(.65,[0,4,1]),(.82,[0,0,0]),(1,[0,0,0])])
+            mag_bone['rotation']=[0,0,0]
+        elif magazine_kind=='cylinder':
+            mag_bone['position']=frames([(0,[0,0,0]),(.25,[-2,0,0]),(.7,[-2,0,0]),(.9,[0,0,0]),(1,[0,0,0])])
+            mag_bone['rotation']=frames([(0,[0,0,0]),(.3,[0,0,60]),(.65,[0,0,180]),(.9,[0,0,0])])
+        elif magazine_kind in ('tube','shells'):
+            mag_bone['position']=frames([(0,[0,0,0]),(.2,[-2,-1,1]),(.4,[0,0,0]),(.55,[-2,-1,1]),(.75,[0,0,0]),(1,[0,0,0])])
+            mag_bone['rotation']=[0,0,0]
         controllers['controller.animation.gh.'+id+'.reload']=dict(initial_state='reload',states=dict(reload=dict(animations=['reload'],transitions=[dict(done='q.all_animations_finished')]),done={}))
     dump(RP/'animations/weapons.animation.json',dict(format_version='1.8.0',animations=anim))
     dump(RP/'animation_controllers/reload.json',dict(format_version='1.10.0',animation_controllers=controllers))
@@ -241,7 +219,7 @@ def zip_bytes(folder):
                 zi=zipfile.ZipInfo(p.relative_to(folder).as_posix(),(2026,1,1,0,0,0));zi.compress_type=zipfile.ZIP_DEFLATED;z.writestr(zi,p.read_bytes())
     return stream.getvalue()
 def release():
-    dest=ROOT/'releases/Guns_and_Hunts_1.0.0.mcaddon';dest.parent.mkdir(exist_ok=True)
+    dest=ROOT/f'releases/Guns_and_Hunts_{".".join(map(str,VERSION))}.mcaddon';dest.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
         for name,folder in [('GunsAndHunts_BP.mcpack',BP),('GunsAndHunts_RP.mcpack',RP)]:
             zi=zipfile.ZipInfo(name,(2026,1,1,0,0,0));zi.compress_type=zipfile.ZIP_DEFLATED;z.writestr(zi,zip_bytes(folder))
@@ -255,5 +233,9 @@ def main():
     dump(RP/'texts/languages.json',['en_US','ru_RU'])
     for lang,lines in [('ru_RU',ru),('en_US',en)]:
         p=RP/f'texts/{lang}.lang';p.parent.mkdir(parents=True,exist_ok=True);p.write_text('\n'.join(lines)+'\n',encoding='utf-8')
-    catalog_docs();release()
+    catalog_docs()
+    for id in ['ak47','python','p90','awp','m4a1','m870']:
+        g=next(g for g in DATA['weapons'] if g['id']==id)
+        save(models.render(g,models.geometry(g),size=(960,360),transparent=False),ROOT/f'docs/models/{id}.png')
+    release()
 if __name__=='__main__':main()

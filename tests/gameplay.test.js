@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { world, system, tick, Player, ItemStack } from './mocks/server.js';
-import { responses } from './mocks/server-ui.js';
+import { world, system, tick, Player, ItemStack, LivingEntity } from './mocks/server.js';
+import { responses, pages } from './mocks/server-ui.js';
 import { countItems } from '../packs/GunsAndHunts_BP/scripts/core.js';
 await import('../packs/GunsAndHunts_BP/scripts/main.js');
 let sequence=0;
@@ -64,7 +64,7 @@ test('raycast does not deal damage through a blocking wall; respects PvP=false',
   p.dimension.wall={block:{location:{x:0,y:1,z:3}},faceLocation:{x:0,y:.6,z:0}};
   start(p);assert.equal(damage,0);await tick(5);stop(p);p.dimension.wall=undefined;
   world.gameRules.pvp=false;start(p);assert.equal(damage,0);await tick(5);stop(p);
-  world.gameRules.pvp=true;start(p);assert.ok(damage>0);
+  world.gameRules.pvp=true;start(p);await tick(1);assert.ok(damage>0);
 });
 test('HUD is active only while holding a gun and normal crosshair is restored',async()=>{
   const p=setup();await tick(3);assert.equal(p.visible,false);assert.ok(p.actionbar.includes('GH_R'));
@@ -94,7 +94,9 @@ test('changing selected slot stops automatic fire even if the same serial moves 
   assert.equal(rounds(p,3),29);
 });
 test('delayed join reset does not leave vanilla crosshair visible over the custom reticle',async()=>{
-  const p=setup();world.afterEvents.playerSpawn.emit({player:p,initialSpawn:true});await tick(33);
+  const p=setup();world.afterEvents.playerSpawn.emit({player:p,initialSpawn:true});await tick(3);
+  assert.equal(p.inv.getItem(0).typeId,'gh:field_guide');
+  p.selectedSlotIndex=2;await tick(3);
   assert.equal(p.visible,false);assert.ok(p.actionbar.includes('GH_R'));
 });
 test('all 50 gun definitions can reload and fire with their configured ammo in the simulator',async()=>{
@@ -105,4 +107,93 @@ test('all 50 gun definitions can reload and fire with their configured ammo in t
     start(p);stop(p);assert.equal(rounds(p),expected-1,gun.id+' fire');
     world.afterEvents.playerLeave.emit({playerId:p.id});
   }
+});
+test('a hitscan shot really reduces a living mobs health with a valid attributed source',async()=>{
+  const p=setup();loaded(p,17);const cow=new LivingEntity('cow');
+  p.dimension.targets=[{entity:cow,distance:8}];start(p);
+  assert.equal(cow.health,20);await tick(1);
+  assert.ok(cow.health<20);assert.ok(cow.health>0);
+  assert.equal(cow.damageCalls.length,1);
+  assert.equal(cow.damageCalls[0].options.cause,'entityAttack');
+  assert.equal(cow.damageCalls[0].options.damagingEntity,p);
+  assert.ok(p.sounds.includes('gh.hit'));
+});
+test('a broken optional head position cannot cancel body damage',async()=>{
+  const p=setup();loaded(p,17);const cow=new LivingEntity('cow-head');
+  cow.getHeadLocation=()=>{throw Error('No head locator');};
+  p.dimension.targets=[{entity:cow,distance:8}];start(p);await tick(1);
+  assert.equal(cow.health,15);
+});
+test('a stale ray target is skipped instead of aborting all remaining hits',async()=>{
+  const p=setup();loaded(p,17);const cow=new LivingEntity('cow-next');
+  const stale={id:'stale',getComponent(){throw Error('Entity removed');}};
+  p.dimension.targets=[{entity:stale,distance:3},{entity:cow,distance:8}];start(p);await tick(1);
+  assert.ok(cow.health<20);
+});
+test('shotgun pellets are aggregated into one health-damage call per target',async()=>{
+  const p=setup('m870','12g');loaded(p,8);const cow=new LivingEntity('shotgun-cow','minecraft:cow',100);
+  p.dimension.targets=[{entity:cow,distance:8}];start(p);await tick(1);
+  assert.equal(cow.damageCalls.length,1);assert.equal(cow.health,68);
+});
+test('sniper rays query in bounded segments and stop at a distant wall',async()=>{
+  const p=setup('awp','308');loaded(p,5);const cow=new LivingEntity('far-cow','minecraft:cow',100);
+  p.getViewDirection=()=>({x:0,y:0,z:1});p.dimension.targets=[{entity:cow,distance:90}];
+  p.dimension.wall={block:{location:{x:0,y:1,z:60}},faceLocation:{x:0,y:.6,z:0}};
+  start(p);await tick(1);assert.equal(cow.health,100);
+  await tick(30);stop(p);p.dimension.wall=undefined;start(p);await tick(1);assert.ok(cow.health<100);
+});
+test('creative, spectator and PvP-disabled players remain immune',async()=>{
+  const p=setup();loaded(p,17);const q=new LivingEntity('immune','minecraft:player');
+  p.dimension.targets=[{entity:q,distance:8}];
+  for (const mode of ['creative','spectator']) {
+    q.mode=mode;start(p);await tick(6);stop(p);assert.equal(q.health,20);
+  }
+  q.mode='survival';world.gameRules.pvp=false;start(p);await tick(6);stop(p);assert.equal(q.health,20);
+  world.gameRules.pvp=true;start(p);await tick(1);assert.ok(q.health<20);
+});
+test('interacting with a mob while holding a gun fires instead of opening its interaction',async()=>{
+  const p=setup();loaded(p,17);const cow=new LivingEntity('interact-cow');p.dimension.targets=[{entity:cow,distance:4}];
+  const event={player:p,itemStack:p.inv.getItem(0),target:cow,cancel:false};
+  world.beforeEvents.playerInteractWithEntity.emit(event);assert.equal(event.cancel,true);await tick(2);
+  assert.equal(rounds(p),16);assert.ok(cow.health<20);
+});
+test('spawn puts the encyclopedia into slot one, moving but not deleting the weapon',async()=>{
+  const p=setup();loaded(p,9);const before=p.inv.getItem(0);
+  world.afterEvents.playerSpawn.emit({player:p,initialSpawn:true});await tick(2);
+  assert.equal(p.inv.getItem(0).typeId,'gh:field_guide');assert.equal(p.inv.getItem(0).keepOnDeath,true);
+  assert.equal(p.inv.getItem(2).typeId,before.typeId);assert.equal(rounds(p,2),9);
+  assert.equal(countItems(p.inv,'gh:field_guide'),1);
+  // Re-enter / respawn: no duplicates, the same guide moves back to first slot.
+  p.inv.setItem(4,p.inv.getItem(0));p.inv.setItem(0,new ItemStack('minecraft:stone',32));
+  world.afterEvents.playerSpawn.emit({player:p,initialSpawn:false});await tick(2);
+  assert.equal(p.inv.getItem(0).typeId,'gh:field_guide');assert.equal(p.inv.getItem(4).typeId,'minecraft:stone');
+  assert.equal(countItems(p.inv,'gh:field_guide'),1);
+});
+test('full inventory defers guide delivery instead of destroying or dropping an item',async()=>{
+  const p=setup();for(let i=0;i<p.inv.size;i++)p.inv.setItem(i,new ItemStack('minecraft:stone',64));
+  world.afterEvents.playerSpawn.emit({player:p,initialSpawn:true});await tick(3);
+  assert.equal(countItems(p.inv,'minecraft:stone'),36*64);assert.equal(countItems(p.inv,'gh:field_guide'),0);
+  p.inv.setItem(8,undefined);await tick(20);
+  assert.equal(p.inv.getItem(0).typeId,'gh:field_guide');assert.equal(p.inv.getItem(8).typeId,'minecraft:stone');
+  assert.equal(countItems(p.inv,'minecraft:stone'),35*64);
+});
+test('encyclopedia navigation exposes an actual weapon page without allowing purchases',async()=>{
+  const p=setup();p.inv.setItem(0,new ItemStack('gh:field_guide'));
+  const components={};system.beforeEvents.startup.emit({itemComponentRegistry:{registerCustomComponent(id,c){components[id]=c;}}});
+  responses.push({selection:0,canceled:false},{selection:0,canceled:false},{selection:0,canceled:false},{canceled:true},{canceled:true},{canceled:true});
+  components['gh:guide'].onUse({source:p});await tick(2);
+  const page=pages.find(x=>x.title==='Glock 17' && x.body.includes('Темп'));
+  assert.ok(page);assert.ok(page.body.includes('9×19'));assert.ok(page.body.includes('17'));assert.ok(page.body.includes('18 железных'));
+  assert.equal(countItems(p.inv,'minecraft:iron_ingot'),0);
+});
+test('guide also opens through the native start-use fallback at full hunger',async()=>{
+  const p=setup();p.inv.setItem(0,new ItemStack('gh:field_guide'));const previous=pages.length;
+  responses.push({canceled:true});start(p);await tick(1);
+  assert.equal(pages.length,previous+1);assert.ok(pages.at(-1).title.includes('Энциклопедия'));
+  assert.equal(p.inv.getItem(0).typeId,'gh:field_guide');
+});
+test('rejected damage does not fake a hitmarker or force health changes',async()=>{
+  const p=setup();loaded(p,17);const cow=new LivingEntity('immune-cow');cow.applyDamage=()=>false;
+  p.dimension.targets=[{entity:cow,distance:8}];start(p);await tick(1);
+  assert.equal(cow.health,20);assert.equal(p.sounds.includes('gh.hit'),false);
 });

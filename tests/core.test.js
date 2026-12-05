@@ -65,3 +65,25 @@ test('spread vectors remain normalized, finite and inside the cone even looking 
     }
   }
 });
+
+test('every encyclopedia page has a unique description and actual catalogue stats',async()=>{
+  const {weaponPage}=await import('../packs/GunsAndHunts_BP/scripts/guide.js');
+  assert.equal(new Set(CATALOG.weapons.map(g=>g.description)).size,50);
+  for(const g of CATALOG.weapons){
+    assert.ok(g.description.length>40);
+    const a=CATALOG.ammo.find(a=>a.id===g.ammo),page=weaponPage(g,a);
+    for(const token of [g.name,g.description,a.name,String(g.magazine),String(g.price)])assert.ok(page.includes(token),g.id+' '+token);
+  }
+});
+test('guide delivery fills an empty first slot without disturbing other inventory',async()=>{
+  const {placeGuideFirst}=await import('../packs/GunsAndHunts_BP/scripts/core.js');const c=new Container(3);
+  c.setItem(1,new ItemStack('minecraft:iron_ingot',20));
+  assert.ok(placeGuideFirst(c,()=>new ItemStack('gh:field_guide')));
+  assert.equal(c.getItem(0).typeId,'gh:field_guide');assert.equal(c.getItem(1).amount,20);
+});
+test('guide delivery swaps an existing guide without duplication in a full inventory',async()=>{
+  const {placeGuideFirst}=await import('../packs/GunsAndHunts_BP/scripts/core.js');const c=new Container(2);
+  c.setItem(0,new ItemStack('minecraft:iron_ingot',64));c.setItem(1,new ItemStack('gh:field_guide'));
+  assert.ok(placeGuideFirst(c,()=>{throw Error('Must not create duplicate');}));
+  assert.equal(c.getItem(0).typeId,'gh:field_guide');assert.equal(c.getItem(1).amount,64);
+});

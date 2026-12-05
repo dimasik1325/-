@@ -2,7 +2,7 @@
 """Static validation, asset references and byte-for-byte release archive checks.
 Does not claim to be the Minecraft engine's content validator.
 """
-import io,json,re,struct,uuid,zipfile,hashlib
+import io,json,re,struct,uuid,zipfile,hashlib,math
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 BP=ROOT/'packs/GunsAndHunts_BP';RP=ROOT/'packs/GunsAndHunts_RP'
@@ -18,6 +18,7 @@ def main():
     for u in uuids:uuid.UUID(u)
     require(bm['dependencies'][0]['uuid']==rm['header']['uuid'],'Resource dependency mismatch')
     require(bm['dependencies'][0]['version']==rm['header']['version'],'Resource version mismatch')
+    require(bm['header']['version']==data['version']==rm['header']['version'],'Manifest/catalogue versions differ')
     require(bm['modules'][1]['entry']=='scripts/main.js','Invalid script entry')
     for mod in ['@minecraft/server','@minecraft/server-ui']:
         require(any(d.get('module_name')==mod and d['version']=='2.0.0' for d in bm['dependencies']),f'Unstable/missing API: {mod}')
@@ -55,6 +56,18 @@ def main():
         require(abs(animation['animation_length']*20-g['reloadTicks'])<.001,'Reload timing mismatch')
         require('magazine' in animation['bones'],'No animated magazine')
         require('gh:'+g['ammo'] in items,'Missing ammo item')
+        require(isinstance(g.get('description'),str) and len(g['description'])>40,'Missing encyclopedia description')
+        geometry=geometries['geometry.gh.'+g['id']]
+        require(geometry['description']['texture_width']==256 and geometry['description']['texture_height']==256,'Old model texture layout')
+        cubes=[cube for bone in geometry['bones'] for cube in bone.get('cubes',[])]
+        require(len(cubes)>=30,'Old placeholder model remains: '+g['id'])
+        for cube in cubes:
+            require(all(math.isfinite(x) and x>0 for x in cube['size']),'Invalid cube size')
+            require(isinstance(cube['uv'],dict),'Model needs per-face material UVs')
+            for face in cube['uv'].values():
+                require(all(math.isfinite(x) for x in face['uv']+face['uv_size']),'Invalid UV')
+                require(all(0<=a and a+b<=256 for a,b in zip(face['uv'],face['uv_size'])),'UV outside texture')
+
     for item in items.values():
         c=item['components'];texture=c['minecraft:icon']['textures']['default'];require(texture in atlas,'Missing item atlas key')
     for entry in atlas.values():require((RP/(entry['textures']+'.png')).exists(),'Missing icon file')
@@ -75,7 +88,7 @@ def main():
         for dep in re.findall(r'from\s+[\'\"](\.[^\'\"]+)[\'\"]',p.read_text()):require((p.parent/dep).is_file(),f'Missing JS import {dep}')
     ui=load(RP/'ui/hud_screen.json')['hud_actionbar_text'];require(ui['size']==['100%','100%'],'HUD must cover full screen')
     require(len([c for c in ui['controls'] if next(iter(c)).startswith('gh_reticle_')])==3,'Expected three crosshairs')
-    release=ROOT/'releases/Guns_and_Hunts_1.0.0.mcaddon'
+    release=ROOT/f'releases/Guns_and_Hunts_{".".join(map(str,data["version"]))}.mcaddon'
     with zipfile.ZipFile(release) as addon:
         require(addon.testzip() is None,'Corrupt mcaddon')
         require(set(addon.namelist())=={'GunsAndHunts_BP.mcpack','GunsAndHunts_RP.mcpack'},'Missing nested pack')

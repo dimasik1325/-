@@ -1,0 +1,64 @@
+import { EntityDamageCause } from "@minecraft/server";
+
+export function along(origin, direction, distance) {
+  return { x: origin.x + direction.x * distance, y: origin.y + direction.y * distance, z: origin.z + direction.z * distance };
+}
+
+/** Native entity bounds, not a homemade sphere or a radius-damage approximation. */
+export function traceBullet(player, origin, direction, range) {
+  const dimension = player.dimension;
+  // A bounded ray works for long sniper ranges and near the edge of loaded chunks.
+  const step = 32;
+  for (let offset = 0; offset < range; offset += step) {
+    const start = along(origin, direction, offset), length = Math.min(step, range - offset);
+    let block;
+    try {
+      block = dimension.getBlockFromRay(start, direction, { maxDistance: length, includeLiquidBlocks: false, includePassableBlocks: false });
+    } catch {
+      // Never continue a shot through an unloaded/unqueryable region.
+      return { point: start, length: offset };
+    }
+    let wallDistance = length;
+    if (block) {
+      const b = block.block.location, f = block.faceLocation;
+      wallDistance = Math.max(0, Math.min(length,
+        (b.x + f.x - start.x) * direction.x + (b.y + f.y - start.y) * direction.y + (b.z + f.z - start.z) * direction.z));
+    }
+    let hits = [];
+    if (wallDistance > .0001) {
+      try {
+        hits = dimension.getEntitiesFromRay(start, direction, {
+          maxDistance: wallDistance, ignoreBlockCollision: false,
+          includeLiquidBlocks: false, includePassableBlocks: false,
+        });
+      } catch {
+        return { point: start, length: offset };
+      }
+    }
+    hits.sort((a, b) => a.distance - b.distance);
+    for (const hit of hits) {
+      if (!Number.isFinite(hit.distance) || hit.distance < 0 || hit.distance > wallDistance + .0001) continue;
+      if (hit.entity.id === player.id) continue;
+      if (block && hit.distance >= wallDistance - .0001) continue;
+      try {
+        if (hit.entity.isValid === false || !hit.entity.getComponent("minecraft:health")) continue;
+        const distance = offset + hit.distance;
+        return { entity: hit.entity, point: along(origin, direction, distance), length: distance };
+      } catch { /* One despawning entity must not swallow the next valid target. */ }
+    }
+    if (block) return { point: along(start, direction, wallDistance), length: offset + wallDistance };
+  }
+  return { point: along(origin, direction, range), length: range };
+}
+
+/** Hitscan has no projectile Entity. Use a valid attributed direct-damage source. */
+export function damageBullet(player, target, damage, pvp) {
+  if (!Number.isFinite(damage) || damage <= 0 || player.isValid === false || target.isValid === false) return false;
+  if (target.typeId === "minecraft:player" && !pvp) return false;
+  // Do not bypass creative/spectator immunity, armor, shields or hurt cooldowns.
+  const mode = target.typeId === "minecraft:player" ? String(target.getGameMode?.() ?? "").toLowerCase() : "";
+  if (mode === "creative" || mode === "spectator") return false;
+  return target.applyDamage(Math.max(1, Math.round(damage)), {
+    cause: EntityDamageCause.entityAttack, damagingEntity: player,
+  });
+}

@@ -82,3 +82,26 @@ export function commitPurchase(container, plan) {
   for (let i = 0; i < plan.slots.length; i++) container.setItem(i, plan.slots[i]);
   return true;
 }
+
+// First hotbar slot is index 0. Never delete, drop, or overwrite an existing item.
+export function placeGuideFirst(container, createGuide) {
+  const first = container.getItem(0);
+  if (first?.typeId === "gh:field_guide") return true;
+  let existing = -1, empty = -1;
+  for (let i = 1; i < container.size; i++) {
+    const item = container.getItem(i);
+    if (item?.typeId === "gh:field_guide" && existing < 0) existing = i;
+    if (!item && empty < 0) empty = i;
+  }
+  if (existing >= 0) {
+    const guide = container.getItem(existing);
+    container.setItem(existing, first);
+    container.setItem(0, guide);
+    return true;
+  }
+  if (first && empty < 0) return false;
+  const guide = createGuide();
+  if (first) container.setItem(empty, first);
+  container.setItem(0, guide);
+  return true;
+}

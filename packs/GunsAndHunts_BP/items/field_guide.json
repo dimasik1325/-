@@ -18,7 +18,17 @@
       },
       "minecraft:max_stack_size": 1,
       "minecraft:interact_button": "action.interact.gh.guide",
-      "gh:guide": {}
+      "gh:guide": {},
+      "minecraft:food": {
+        "nutrition": 0,
+        "saturation_modifier": 0,
+        "can_always_eat": true
+      },
+      "minecraft:use_modifiers": {
+        "use_duration": 72000,
+        "movement_modifier": 1.0
+      },
+      "minecraft:use_animation": "none"
     }
   }
 }

@@ -56,8 +56,16 @@ export class Player {
     };
     this.dimension = {
       id: 'minecraft:overworld', targets: [], wall: undefined,
-      getBlockFromRay() { return this.wall; },
-      getEntitiesFromRay() { return this.targets; },
+      getBlockFromRay(origin, direction, options) {
+        if (!this.wall) return undefined;
+        const b=this.wall.block.location,f=this.wall.faceLocation;
+        const distance=(b.x+f.x-origin.x)*direction.x+(b.y+f.y-origin.y)*direction.y+(b.z+f.z-origin.z)*direction.z;
+        return distance>=0 && distance<=options.maxDistance ? this.wall : undefined;
+      },
+      getEntitiesFromRay(origin, direction, options) {
+        const offset=(origin.x*direction.x)+(origin.y-1.6)*direction.y+origin.z*direction.z;
+        return this.targets.map(h=>({...h,distance:h.distance-offset})).filter(h=>h.distance>=0 && h.distance<=options.maxDistance);
+      },
       spawnParticle() {}, playSound() {},
       getBlock: location => this.block,
     };
@@ -72,6 +80,22 @@ export class Player {
   playAnimation(name) { this.animations.push(name); }
   playSound(name) { this.sounds.push(name); }
 }
-export const EntityDamageCause = { projectile: 'projectile' };
+export const EntityDamageCause = { projectile: 'projectile', entityAttack: 'entityAttack' };
 export const HudElement = { Crosshair: 4 };
 export const HudVisibility = { Hide: 0, Reset: 1 };
+
+export class LivingEntity {
+  constructor(id, typeId='minecraft:cow', health=20) {
+    this.id=id;this.typeId=typeId;this.isValid=true;this.health=health;this.damageCalls=[];this.mode='survival';
+  }
+  getComponent(id) { return id==='minecraft:health' ? {currentValue:this.health} : undefined; }
+  getHeadLocation() { return {x:0,y:1.6,z:8}; }
+  getGameMode() { return this.mode; }
+  applyDamage(amount, options) {
+    this.damageCalls.push({amount,options});
+    // Strict regression stub: do not silently accept a phantom projectile source.
+    if (options.cause==='projectile' && !options.damagingProjectile) throw Error('No projectile Entity');
+    if (!this.isValid || this.health<=0 || ['creative','spectator'].includes(this.mode)) return false;
+    this.health=Math.max(0,this.health-amount);return true;
+  }
+}
