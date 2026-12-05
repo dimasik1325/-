@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/python"
+        "default": "textures/items/python"
       },
       "geometry": {
         "default": "geometry.gh.python"

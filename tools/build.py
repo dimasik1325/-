@@ -6,7 +6,7 @@ import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
 from catalog import catalog
-import models
+import sprites
 
 ROOT=Path(__file__).resolve().parent.parent
 BP=ROOT/'packs/GunsAndHunts_BP'; RP=ROOT/'packs/GunsAndHunts_RP'
@@ -20,16 +20,19 @@ def save(im,path):
     path.parent.mkdir(parents=True,exist_ok=True); im.save(path)
 def manifest():
     dump(BP/'manifest.json',dict(format_version=2,header=dict(name='Guns and Hunts | Behavior',description='50 guns • ammo • reloads • iron shops / Оружие, патроны, перезарядка, магазины',uuid=uid('bp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='data',uuid=uid('data'),version=VERSION),dict(type='script',language='javascript',entry='scripts/main.js',uuid=uid('script'),version=VERSION)],dependencies=[dict(uuid=uid('rp'),version=VERSION),dict(module_name='@minecraft/server',version='2.0.0'),dict(module_name='@minecraft/server-ui',version='2.0.0')],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
-    dump(RP/'manifest.json',dict(format_version=2,header=dict(name='Guns and Hunts | Resources',description='Original 3D models, pixel art, animations, sounds & HUD / Модели, анимации и прицел',uuid=uid('rp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='resources',uuid=uid('resources'),version=VERSION)],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
+    dump(RP/'manifest.json',dict(format_version=2,header=dict(name='Guns and Hunts | Resources',description='Original 2D pixel guns, bottom-right viewmodels, reloads & HUD / 2D-оружие справа внизу',uuid=uid('rp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='resources',uuid=uid('resources'),version=VERSION)],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
 
-def gun_texture(g,index):save(models.texture(g,index),RP/f'textures/entity/{g["id"]}.png')
-def gun_geometry(g,index):return models.geometry(g,index)
-def gun_icon(g,index):
-    im=models.render(g,models.geometry(g,index),size=(256,128))
-    canvas=Image.new('RGBA',(256,256));canvas.alpha_composite(im,(0,64))
-    save(canvas.resize((128,128),Image.Resampling.LANCZOS),RP/f'textures/items/{g["id"]}.png')
+def gun_assets(g,index):
+    id=g['id'];save(sprites.icon(g,index),RP/f'textures/items/{id}.png')
+    body,mag=sprites.layers(g,index)
+    for frame in range(sprites.FRAME_COUNT):
+        save(sprites.compose(body,mag,frame),RP/f'textures/viewmodels/{id}_{frame}.png')
+    dump(RP/f'models/entity/{id}.geo.json',sprites.flat_geometry(g))
+    # Remove only the old generated volumetric weapon skin, not unrelated assets.
+    old=RP/f'textures/entity/{id}.png'
+    if old.exists():old.unlink()
 
-def items_and_models():
+def items_and_sprites():
     atlas={};ru=[];en=[]
     for index,g in enumerate(DATA['weapons']):
         id=g['id']; sec=g['reloadTicks']/20
@@ -41,11 +44,11 @@ def items_and_models():
             if not reloading:
                 # A long charge keeps the use button active on mouse, controller and touch.
                 # Never consumed in normal play; shots and ammunition are entirely scripted.
-                components.update({'minecraft:food':dict(nutrition=0,saturation_modifier=0,can_always_eat=True),'minecraft:use_modifiers':dict(use_duration=72000,movement_modifier=1.0),'minecraft:use_animation':'bow','minecraft:interact_button':'action.interact.gh.fire'})
+                components.update({'minecraft:food':dict(nutrition=0,saturation_modifier=0,can_always_eat=True),'minecraft:use_modifiers':dict(use_duration=72000,movement_modifier=1.0),'minecraft:use_animation':'none','minecraft:interact_button':'action.interact.gh.fire'})
             dump(BP/f'items/{item_id}.json',{'format_version':'1.21.90','minecraft:item':dict(description=description,components=components)})
             animations=dict(hold='animation.gh.hold',reload='animation.gh.'+id+'.reload',reload_controller='controller.animation.gh.'+id+'.reload')
-            dump(RP/f'attachables/{item_id}.json',{'format_version':'1.10.0','minecraft:attachable':dict(description=dict(identifier='gh:'+item_id,materials=dict(default='entity_alphatest'),textures=dict(default='textures/entity/'+id),geometry=dict(default='geometry.gh.'+id),animations=animations,scripts=dict(animate=['hold']+(['reload_controller'] if reloading else [])),render_controllers=['controller.render.gh.weapon'] ))})
-        dump(RP/f'models/entity/{id}.geo.json',gun_geometry(g,index));gun_texture(g,index);gun_icon(g,index)
+            dump(RP/f'attachables/{item_id}.json',{'format_version':'1.10.0','minecraft:attachable':dict(description=dict(identifier='gh:'+item_id,materials=dict(default='entity_alphatest'),textures=dict(default='textures/items/'+id),geometry=dict(default='geometry.gh.'+id),animations=animations,scripts=dict(animate=['hold']+(['reload_controller'] if reloading else [])),render_controllers=['controller.render.gh.weapon'] ))})
+        gun_assets(g,index)
         atlas['gh_'+id]=dict(textures='textures/items/'+id)
         ru.append(f'item.gh:{id}.name={g["name"]}');en.append(ru[-1])
     for a in DATA['ammo']:
@@ -70,7 +73,10 @@ def items_and_models():
     return ru,en
 
 def animations():
-    anim={'animation.gh.hold':dict(loop=True,bones={'rightitem':dict(position=['c.is_first_person ? 0.5 : 0','c.is_first_person ? 1.0 : 0','c.is_first_person ? -2.5 : 0'],rotation=['c.is_first_person ? -3 : -85','c.is_first_person ? -8 : 0',0])})}
+    # First person uses the bottom-right HUD sprite, never a centered hand model.
+    anim={'animation.gh.hold':dict(loop=True,bones={'rightitem':dict(
+        scale=['c.is_first_person ? 0 : 0.75']*3,
+        position=[0,1,-2],rotation=[0,90,-25])})}
     controllers={}
     for g in DATA['weapons']:
         id=g['id'];s=g['reloadTicks']/20
@@ -79,17 +85,6 @@ def animations():
             'body':dict(rotation=frames([(0,[0,0,0]),(.16,[12,0,-28]),(.75,[12,0,-28]),(1,[0,0,0])]),position=frames([(0,[0,0,0]),(.2,[0,-1,1]),(.8,[0,-1,1]),(1,[0,0,0])])),
             'magazine':dict(position=frames([(0,[0,0,0]),(.2,[0,0,0]),(.35,[0,-8,1]),(.6,[0,-8,1]),(.78,[0,0,0]),(1,[0,0,0])]),rotation=frames([(0,[0,0,0]),(.35,[0,0,18]),(.6,[0,0,18]),(.78,[0,0,0])]))})
         anim['animation.gh.'+id+'.arms_reload']=dict(loop=False,animation_length=s,bones={'rightarm':dict(rotation=frames([(0,[0,0,0]),(.15,[-35,-15,20]),(.8,[-35,-15,20]),(1,[0,0,0])])),'leftarm':dict(rotation=frames([(0,[0,0,0]),(.25,[-60,15,-25]),(.6,[-20,10,-10]),(.8,[-60,15,-25]),(1,[0,0,0])]))})
-        magazine_kind=models.PROFILES[id][5]
-        mag_bone=anim['animation.gh.'+id+'.reload']['bones']['magazine']
-        if magazine_kind=='top':
-            mag_bone['position']=frames([(0,[0,0,0]),(.2,[0,0,0]),(.4,[0,4,1]),(.65,[0,4,1]),(.82,[0,0,0]),(1,[0,0,0])])
-            mag_bone['rotation']=[0,0,0]
-        elif magazine_kind=='cylinder':
-            mag_bone['position']=frames([(0,[0,0,0]),(.25,[-2,0,0]),(.7,[-2,0,0]),(.9,[0,0,0]),(1,[0,0,0])])
-            mag_bone['rotation']=frames([(0,[0,0,0]),(.3,[0,0,60]),(.65,[0,0,180]),(.9,[0,0,0])])
-        elif magazine_kind in ('tube','shells'):
-            mag_bone['position']=frames([(0,[0,0,0]),(.2,[-2,-1,1]),(.4,[0,0,0]),(.55,[-2,-1,1]),(.75,[0,0,0]),(1,[0,0,0])])
-            mag_bone['rotation']=[0,0,0]
         controllers['controller.animation.gh.'+id+'.reload']=dict(initial_state='reload',states=dict(reload=dict(animations=['reload'],transitions=[dict(done='q.all_animations_finished')]),done={}))
     dump(RP/'animations/weapons.animation.json',dict(format_version='1.8.0',animations=anim))
     dump(RP/'animation_controllers/reload.json',dict(format_version='1.10.0',animation_controllers=controllers))
@@ -141,6 +136,16 @@ def hud():
     controls.append({'actionbar_message':dict(type='label',anchor_from='bottom_middle',anchor_to='bottom_middle',offset=[0,-65],size=['100%',12],text='#text',shadow=True,localize=False,text_alignment='center',layer=31,bindings=[dict(binding_type='view',source_control_name='gh_state',source_property_name=clean,target_property_name='#text')])})
     for kind,marker in [('rifle','R'),('shotgun','S'),('sniper','N')]:
         controls.append({'gh_reticle_'+kind:dict(type='image',texture='textures/ui/gh_'+kind,size=[40,40] if kind=='sniper' else [28,28],anchor_from='center',anchor_to='center',layer=40,bindings=[dict(binding_type='view',source_control_name='gh_state',source_property_name=f"(not ((#gh_text - '§0GH_{marker}§r') = #gh_text))",target_property_name='#visible')])})
+    # Colour-format-only tokens carry state without displaying weapon IDs.
+    # The sprite is always bounded by the rightmost 40% and lower 35% of the HUD.
+    for index,g in enumerate(DATA['weapons']):
+        token=sprites.weapon_token(index)
+        for frame in range(sprites.FRAME_COUNT):
+            condition=f"((not ((#gh_text - '{token}') = #gh_text)) and (not ((#gh_text - '{sprites.frame_token(frame)}') = #gh_text)))"
+            controls.append({f'gh_weapon_{g["id"]}_{frame}':dict(
+                type='image',texture=f'textures/viewmodels/{g["id"]}_{frame}',
+                **sprites.LAYOUT,keep_ratio=True,layer=20,
+                bindings=[dict(binding_type='view',source_control_name='gh_state',source_property_name=condition,target_property_name='#visible')])})
     dump(RP/'ui/hud_screen.json',dict(namespace='hud',hud_actionbar_text=dict(type='panel',size=['100%','100%'],offset=[0,0],alpha='@hud.anim_actionbar_text_alpha_out',controls=controls)))
 
 def normalize_ogg(path, name):
@@ -211,6 +216,23 @@ def catalog_docs():
     lines += ['', '¹ Теоретический верхний предел при 20 тиках/с; для одиночного режима нужно повторное нажатие. Реальный урон/с также зависит от механики неуязвимости Minecraft.', '', '² Блоки; это максимальная дистанция луча, а не гарантированное попадание. Разброс и снижение урона учитываются. Повышение урона в голову ×1.4 применяется к одиночной пуле, не к дроби.', '', 'Калибры и характеристики — игровой баланс. Например, Five-Seven использует здесь 5.56, а VSS — 9×19: это намеренное упрощение восьми типов боеприпасов, а не справочник реального оружия.', '']
     path=ROOT/'docs/CATALOG.md';path.parent.mkdir(exist_ok=True);path.write_text('\n'.join(lines),encoding='utf-8')
 
+def layout_preview():
+    w,h=960,540;im=Image.new('RGB',(w,h),'#19252d');d=ImageDraw.Draw(im)
+    for x in range(0,w,60):d.line((x,0,x,h),fill='#23333e')
+    for y in range(0,h,60):d.line((0,y,w,y),fill='#23333e')
+    d.line((w//2-12,h//2,w//2+12,h//2),fill='#d6f3df',width=2)
+    d.line((w//2,h//2-12,w//2,h//2+12),fill='#d6f3df',width=2)
+    x,y,sw,sh=int(w*.6),int(h*.57),int(w*.4),int(h*.35)
+    d.rectangle((x,y,x+sw-1,y+sh-1),outline='#607f70',width=2)
+    g=next(g for g in DATA['weapons'] if g['id']=='ak47');index=DATA['weapons'].index(g)
+    frame=sprites.compose(*sprites.layers(g,index));scale=min(sw/128,sh/80)
+    frame=frame.resize((int(128*scale),int(80*scale)),Image.Resampling.NEAREST)
+    im.paste(frame,(x+(sw-frame.width)//2,y+(sh-frame.height)//2),frame)
+    d.text((20,20),'LAYOUT SCHEMATIC - NOT A MINECRAFT SCREENSHOT',fill='#d8decf')
+    d.text((w//2-55,h//2-30),'CENTER: CLEAR',fill='#d8decf')
+    d.text((x+8,y-18),'2D WEAPON: BOTTOM RIGHT',fill='#d8decf')
+    save(im,ROOT/'docs/models/layout.png')
+
 def zip_bytes(folder):
     stream=io.BytesIO()
     with zipfile.ZipFile(stream,'w',zipfile.ZIP_DEFLATED) as z:
@@ -229,13 +251,19 @@ def main():
     dump(ROOT/'data/catalog.json',DATA)
     (BP/'scripts').mkdir(parents=True,exist_ok=True)
     (BP/'scripts/catalog.js').write_text('// Generated by tools/build.py. Edit tools/catalog.py instead.\nexport const CATALOG = '+json.dumps(DATA,ensure_ascii=False,indent=2)+';\n',encoding='utf-8')
-    manifest();ru,en=items_and_models();animations();tables(ru,en);hud();audio();particles();icon()
+    tokens={g['id']:sprites.weapon_token(i) for i,g in enumerate(DATA['weapons'])}
+    viewmodel=dict(layout=sprites.LAYOUT,frames=sprites.FRAME_COUNT,weaponTokens=tokens,frameTokens=[sprites.frame_token(f) for f in range(sprites.FRAME_COUNT)])
+    dump(ROOT/'data/viewmodel.json',viewmodel)
+    (BP/'scripts/viewmodel.js').write_text('// Generated by tools/build.py. Bottom-right 2D sprites.\nexport const VIEWMODEL = '+json.dumps(viewmodel,ensure_ascii=False,indent=2)+';\nexport function viewmodelFrame(progress) {\n  if (progress === undefined) return 0;\n  return Math.max(1, Math.min(VIEWMODEL.frames - 1, 1 + Math.floor(Math.max(0, progress) * (VIEWMODEL.frames - 1))));\n}\nexport function spriteState(gunId, progress) {\n  return (VIEWMODEL.weaponTokens[gunId] ?? "") + VIEWMODEL.frameTokens[viewmodelFrame(progress)];\n}\n',encoding='utf-8')
+    manifest();ru,en=items_and_sprites();animations();tables(ru,en);hud();audio();particles();icon()
     dump(RP/'texts/languages.json',['en_US','ru_RU'])
     for lang,lines in [('ru_RU',ru),('en_US',en)]:
         p=RP/f'texts/{lang}.lang';p.parent.mkdir(parents=True,exist_ok=True);p.write_text('\n'.join(lines)+'\n',encoding='utf-8')
     catalog_docs()
     for id in ['ak47','python','p90','awp','m4a1','m870']:
-        g=next(g for g in DATA['weapons'] if g['id']==id)
-        save(models.render(g,models.geometry(g),size=(960,360),transparent=False),ROOT/f'docs/models/{id}.png')
-    release()
+        index=next(i for i,g in enumerate(DATA['weapons']) if g['id']==id)
+        g=DATA['weapons'][index]
+        preview=Image.new('RGBA',(128,80),(24,31,37,255));preview.alpha_composite(sprites.compose(*sprites.layers(g,index)))
+        save(preview.convert('RGB').resize((768,480),Image.Resampling.NEAREST),ROOT/f'docs/models/{id}.png')
+    layout_preview();release()
 if __name__=='__main__':main()

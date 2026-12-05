@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/ak47"
+        "default": "textures/items/ak47"
       },
       "geometry": {
         "default": "geometry.gh.ak47"

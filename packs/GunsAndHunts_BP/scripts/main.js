@@ -8,6 +8,7 @@ import {
   roundsToLoad, spreadDirection, distance, purchasePlan, commitPurchase, placeGuideFirst,
 } from "./core.js";
 
+import { spriteState } from "./viewmodel.js";
 import { traceBullet, damageBullet, along } from "./combat.js";
 import { weaponPage, GUIDE_CONTROLS, GUIDE_RECIPES } from "./guide.js";
 
@@ -228,7 +229,8 @@ function hud(player, s, eq, gun) {
     const n = roundsOf(eq.item, gun);
     text = `§f${gun.name}  ${n ? "§e" : "§c"}${n}§7/§f${gun.magazine}  §8│ §7${ammo.get(gun.ammo).name}: §f${reserve}${s.hitsUntil > system.currentTick ? "  §c×" : ""}`;
   }
-  player.onScreenDisplay.setActionBar(`§0GH_${marker}§r${text}`);
+  const progress = s.reload ? Math.min(1, (system.currentTick - s.reload.start) / gun.reloadTicks) : undefined;
+  player.onScreenDisplay.setActionBar(`§0GH_${marker}§r${spriteState(gun.id, progress)}${text}`);
 }
 system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
@@ -381,7 +383,7 @@ async function openGuide(player) {
     cancelReload(player, s);
     while (player.isValid) {
       const root = new ActionFormData().title("Guns and Hunts · Энциклопедия").body(
-        "§6Guns and Hunts 1.1\n\n§f50 оружий, 8 калибров, два стола торговли за железо.\n\n§7Руководство автоматически помещается в первый слот при входе и возрождении. Предмет из этого слота переносится в свободный. Если инвентарь заполнен — освободи место, книга появится автоматически.\n\n§eОружие покупается пустым: сначала нужны патроны и перезарядка."
+        "§6Guns and Hunts 1.2\n\n§f50 оружий, 8 калибров, два стола торговли за железо.\n\n§7Руководство автоматически помещается в первый слот при входе и возрождении. Предмет из этого слота переносится в свободный. Если инвентарь заполнен — освободи место, книга появится автоматически.\n\n§eОружие покупается пустым: сначала нужны патроны и перезарядка."
       ).button("Каталог — все 50 оружий").button("Стрельба, урон и перезарядка").button("Патроны и совместимость").button("Рецепты и покупка").button("Закрыть");
       const res = await showForm(player, root);
       if (!res || res.canceled || res.selection >= 4) return;
@@ -432,9 +434,9 @@ world.afterEvents.playerSpawn.subscribe(event => {
       s.hud = false;
       deliverGuide(player, s);
       if (s.guidePending) tell(player, "§eОсвободи один слот: руководство появится в первом слоте, предметы не удаляются.");
-      if (!player.getDynamicProperty("gh:welcomed_1_1")) {
-        tell(player, "§aGuns and Hunts 1.1: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
-        player.setDynamicProperty("gh:welcomed_1_1", true);
+      if (!player.getDynamicProperty("gh:welcomed_1_2")) {
+        tell(player, "§aGuns and Hunts 1.2: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
+        player.setDynamicProperty("gh:welcomed_1_2", true);
       }
     } catch (error) { report(error); }
   }, 2);

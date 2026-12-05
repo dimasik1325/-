@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/negev"
+        "default": "textures/items/negev"
       },
       "geometry": {
         "default": "geometry.gh.negev"

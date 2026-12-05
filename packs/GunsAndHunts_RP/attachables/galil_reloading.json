@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/galil"
+        "default": "textures/items/galil"
       },
       "geometry": {
         "default": "geometry.gh.galil"

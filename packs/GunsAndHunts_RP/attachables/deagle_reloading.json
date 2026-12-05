@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/deagle"
+        "default": "textures/items/deagle"
       },
       "geometry": {
         "default": "geometry.gh.deagle"

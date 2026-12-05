@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/vss"
+        "default": "textures/items/vss"
       },
       "geometry": {
         "default": "geometry.gh.vss"

@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/cz75"
+        "default": "textures/items/cz75"
       },
       "geometry": {
         "default": "geometry.gh.cz75"

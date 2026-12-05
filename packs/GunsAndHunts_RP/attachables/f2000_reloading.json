@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/f2000"
+        "default": "textures/items/f2000"
       },
       "geometry": {
         "default": "geometry.gh.f2000"

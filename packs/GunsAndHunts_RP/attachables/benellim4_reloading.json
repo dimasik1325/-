@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/benellim4"
+        "default": "textures/items/benellim4"
       },
       "geometry": {
         "default": "geometry.gh.benellim4"

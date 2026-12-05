@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/svd"
+        "default": "textures/items/svd"
       },
       "geometry": {
         "default": "geometry.gh.svd"

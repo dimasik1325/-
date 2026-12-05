@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/hk416"
+        "default": "textures/items/hk416"
       },
       "geometry": {
         "default": "geometry.gh.hk416"

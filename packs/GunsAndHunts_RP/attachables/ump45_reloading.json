@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/ump45"
+        "default": "textures/items/ump45"
       },
       "geometry": {
         "default": "geometry.gh.ump45"

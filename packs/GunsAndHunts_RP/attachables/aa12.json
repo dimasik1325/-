@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/aa12"
+        "default": "textures/items/aa12"
       },
       "geometry": {
         "default": "geometry.gh.aa12"

@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/vector"
+        "default": "textures/items/vector"
       },
       "geometry": {
         "default": "geometry.gh.vector"

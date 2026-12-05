@@ -197,3 +197,14 @@ test('rejected damage does not fake a hitmarker or force health changes',async()
   p.dimension.targets=[{entity:cow,distance:8}];start(p);await tick(1);
   assert.equal(cow.health,20);assert.equal(p.sounds.includes('gh.hit'),false);
 });
+test('HUD connects the selected 2D weapon and real reload timer to the sprite frames',async()=>{
+  const {VIEWMODEL}=await import('../packs/GunsAndHunts_BP/scripts/viewmodel.js');
+  const p=setup();await tick(3);
+  assert.ok(p.actionbar.includes(VIEWMODEL.weaponTokens.glock17));
+  assert.ok(p.actionbar.includes(VIEWMODEL.frameTokens[0]));
+  start(p);await tick(3);
+  assert.ok(p.actionbar.includes(VIEWMODEL.weaponTokens.glock17));
+  assert.ok(VIEWMODEL.frameTokens.slice(1).some(token=>p.actionbar.includes(token)));
+  await tick(34);assert.ok(p.actionbar.includes(VIEWMODEL.frameTokens[0]));
+  p.selectedSlotIndex=5;await tick(3);assert.equal(p.actionbar,'');
+});

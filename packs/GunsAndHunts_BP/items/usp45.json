@@ -28,7 +28,7 @@
         "use_duration": 72000,
         "movement_modifier": 1.0
       },
-      "minecraft:use_animation": "bow",
+      "minecraft:use_animation": "none",
       "minecraft:interact_button": "action.interact.gh.fire"
     }
   }

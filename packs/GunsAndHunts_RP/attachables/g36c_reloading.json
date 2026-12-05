@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/g36c"
+        "default": "textures/items/g36c"
       },
       "geometry": {
         "default": "geometry.gh.g36c"

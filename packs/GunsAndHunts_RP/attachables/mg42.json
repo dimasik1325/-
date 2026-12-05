@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/mg42"
+        "default": "textures/items/mg42"
       },
       "geometry": {
         "default": "geometry.gh.mg42"

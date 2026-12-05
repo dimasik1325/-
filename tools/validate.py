@@ -46,10 +46,11 @@ def main():
             else:
                 require(c['minecraft:food']['can_always_eat'],'Gun unusable at full hunger')
                 require(c['minecraft:use_modifiers']['use_duration']>60,'Gun can be eaten during normal use')
+                require(c['minecraft:use_animation']=='none','Native bow pose can recenter the weapon')
             a=load(RP/f'attachables/{id}.json')['minecraft:attachable']['description']
             require(a['identifier']=='gh:'+id,'Attachable identifier mismatch')
             require(a['geometry']['default'] in geometries,'Missing geometry')
-            require((RP/(a['textures']['default']+'.png')).exists(),'Missing 3D texture')
+            require((RP/(a['textures']['default']+'.png')).exists(),'Missing flat item texture')
             for animation in a['animations'].values():require(animation in animations or animation in controllers,'Missing animation')
             for render in a['render_controllers']:require(render in renders,'Missing render controller')
         animation=animations[f'animation.gh.{g["id"]}.reload']
@@ -58,15 +59,10 @@ def main():
         require('gh:'+g['ammo'] in items,'Missing ammo item')
         require(isinstance(g.get('description'),str) and len(g['description'])>40,'Missing encyclopedia description')
         geometry=geometries['geometry.gh.'+g['id']]
-        require(geometry['description']['texture_width']==256 and geometry['description']['texture_height']==256,'Old model texture layout')
+        require(geometry['description']['texture_width']==128 and geometry['description']['texture_height']==128,'Wrong sprite UV dimensions')
         cubes=[cube for bone in geometry['bones'] for cube in bone.get('cubes',[])]
-        require(len(cubes)>=30,'Old placeholder model remains: '+g['id'])
-        for cube in cubes:
-            require(all(math.isfinite(x) and x>0 for x in cube['size']),'Invalid cube size')
-            require(isinstance(cube['uv'],dict),'Model needs per-face material UVs')
-            for face in cube['uv'].values():
-                require(all(math.isfinite(x) for x in face['uv']+face['uv_size']),'Invalid UV')
-                require(all(0<=a and a+b<=256 for a,b in zip(face['uv'],face['uv_size'])),'UV outside texture')
+        require(len(cubes)==1 and cubes[0]['size']==[16,16,0],'Volumetric gun remains instead of a flat card')
+        require(not (RP/f'textures/entity/{g["id"]}.png').exists(),'Old 3D weapon texture was not removed')
 
     for item in items.values():
         c=item['components'];texture=c['minecraft:icon']['textures']['default'];require(texture in atlas,'Missing item atlas key')
@@ -88,6 +84,23 @@ def main():
         for dep in re.findall(r'from\s+[\'\"](\.[^\'\"]+)[\'\"]',p.read_text()):require((p.parent/dep).is_file(),f'Missing JS import {dep}')
     ui=load(RP/'ui/hud_screen.json')['hud_actionbar_text'];require(ui['size']==['100%','100%'],'HUD must cover full screen')
     require(len([c for c in ui['controls'] if next(iter(c)).startswith('gh_reticle_')])==3,'Expected three crosshairs')
+    vm=load(ROOT/'data/viewmodel.json')
+    require(vm['frames']==9 and len(vm['weaponTokens'])==50,'Missing 2D sprite state')
+    require(len(set(vm['weaponTokens'].values()))==50,'Duplicate weapon UI tokens')
+    require(len(set(vm['frameTokens']))==9,'Duplicate frame UI tokens')
+    hold=animations['animation.gh.hold']['bones']['rightitem']
+    require(hold['scale']==['c.is_first_person ? 0 : 0.75']*3,'Centered native first-person item is not hidden')
+    sprite_controls={next(iter(c)):next(iter(c.values())) for c in ui['controls'] if next(iter(c)).startswith('gh_weapon_')}
+    require(len(sprite_controls)==50*9,'Missing 2D weapon/frame controls')
+    for index,g in enumerate(data['weapons']):
+        for frame in range(vm['frames']):
+            c=sprite_controls[f'gh_weapon_{g["id"]}_{frame}']
+            for key,value in vm['layout'].items():require(c.get(key)==value,'Weapon can move out of the bottom-right rectangle')
+            require(c['anchor_to']=='bottom_right' and c['size']==['40%','35%'],'Weapon rectangle must not cover screen center')
+            condition=c['bindings'][0]['source_property_name']
+            require(vm['weaponTokens'][g['id']] in condition and vm['frameTokens'][frame] in condition,'Script/UI sprite tokens mismatch')
+            asset=RP/(c['texture']+'.png');require(asset.is_file(),'Missing sprite frame')
+            require(struct.unpack('>II',asset.read_bytes()[16:24])==(128,80),'Wrong sprite dimensions')
     release=ROOT/f'releases/Guns_and_Hunts_{".".join(map(str,data["version"]))}.mcaddon'
     with zipfile.ZipFile(release) as addon:
         require(addon.testzip() is None,'Corrupt mcaddon')

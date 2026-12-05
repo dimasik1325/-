@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/famas"
+        "default": "textures/items/famas"
       },
       "geometry": {
         "default": "geometry.gh.famas"

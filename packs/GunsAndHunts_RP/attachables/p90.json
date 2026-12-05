@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/p90"
+        "default": "textures/items/p90"
       },
       "geometry": {
         "default": "geometry.gh.p90"

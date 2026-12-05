@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/pkm"
+        "default": "textures/items/pkm"
       },
       "geometry": {
         "default": "geometry.gh.pkm"

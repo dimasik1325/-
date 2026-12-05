@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/awp"
+        "default": "textures/items/awp"
       },
       "geometry": {
         "default": "geometry.gh.awp"

@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/glock17"
+        "default": "textures/items/glock17"
       },
       "geometry": {
         "default": "geometry.gh.glock17"

@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/barrett"
+        "default": "textures/items/barrett"
       },
       "geometry": {
         "default": "geometry.gh.barrett"

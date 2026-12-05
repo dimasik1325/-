@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/mossberg"
+        "default": "textures/items/mossberg"
       },
       "geometry": {
         "default": "geometry.gh.mossberg"

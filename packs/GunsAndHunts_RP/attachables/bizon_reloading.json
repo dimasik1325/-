@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/bizon"
+        "default": "textures/items/bizon"
       },
       "geometry": {
         "default": "geometry.gh.bizon"

@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/doublebarrel"
+        "default": "textures/items/doublebarrel"
       },
       "geometry": {
         "default": "geometry.gh.doublebarrel"
