@@ -55,11 +55,11 @@ def main():
             for render in a['render_controllers']:require(render in renders,'Missing render controller')
         animation=animations[f'animation.gh.{g["id"]}.reload']
         require(abs(animation['animation_length']*20-g['reloadTicks'])<.001,'Reload timing mismatch')
-        require('magazine' in animation['bones'],'No animated magazine')
+        require('body' in animation['bones'],'No animated weapon body')
         require('gh:'+g['ammo'] in items,'Missing ammo item')
         require(isinstance(g.get('description'),str) and len(g['description'])>40,'Missing encyclopedia description')
         geometry=geometries['geometry.gh.'+g['id']]
-        require(geometry['description']['texture_width']==128 and geometry['description']['texture_height']==128,'Wrong sprite UV dimensions')
+        require(geometry['description']['texture_width']==256 and geometry['description']['texture_height']==256,'Wrong sprite UV dimensions')
         cubes=[cube for bone in geometry['bones'] for cube in bone.get('cubes',[])]
         require(len(cubes)==1 and cubes[0]['size']==[16,16,0],'Volumetric gun remains instead of a flat card')
         require(not (RP/f'textures/entity/{g["id"]}.png').exists(),'Old 3D weapon texture was not removed')
@@ -100,7 +100,7 @@ def main():
             condition=c['bindings'][0]['source_property_name']
             require(vm['weaponTokens'][g['id']] in condition and vm['frameTokens'][frame] in condition,'Script/UI sprite tokens mismatch')
             asset=RP/(c['texture']+'.png');require(asset.is_file(),'Missing sprite frame')
-            require(struct.unpack('>II',asset.read_bytes()[16:24])==(128,80),'Wrong sprite dimensions')
+            require(struct.unpack('>II',asset.read_bytes()[16:24])==(512,320),'Wrong sprite dimensions')
     release=ROOT/f'releases/Guns_and_Hunts_{".".join(map(str,data["version"]))}.mcaddon'
     with zipfile.ZipFile(release) as addon:
         require(addon.testzip() is None,'Corrupt mcaddon')

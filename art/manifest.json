@@ -2,8 +2,91 @@
   "target_count": 50,
   "ready_count": 50,
   "generated_count": 50,
-  "integrated_into_addon": false,
-  "note": "Actual generated-image artwork in progress. Stable addon 1.2.0 still uses the earlier programmatic pixel sprites.",
+  "integrated_into_addon": true,
+  "integration": {
+    "version": [
+      1,
+      3,
+      0
+    ],
+    "artifact": "releases/Guns_and_Hunts_1.3.0.mcaddon",
+    "artifact_sha256": "1975384b2c58c48fd16f4355043870aa3bded4ea063d1a47cdf23d251e16eee7",
+    "sources": {
+      "glock17": "6ce271318a2fc5e08dd580ca81c177b1348bf155c7d30b5cb6d2b1d45d97b8b8",
+      "glock18": "01714692abb812aa521bcf795528b1ac2ee24fac7bc198b3c46db1c15173d6ba",
+      "m1911": "c0d60f7dee51940a8ead2c925e56276b1e730939a78f47e54ac4bdb53768eb74",
+      "usp45": "3be2722a9902c461ca8a3933d3fd64b5fb0dc0a31993ebc7aa143d88d7c2a200",
+      "p226": "2817c57c5c2c9ae8f13e4ad56fab82179558ef0312c9ff92b92fb1cd0b16f508",
+      "beretta92": "1ff31f1b20ffcf395d4be5ea7eb2e19c11789e858a0414af6ecd0971e4368726",
+      "deagle": "a4c3ac6184d3bc02290897d4532a49dee80b057149a0a2d2b6572fb45ddfcf8a",
+      "python": "caa7b19093571dc1811cf1b097538b70b3d6373b37196e4368530ab436481b23",
+      "cz75": "bacbfa74b9e191afedc9f36e4a307a2a662ad4c6bcdc68dc0831b7d0d8199be8",
+      "five7": "bdb25f6a933a920f6a14f45c0c99b17a35e4bd2deda97e0588211259f278d4b9",
+      "mp5": "143a55f9be0a2f022d5e85de9420a9d72536dbd3a601b356053e36c109866b44",
+      "mp7": "8a03efc500ad7e73cbe950df6d00509738221467b946cc9b28c9c6fcc51c0fab",
+      "ump45": "8ffec97dbc3684023ed84c4fbb51a894ddceb101cb843603fc5e017dc675451c",
+      "vector": "755fc69488fe648c8734a78278f02e630be6d476b46c09112dfdb183e9a4b076",
+      "p90": "7dbb80390d694428bdfbbe00e65f30b3cc3f2f270795388534c030342282dc6a",
+      "uzi": "46664fc215017f9fa30b747f888013994dd48f4506cb5beeb6bcb7785647f853",
+      "mac10": "da041cca93873db92eabe154fe770ee9babb908a9708d401598b644fd3f70d72",
+      "bizon": "342c4e000017cbc559bad7105c7930c9924762694a7bea9338852d2f103100ae",
+      "ak47": "3cc4963d9cef6148d680bf944486cb37d5df70ceac38fcc21f37fec292660b77",
+      "ak74": "33e818776f2fc11d9d4e4a987222b856648a308a92ea53f37f606c0f7eba0a95",
+      "m4a1": "c3ae79b962371197a26c04f98ebf15a312b8c8cd5094fc1e5dd3dbf179354475",
+      "m16a4": "3afda7d42b4ae849aaf06336e821ca11813ed3a2bb30d681475c961a1fe91748",
+      "scarh": "175cd699a985f8b004227c49b8a7ca67af1c5d52f67988c1db28f9452ba3c1ea",
+      "g36c": "0b38e057cc50c22661fe282ab67a477a6009ef12beec58b894012dbbea5af916",
+      "aug": "eb30e24cea343cd198c0f5088e543319bf48ce37a511acee431ff5f8fa1cd747",
+      "famas": "4ab2bb80b47a70f902bc126de8f7c48d8165715f1eac9964d1554a9c4acedc7a",
+      "f2000": "dfd1204f5f4e827520f0568f20737ec7bb57eb5dcda8abb112b6fc01694ebe9b",
+      "hk416": "773ea84bd638f65b08b598b821e8a46e041850f1e094f1a2143626e8829170a0",
+      "galil": "4c67bacc81bd58f24f2be640baa44c28b5867269fbcaac55432cd99e7d2f9041",
+      "tavor": "db162dd1778a82fe849ae7d793fd77fed09c8ad764997d442028ca8840e4a950",
+      "m870": "01034ee4402d3f79f67e41e18aacf81a6573635674ca5baec0f6fc2c1e5ebf18",
+      "mossberg": "681c7b96418a1e0dbad225fc34fe4c2003e34afa2b449b78fa6569d5292ed828",
+      "benellim4": "3fa8f42320462d54cdcbb82eead87603669a1d9c47485da32273882df7db2401",
+      "spas12": "54705f87aba66218bce4224bd76bd6732bac86c1715c04b85eaba2f739a919dc",
+      "aa12": "1fcd42183c55ca7fecd78cc24d9dbea2e39de14f5118bf4a9fd5ebc9fb1817b1",
+      "doublebarrel": "07d3da47e6dcbf7ef95747cd1841e9b68befbb1b43cc720733f952b004c364ad",
+      "awp": "badb3a493f7f62e477baa0411a70d420922d8a77c8ebebf4994a66c04689b760",
+      "m24": "e86d012dd35d8b3aef8efdf653364f76ade712c5c6702c0532e1cd167fac7f48",
+      "svd": "34d18f8a76a78e81073adafb1073bcf8a30ea45beed4d08bbdefc25f6320723e",
+      "barrett": "5bebd7d6173bd4f5b346adb43225c99133076ea9677605b75372b049068bc35d",
+      "scout": "2c4a32e97cb8f98ab3cf84006b1ffa2d03f28aaa1ee93b46f5615d4cee8cae15",
+      "mosin": "aeaa6b3e7b5df53f55a408a746dae3a5c247fbe4f9037aa5718a06bed6adb0e7",
+      "mk14": "1ed206983bd8f02b8ceb8153387804f57273e62c502af94ce7ebd3d3dbfe1bf5",
+      "vss": "ca2b39bbd961216a26a098484a7cc2dcf02a6af86822be4dc02ae13c53d3a38e",
+      "m249": "1c3cfc41796002e3d82c57f763cff5c59247929b77eb79984dbe47cf1e6b3a8b",
+      "pkm": "d2dc74af3a28517bbebc50a24fb67e3bafc589de42388c374c021407b54f5003",
+      "rpk": "5154de8c5e59de165c8c15a79f6c44ddc67246d6170f4033d37d7981c86795ea",
+      "mg42": "65eeabdedbffc84534a4ba2767d57d929c9e97d8a3d9a39284181f3d8b1d5166",
+      "m60": "7450adb2b13e7a8539de5c8b37bae84a0d9f389544b3a7292c5dc4ccf96cb6a1",
+      "negev": "6409747708314793c6108ea6779cd7ddec2276ea87ff81a9aea7cc718c3192ef"
+    },
+    "icon_dimensions": [
+      256,
+      256
+    ],
+    "frame_dimensions": [
+      512,
+      320
+    ],
+    "frames_per_weapon": 9,
+    "layout": {
+      "anchor_from": "bottom_right",
+      "anchor_to": "bottom_right",
+      "size": [
+        "40%",
+        "35%"
+      ],
+      "offset": [
+        0,
+        "-8%"
+      ]
+    },
+    "reload_method": "whole generated illustration tilted and lowered; no independently animated magazine"
+  },
+  "note": "All 50 generated illustrations integrated in addon 1.3.0",
   "batches": [
     {
       "batch": 1,

@@ -79,8 +79,16 @@ def main():
                 record['status']=review['status'];record['review_note']=review['reason']
             else:record.pop('review_note',None)
         records[id]=record
-    output=dict(target_count=50,ready_count=sum(r['status']=='ready' for r in records.values()),generated_count=sum(r['status'] in ('ready','needs_revision') for r in records.values()),integrated_into_addon=False,
-        note='Actual generated-image artwork in progress. Stable addon 1.2.0 still uses the earlier programmatic pixel sprites.',
+    integration_path=ROOT/'art/integration.json'
+    integration=json.loads(integration_path.read_text()) if integration_path.exists() else None
+    integrated=False
+    if integration:
+        artifact=ROOT/integration['artifact']
+        integrated=(artifact.is_file() and hashlib.sha256(artifact.read_bytes()).hexdigest()==integration['artifact_sha256']
+                    and integration['sources']=={id:r.get('sha256') for id,r in records.items()})
+    output=dict(target_count=50,ready_count=sum(r['status']=='ready' for r in records.values()),generated_count=sum(r['status'] in ('ready','needs_revision') for r in records.values()),integrated_into_addon=integrated,
+        integration=integration if integrated else None,
+        note=('All 50 generated illustrations integrated in addon '+'.'.join(map(str,integration['version'])) if integrated else 'Generated-image artwork separate from the addon; not yet integrated.'),
         batches=[dict(batch=b['batch'],requests=len(b['attempts']),generated=sum(a['status']=='generated' for a in b['attempts']),archive=f'art/Guns_and_Hunts_AI_art_batch_{b["batch"]:02d}.zip') for b in batches],
         weapons=[records[g['id']] for g in catalog['weapons']])
     previous_path.write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n')
@@ -107,7 +115,7 @@ def main():
     title='# AI-изображения для всех 50 оружий — набор готов' if complete else '# AI-изображения для всех 50 оружий — работа продолжается'
     lines=[title,'',f'**Готово к использованию {len(ready)} из 50; всего сгенерировано {len(available)}. Осталось подготовить {50-len(ready)}.** Это настоящие результаты генератора изображений, не программно нарисованные пиксельные спрайты из версии 1.2.','',
         'Генерация идёт партиями: инструмент разрешает не более 10 запросов за ответ, включая неудачные. Недостающие картинки не подменяются старыми спрайтами.','',
-        '**В аддон пока не включены:** стабильная сборка 1.2.0 не изменилась. Следующий этап — обновить иконки и кадры перезарядки, сохранив размещение справа внизу, и проверить новую сборку в игре.','',
+        (f'**Включены в аддон {".".join(map(str,integration["version"]))}:** все 50 иконок и 450 экранных кадров получены из этих PNG. Оружие закреплено справа внизу. Перезарядка — наклон и опускание цельной иллюстрации, без отдельного движения магазина. [Скачать сборку](../{integration["artifact"]}). Проверка в самом Minecraft ещё не выполнена.' if integrated else '**В аддон пока не включены.** Следующий этап — обновить иконки и кадры перезарядки, сохранив размещение справа внизу, и проверить новую сборку в игре.'),'',
         ('[Скачать полный набор — 50 PNG](../art/Guns_and_Hunts_AI_art_progress.zip)' if complete else '[Скачать все сгенерированные PNG одним архивом (черновики отмечены в манифесте)](../art/Guns_and_Hunts_AI_art_progress.zip)'),'',
         'PNG 768×512 с прозрачным фоном. После генерации выполнены удаление белого фона, обрезка полей и уменьшение размера. У Glock 18 удалён ошибочно нарисованный лишний объект, а у F2000, Galil, AA-12, Scout, MG 42 и M60 — тонкая линия на краю фона. Оружие не перерисовывалось; правки задокументированы в `art/cleanup/`. Направление ствола — влево. Перечень, промпты и контрольные суммы: `art/manifest.json`.','',
         '## Партии','', '| Партия | Успешных изображений | Запросов | Архив |', '|---|---:|---:|---|']
@@ -118,7 +126,7 @@ def main():
         lines+=['## Требуют перегенерации — не включать в финальный аддон','']
         for record in drafts:lines += ['### '+record['name'],record['review_note'],f'![Черновик {record["name"]}](../{record["path"]})','']
     pending=[r['name'] for r in output['weapons'] if r['status']!='ready']
-    lines += ['## Осталось сгенерировать или исправить','',', '.join(pending) if pending else 'Нет. Все 50 отдельных изображений сгенерированы и подготовлены. Это готовый набор графики, а не новая сборка `.mcaddon`.','']
+    lines += ['## Осталось сгенерировать или исправить','',', '.join(pending) if pending else 'Нет. Все 50 отдельных изображений сгенерированы и подготовлены. Набор графики завершён; статус включения в аддон указан выше.','']
     (ROOT/'docs/AI_ART_PROGRESS.md').write_text('\n'.join(lines))
-    print(f'Prepared artwork: {len(ready)}/50 ready; {len(available)} generated; {len(drafts)} need revision; addon unchanged.')
+    print(f'Prepared artwork: {len(ready)}/50 ready; {len(available)} generated; {len(drafts)} need revision; integrated={integrated}.')
 if __name__=='__main__':main()

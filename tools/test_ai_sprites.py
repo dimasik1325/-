@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Regression checks: packed textures actually derive from the generated sources."""
+import hashlib
+import json
+from pathlib import Path
+import unittest
+from PIL import Image
+import ai_sprites as sprites
+
+ROOT = Path(__file__).resolve().parent.parent
+RP = ROOT / 'packs/GunsAndHunts_RP'
+
+
+class GeneratedSpriteTests(unittest.TestCase):
+    def test_all_packed_icons_and_frames_match_generated_sources(self):
+        catalog = json.loads((ROOT / 'data/catalog.json').read_text())
+        idle_hashes = set()
+        for gun in catalog['weapons']:
+            with self.subTest(weapon=gun['id']):
+                icon = sprites.icon(gun)
+                with Image.open(RP / f'textures/items/{gun["id"]}.png') as packed:
+                    self.assertEqual(packed.size, sprites.ICON_SIZE)
+                    self.assertEqual(packed.tobytes(), icon.tobytes())
+                poses = set()
+                for pose in range(sprites.FRAME_COUNT):
+                    image = sprites.frame(gun, pose)
+                    with Image.open(RP / f'textures/viewmodels/{gun["id"]}_{pose}.png') as packed:
+                        self.assertEqual(packed.size, sprites.FRAME_SIZE)
+                        self.assertEqual(packed.tobytes(), image.tobytes())
+                    bbox = image.getbbox()
+                    self.assertIsNotNone(bbox)
+                    self.assertTrue(0 < bbox[0] < bbox[2] < 512)
+                    self.assertTrue(0 < bbox[1] < bbox[3] < 320)
+                    self.assertEqual(image.getchannel('A').getextrema(), (0, 255))
+                    checksum = hashlib.sha256(image.tobytes()).hexdigest()
+                    poses.add(checksum)
+                    if pose == 0:
+                        idle_hashes.add(checksum)
+                self.assertEqual(len(poses), 9, 'Reload poses must be distinct')
+        self.assertEqual(len(idle_hashes), 50)
+
+    def test_integration_provenance(self):
+        manifest = json.loads((ROOT / 'art/manifest.json').read_text())
+        integration = json.loads((ROOT / 'art/integration.json').read_text())
+        self.assertTrue(manifest['integrated_into_addon'])
+        self.assertEqual(manifest['integration'], integration)
+        self.assertEqual(integration['sources'], {id: r['sha256'] for id, r in sprites.records().items()})
+        self.assertEqual(integration['artifact_sha256'], hashlib.sha256((ROOT / integration['artifact']).read_bytes()).hexdigest())
+        self.assertEqual(integration['version'], [1, 3, 0])
+        self.assertEqual(integration['layout'], sprites.LAYOUT)
+
+    def test_invalid_pose_rejected(self):
+        for pose in [-1, 9]:
+            with self.assertRaises(ValueError):
+                sprites.frame({'id': 'ak47'}, pose)
+
+
+if __name__ == '__main__':
+    unittest.main()

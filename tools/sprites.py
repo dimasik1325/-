@@ -1,4 +1,5 @@
-"""Original, directly drawn 2D pixel sprites. No 3D rendering or external artwork.
+"""Legacy 1.2 pixel-art generator, retained for history; NOT used by build.py.
+Original, directly drawn 2D pixel sprites. No 3D rendering or external artwork.
 All reload frames share a canvas: the HUD rectangle stays at the bottom right.
 """
 import math, random

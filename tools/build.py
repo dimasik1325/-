@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Deterministically build the two Bedrock packs and the installable .mcaddon."""
 from pathlib import Path
-import json, math, random, uuid, zipfile, io, struct, zlib
+import json, math, random, uuid, zipfile, io, struct, zlib, hashlib
 import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
 from catalog import catalog
-import sprites
+import ai_sprites as sprites
 
 ROOT=Path(__file__).resolve().parent.parent
 BP=ROOT/'packs/GunsAndHunts_BP'; RP=ROOT/'packs/GunsAndHunts_RP'
@@ -20,13 +20,12 @@ def save(im,path):
     path.parent.mkdir(parents=True,exist_ok=True); im.save(path)
 def manifest():
     dump(BP/'manifest.json',dict(format_version=2,header=dict(name='Guns and Hunts | Behavior',description='50 guns • ammo • reloads • iron shops / Оружие, патроны, перезарядка, магазины',uuid=uid('bp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='data',uuid=uid('data'),version=VERSION),dict(type='script',language='javascript',entry='scripts/main.js',uuid=uid('script'),version=VERSION)],dependencies=[dict(uuid=uid('rp'),version=VERSION),dict(module_name='@minecraft/server',version='2.0.0'),dict(module_name='@minecraft/server-ui',version='2.0.0')],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
-    dump(RP/'manifest.json',dict(format_version=2,header=dict(name='Guns and Hunts | Resources',description='Original 2D pixel guns, bottom-right viewmodels, reloads & HUD / 2D-оружие справа внизу',uuid=uid('rp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='resources',uuid=uid('resources'),version=VERSION)],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
+    dump(RP/'manifest.json',dict(format_version=2,header=dict(name='Guns and Hunts | Resources',description='50 AI-illustrated guns, bottom-right viewmodels, reloads & HUD / AI-оружие справа внизу',uuid=uid('rp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='resources',uuid=uid('resources'),version=VERSION)],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
 
 def gun_assets(g,index):
     id=g['id'];save(sprites.icon(g,index),RP/f'textures/items/{id}.png')
-    body,mag=sprites.layers(g,index)
     for frame in range(sprites.FRAME_COUNT):
-        save(sprites.compose(body,mag,frame),RP/f'textures/viewmodels/{id}_{frame}.png')
+        save(sprites.frame(g,frame),RP/f'textures/viewmodels/{id}_{frame}.png')
     dump(RP/f'models/entity/{id}.geo.json',sprites.flat_geometry(g))
     # Remove only the old generated volumetric weapon skin, not unrelated assets.
     old=RP/f'textures/entity/{id}.png'
@@ -83,7 +82,7 @@ def animations():
         def frames(values):return {str(round(s*f,4)):v for f,v in values}
         anim['animation.gh.'+id+'.reload']=dict(loop=False,animation_length=s,bones={
             'body':dict(rotation=frames([(0,[0,0,0]),(.16,[12,0,-28]),(.75,[12,0,-28]),(1,[0,0,0])]),position=frames([(0,[0,0,0]),(.2,[0,-1,1]),(.8,[0,-1,1]),(1,[0,0,0])])),
-            'magazine':dict(position=frames([(0,[0,0,0]),(.2,[0,0,0]),(.35,[0,-8,1]),(.6,[0,-8,1]),(.78,[0,0,0]),(1,[0,0,0])]),rotation=frames([(0,[0,0,0]),(.35,[0,0,18]),(.6,[0,0,18]),(.78,[0,0,0])]))})
+        })
         anim['animation.gh.'+id+'.arms_reload']=dict(loop=False,animation_length=s,bones={'rightarm':dict(rotation=frames([(0,[0,0,0]),(.15,[-35,-15,20]),(.8,[-35,-15,20]),(1,[0,0,0])])),'leftarm':dict(rotation=frames([(0,[0,0,0]),(.25,[-60,15,-25]),(.6,[-20,10,-10]),(.8,[-60,15,-25]),(1,[0,0,0])]))})
         controllers['controller.animation.gh.'+id+'.reload']=dict(initial_state='reload',states=dict(reload=dict(animations=['reload'],transitions=[dict(done='q.all_animations_finished')]),done={}))
     dump(RP/'animations/weapons.animation.json',dict(format_version='1.8.0',animations=anim))
@@ -225,8 +224,8 @@ def layout_preview():
     x,y,sw,sh=int(w*.6),int(h*.57),int(w*.4),int(h*.35)
     d.rectangle((x,y,x+sw-1,y+sh-1),outline='#607f70',width=2)
     g=next(g for g in DATA['weapons'] if g['id']=='ak47');index=DATA['weapons'].index(g)
-    frame=sprites.compose(*sprites.layers(g,index));scale=min(sw/128,sh/80)
-    frame=frame.resize((int(128*scale),int(80*scale)),Image.Resampling.NEAREST)
+    frame=sprites.frame(g);fw,fh=frame.size;scale=min(sw/fw,sh/fh)
+    frame=frame.resize((int(fw*scale),int(fh*scale)),Image.Resampling.LANCZOS)
     im.paste(frame,(x+(sw-frame.width)//2,y+(sh-frame.height)//2),frame)
     d.text((20,20),'LAYOUT SCHEMATIC - NOT A MINECRAFT SCREENSHOT',fill='#d8decf')
     d.text((w//2-55,h//2-30),'CENTER: CLEAR',fill='#d8decf')
@@ -245,6 +244,13 @@ def release():
     with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
         for name,folder in [('GunsAndHunts_BP.mcpack',BP),('GunsAndHunts_RP.mcpack',RP)]:
             zi=zipfile.ZipInfo(name,(2026,1,1,0,0,0));zi.compress_type=zipfile.ZIP_DEFLATED;z.writestr(zi,zip_bytes(folder))
+    dump(ROOT/'art/integration.json',dict(
+        version=VERSION,artifact=dest.relative_to(ROOT).as_posix(),
+        artifact_sha256=hashlib.sha256(dest.read_bytes()).hexdigest(),
+        sources={id:r['sha256'] for id,r in sprites.records().items()},
+        icon_dimensions=list(sprites.ICON_SIZE),frame_dimensions=list(sprites.FRAME_SIZE),
+        frames_per_weapon=sprites.FRAME_COUNT,layout=sprites.LAYOUT,
+        reload_method='whole generated illustration tilted and lowered; no independently animated magazine'))
     print(f'Built {dest.relative_to(ROOT)} ({dest.stat().st_size:,} bytes)')
 
 def main():
@@ -263,7 +269,10 @@ def main():
     for id in ['ak47','python','p90','awp','m4a1','m870']:
         index=next(i for i,g in enumerate(DATA['weapons']) if g['id']==id)
         g=DATA['weapons'][index]
-        preview=Image.new('RGBA',(128,80),(24,31,37,255));preview.alpha_composite(sprites.compose(*sprites.layers(g,index)))
-        save(preview.convert('RGB').resize((768,480),Image.Resampling.NEAREST),ROOT/f'docs/models/{id}.png')
+        preview=Image.new('RGBA',sprites.FRAME_SIZE,(24,31,37,255));preview.alpha_composite(sprites.frame(g))
+        save(preview.convert('RGB').resize((768,480),Image.Resampling.LANCZOS),ROOT/f'docs/models/{id}.png')
     layout_preview();release()
+    # Refresh the art gallery/ZIP and integration provenance only after successful packaging.
+    from import_ai_art import main as refresh_art
+    refresh_art()
 if __name__=='__main__':main()
