@@ -29,7 +29,7 @@ class ChatStore:
         if not answer.strip():
             raise ValueError("Исправленный ответ пуст.")
         with self.db:
-            cur = self.db.execute("UPDATE turns SET answer=?,goal=progress+1 WHERE id=?",
+            cur = self.db.execute("UPDATE turns SET answer=?,goal=goal+1 WHERE id=?",
                                   (answer, turn_id))
         if not cur.rowcount:
             raise ValueError("Ответ не найден.")

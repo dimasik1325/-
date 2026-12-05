@@ -287,9 +287,11 @@ class ChatApp(DcodeApp):
                     elif kind == "status" and not self.closing:
                         self.status.set(event["text"])
                     elif kind == "idle" and not self.closing:
-                        self.busy = False
-                        self.send_button.configure(state="normal" if self.ready else "disabled")
-                        self.status.set("Готово. Шаги LoRA сохранены. Можно отправить новое задание.")
+                        if event.get("operation", "generate") == "generate":
+                            self.busy = False
+                        self.send_button.configure(state="normal" if self.ready and not self.busy else "disabled")
+                        if not self.busy:
+                            self.status.set("Готово. Шаги LoRA сохранены. Можно отправить новое задание.")
                     elif kind in ("error", "fatal"):
                         self.busy = False
                         self.show_error(event["text"])

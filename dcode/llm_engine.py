@@ -222,7 +222,7 @@ def run(directory):
                     except Exception as exc:
                         paused = True  # Do not loop on an OOM or a bad sample.
                         emit("error", text="Обучение приостановлено: " + str(exc))
-                    emit("idle")
+                    emit("idle", operation="train")
                 continue
             kind = cmd.get("kind")
             try:
@@ -239,7 +239,7 @@ def run(directory):
                         emit("answer", id=turn_id, text=answer, cancelled=stop_signal.is_set())
                         emit("stats", **store.stats())
                     finally:
-                        emit("idle")
+                        emit("idle", operation="generate")
                 elif kind == "correct":
                     answer = str(cmd.get("answer", ""))
                     if len(answer.encode("utf-8")) > 128 * 1024:
@@ -255,8 +255,23 @@ def run(directory):
                     emit("status", text="Резервная копия чата и LoRA сохранена.")
             except Exception as exc:
                 emit("error", text=str(exc))
-                emit("idle")
+                emit("idle", operation=kind)
     finally:
+        # Accepted corrections must survive a close before the next training step.
+        while True:
+            try:
+                remaining = commands.get_nowait()
+            except Empty:
+                break
+            try:
+                if remaining.get("kind") == "correct":
+                    text = str(remaining.get("answer", ""))
+                    if len(text.encode("utf-8")) <= 128 * 1024:
+                        store.correct(int(remaining["id"]), text)
+                elif remaining.get("kind") == "backup":
+                    store.backup(remaining["path"])
+            except Exception:
+                traceback.print_exc(file=sys.stderr)
         store.close()
 
 

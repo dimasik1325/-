@@ -36,7 +36,15 @@ jobs:
           cache: pip
       - name: Build, unit test and smoke test real executable
         shell: pwsh
-        run: ./build.ps1
+        run: |
+          try {
+            ./build.ps1 *>&1 | Tee-Object -FilePath build-output.log
+          } catch {
+            $tail = (Get-Content build-output.log -Tail 55) -join "`n"
+            $escaped = $tail.Replace('%','%25').Replace("`r",'%0D').Replace("`n",'%0A')
+            Write-Output "::error::$escaped"
+            throw
+          }
       - name: Package portable application
         shell: pwsh
         run: |
