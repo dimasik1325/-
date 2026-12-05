@@ -1,7 +1,7 @@
 {
   "target_count": 50,
-  "ready_count": 35,
-  "generated_count": 35,
+  "ready_count": 45,
+  "generated_count": 45,
   "integrated_into_addon": false,
   "note": "Actual generated-image artwork in progress. Stable addon 1.2.0 still uses the earlier programmatic pixel sprites.",
   "batches": [
@@ -28,6 +28,12 @@
       "requests": 10,
       "generated": 10,
       "archive": "art/Guns_and_Hunts_AI_art_batch_04.zip"
+    },
+    {
+      "batch": 5,
+      "requests": 10,
+      "generated": 10,
+      "archive": "art/Guns_and_Hunts_AI_art_batch_05.zip"
     }
   ],
   "weapons": [
@@ -766,52 +772,213 @@
     {
       "id": "doublebarrel",
       "name": "Double Barrel",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/doublebarrel.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1264,
+        843
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One classic double-barrel hunting shotgun illustrated inventory item for a fictional game. Two long side-by-side dark blued barrels, elegant engraved break-action receiver, walnut fore-end and traditional walnut shoulder stock, double trigger. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted metal highlights, crisp contours and subtle wear, not its pistol shape. Whole item isolated on pure WHITE with generous margins. No people, hands, text, labels, ground shadows, borders or extra objects.",
+      "generation_batch": 5,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "07d3da47e6dcbf7ef95747cd1841e9b68befbb1b43cc720733f952b004c364ad"
     },
     {
       "id": "awp",
       "name": "AWP",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/awp.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1264,
+        843
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One AWP bolt-action sniper rifle illustrated inventory item for a fictional game. Recognizable olive green broad angular thumbhole stock, black heavy long barrel, short box magazine and large black telescopic scope. Bolt handle visible, bipod folded under barrel. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted surface shading, crisp contours and restrained wear, not its pistol shape. Whole item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "generation_batch": 5,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "badb3a493f7f62e477baa0411a70d420922d8a77c8ebebf4994a66c04689b760"
     },
     {
       "id": "m24",
       "name": "M24",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/m24.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1264,
+        843
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One M24 bolt-action sniper rifle illustrated game inventory item. Dark olive traditional solid shoulder stock with slim wrist, long black cylindrical barrel, black telescopic scope on receiver, small bolt handle, plain fore-end. No separate pistol grip. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted shading, crisp dark contours and subtle wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "generation_batch": 5,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "e86d012dd35d8b3aef8efdf653364f76ade712c5c6702c0532e1cd167fac7f48"
     },
     {
       "id": "svd",
       "name": "SVD",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/svd.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1264,
+        843
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One SVD Dragunov illustrated game inventory item. Long slim black barrel, distinctive reddish wood ventilated handguard, reddish wood skeleton thumbhole stock with black cheek rest, curved dark magazine and compact side-mounted PSO scope. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted metal and wood shading, crisp contours and subtle wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "generation_batch": 5,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "34d18f8a76a78e81073adafb1073bcf8a30ea45beed4d08bbdefc25f6320723e"
     },
     {
       "id": "barrett",
       "name": "Barrett M82",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/barrett.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1264,
+        843
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One Barrett M82 illustrated game inventory item. Recognizable long charcoal heavy rifle with large rectangular muzzle brake, perforated rectangular barrel shroud and receiver, large box magazine, separate pistol grip, broad fixed stock, large telescopic scope and folded bipod under front. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted gunmetal shading, crisp outlines and restrained wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "generation_batch": 5,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "5bebd7d6173bd4f5b346adb43225c99133076ea9677605b75372b049068bc35d"
     },
     {
       "id": "scout",
       "name": "Scout",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/scout.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1264,
+        843
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "documented generated-artifact cleanup; white-background removal, transparent padding and Lanczos downscale",
+      "prompt": "One Steyr Scout illustrated game inventory item. Compact bolt-action sporting rifle with pale grey synthetic traditional shoulder stock and slim wrist, short black barrel, small forward-mounted telescopic scope above fore-end, short box magazine. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted shading, crisp dark contours and subtle wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "generation_batch": 5,
+      "reference_image": "art/weapons/glock17.png",
+      "cleanup_note": "Удалена посторонняя тонкая линия на нижнем краю белого фона. Само оружие не изменено.",
+      "sha256": "2c4a32e97cb8f98ab3cf84006b1ffa2d03f28aaa1ee93b46f5615d4cee8cae15"
     },
     {
       "id": "mosin",
       "name": "Mosin",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/mosin.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1264,
+        843
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One Mosin-Nagant classic bolt-action rifle illustrated game inventory item. Long slender blued barrel, continuous warm reddish walnut fore-end with barrel bands, traditional walnut shoulder stock, small projecting fixed magazine, straight bolt handle and iron sights. No scope, no bayonet. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted wood and metal shading, crisp outlines and subtle wear, not its pistol shape. Whole item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "generation_batch": 5,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "aeaa6b3e7b5df53f55a408a746dae3a5c247fbe4f9037aa5718a06bed6adb0e7"
     },
     {
       "id": "mk14",
       "name": "Mk 14",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/mk14.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1264,
+        843
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One Mk 14 EBR illustrated game inventory item. Dark steel M14 action inside grey angular tactical chassis, short straight box magazine in front of separate black pistol grip, extended adjustable skeletal stock, long barrel and black telescopic scope. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted gunmetal highlights, crisp contours and restrained wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "generation_batch": 5,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "1ed206983bd8f02b8ceb8153387804f57273e62c502af94ce7ebd3d3dbfe1bf5"
     },
     {
       "id": "vss",
       "name": "VSS",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/vss.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1264,
+        843
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One VSS Vintorez illustrated game inventory item. Recognizable very thick long integral cylindrical suppressor forming front barrel, compact dark receiver, short curved black magazine and reddish walnut skeleton thumbhole stock, compact PSO scope above receiver. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted metal and wood shading, crisp dark outlines and subtle wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "generation_batch": 5,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "ca2b39bbd961216a26a098484a7cc2dcf02a6af86822be4dc02ae13c53d3a38e"
     },
     {
       "id": "m249",
       "name": "M249",
-      "status": "pending"
+      "status": "ready",
+      "path": "art/weapons/m249.png",
+      "source_type": "generated_image",
+      "original_dimensions": [
+        1264,
+        843
+      ],
+      "dimensions": [
+        768,
+        512
+      ],
+      "orientation": "muzzle_left",
+      "processing": "white-background removal, transparent padding and Lanczos downscale only",
+      "prompt": "One M249 light machine gun illustrated inventory item for a fictional game. Complete dark charcoal item with ribbed handguard, perforated barrel cover, raised carry handle above receiver, large olive rectangular ammunition box underneath receiver in front of pistol grip, black fixed shoulder stock and folded bipod. Exact flat 2D side profile, muzzle LEFT, stock RIGHT. Match reference only for hand-painted surface highlights, crisp contours and restrained wear, not its pistol shape. Entire item isolated on pure WHITE with generous margins. No people, hands, text, labels, background shadows, borders or extra objects.",
+      "generation_batch": 5,
+      "reference_image": "art/weapons/glock17.png",
+      "sha256": "1c3cfc41796002e3d82c57f763cff5c59247929b77eb79984dbe47cf1e6b3a8b"
     },
     {
       "id": "pkm",
