@@ -84,7 +84,7 @@ def catalog():
             id,name,ammo,damage,mag,reload,interval,range_,spread,price,auto,pellets=row
             weapons.append(dict(id=id,name=name,description=DESCRIPTIONS[id],category=category,ammo='ammo_'+ammo,damage=damage,magazine=mag,reloadTicks=round(reload*20),interval=interval,range=range_,spread=spread,price=price,automatic=auto,pellets=pellets))
     assert len(weapons)==50
-    return dict(name='Guns and Hunts',version=[1,4,1],ammo=AMMO,categories=[dict(id=c,name=r,en=e) for c,r,e,_ in GROUPS],weapons=weapons)
+    return dict(name='Guns and Hunts',version=[1,4,2],ammo=AMMO,categories=[dict(id=c,name=r,en=e) for c,r,e,_ in GROUPS],weapons=weapons)
 if __name__=='__main__':
     import json,pathlib
     pathlib.Path('data/catalog.json').write_text(json.dumps(catalog(),ensure_ascii=False,indent=2)+'\n')

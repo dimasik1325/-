@@ -7,10 +7,10 @@
     "version": [
       1,
       4,
-      1
+      2
     ],
-    "artifact": "releases/Guns_and_Hunts_1.4.1.mcaddon",
-    "artifact_sha256": "01361652ff9c6d9f84e642f0b519b7664b9b2a35b9d0724d8f061e0dce73f5ad",
+    "artifact": "releases/Guns_and_Hunts_1.4.2.mcaddon",
+    "artifact_sha256": "35c6d5f61fd0386ebcbf191ed65d7a54e5fb3457f5acbfc0bfcc0f98a9ee399d",
     "sources": {
       "glock17": "6ce271318a2fc5e08dd580ca81c177b1348bf155c7d30b5cb6d2b1d45d97b8b8",
       "glock18": "01714692abb812aa521bcf795528b1ac2ee24fac7bc198b3c46db1c15173d6ba",
@@ -76,11 +76,12 @@
       128
     ],
     "max_cubes": 128,
-    "hand_binding": "q.item_slot_to_bone_name('main_hand')",
+    "rig_mode": "player_skeleton",
+    "hand_parent": "rightItem",
     "hand_pivot": [
-      0,
-      24,
-      0
+      -6,
+      15,
+      1
     ],
     "grip_anchors": {
       "glock17": [
@@ -303,7 +304,7 @@
     },
     "reload_method": "whole extruded body lowers and tilts; no detached magazine or player-arm animation"
   },
-  "note": "All 50 generated illustrations integrated in addon 1.4.1",
+  "note": "All 50 generated illustrations integrated in addon 1.4.2",
   "batches": [
     {
       "batch": 1,

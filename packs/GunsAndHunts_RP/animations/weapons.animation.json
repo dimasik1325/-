@@ -4,7 +4,7 @@
     "animation.gh.hold": {
       "loop": true,
       "bones": {
-        "hand_anchor": {
+        "weapon_body": {
           "scale": [
             0.65,
             0.65,
@@ -27,7 +27,7 @@
       "loop": false,
       "animation_length": 1.7,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -79,7 +79,7 @@
       "loop": false,
       "animation_length": 1.9,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -131,7 +131,7 @@
       "loop": false,
       "animation_length": 1.8,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -183,7 +183,7 @@
       "loop": false,
       "animation_length": 1.9,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -235,7 +235,7 @@
       "loop": false,
       "animation_length": 1.8,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -287,7 +287,7 @@
       "loop": false,
       "animation_length": 1.6,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -339,7 +339,7 @@
       "loop": false,
       "animation_length": 2.2,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -391,7 +391,7 @@
       "loop": false,
       "animation_length": 2.6,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -443,7 +443,7 @@
       "loop": false,
       "animation_length": 1.7,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -495,7 +495,7 @@
       "loop": false,
       "animation_length": 1.9,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -547,7 +547,7 @@
       "loop": false,
       "animation_length": 2.1,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -599,7 +599,7 @@
       "loop": false,
       "animation_length": 2.3,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -651,7 +651,7 @@
       "loop": false,
       "animation_length": 2.4,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -703,7 +703,7 @@
       "loop": false,
       "animation_length": 2.0,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -755,7 +755,7 @@
       "loop": false,
       "animation_length": 2.8,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -807,7 +807,7 @@
       "loop": false,
       "animation_length": 2.3,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -859,7 +859,7 @@
       "loop": false,
       "animation_length": 2.2,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -911,7 +911,7 @@
       "loop": false,
       "animation_length": 3.0,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -963,7 +963,7 @@
       "loop": false,
       "animation_length": 2.7,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1015,7 +1015,7 @@
       "loop": false,
       "animation_length": 2.5,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1067,7 +1067,7 @@
       "loop": false,
       "animation_length": 2.3,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1119,7 +1119,7 @@
       "loop": false,
       "animation_length": 2.4,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1171,7 +1171,7 @@
       "loop": false,
       "animation_length": 2.8,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1223,7 +1223,7 @@
       "loop": false,
       "animation_length": 2.4,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1275,7 +1275,7 @@
       "loop": false,
       "animation_length": 2.6,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1327,7 +1327,7 @@
       "loop": false,
       "animation_length": 2.4,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1379,7 +1379,7 @@
       "loop": false,
       "animation_length": 2.7,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1431,7 +1431,7 @@
       "loop": false,
       "animation_length": 2.4,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1483,7 +1483,7 @@
       "loop": false,
       "animation_length": 2.9,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1535,7 +1535,7 @@
       "loop": false,
       "animation_length": 2.5,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1587,7 +1587,7 @@
       "loop": false,
       "animation_length": 3.2,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1639,7 +1639,7 @@
       "loop": false,
       "animation_length": 3.0,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1691,7 +1691,7 @@
       "loop": false,
       "animation_length": 2.9,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1743,7 +1743,7 @@
       "loop": false,
       "animation_length": 3.4,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1795,7 +1795,7 @@
       "loop": false,
       "animation_length": 3.8,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1847,7 +1847,7 @@
       "loop": false,
       "animation_length": 2.5,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1899,7 +1899,7 @@
       "loop": false,
       "animation_length": 3.4,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -1951,7 +1951,7 @@
       "loop": false,
       "animation_length": 3.0,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -2003,7 +2003,7 @@
       "loop": false,
       "animation_length": 2.8,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -2055,7 +2055,7 @@
       "loop": false,
       "animation_length": 3.8,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -2107,7 +2107,7 @@
       "loop": false,
       "animation_length": 2.6,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -2159,7 +2159,7 @@
       "loop": false,
       "animation_length": 3.2,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -2211,7 +2211,7 @@
       "loop": false,
       "animation_length": 2.9,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -2263,7 +2263,7 @@
       "loop": false,
       "animation_length": 2.5,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -2315,7 +2315,7 @@
       "loop": false,
       "animation_length": 5.0,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -2367,7 +2367,7 @@
       "loop": false,
       "animation_length": 5.5,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -2419,7 +2419,7 @@
       "loop": false,
       "animation_length": 4.1,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -2471,7 +2471,7 @@
       "loop": false,
       "animation_length": 5.8,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -2523,7 +2523,7 @@
       "loop": false,
       "animation_length": 5.2,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,
@@ -2575,7 +2575,7 @@
       "loop": false,
       "animation_length": 6.0,
       "bones": {
-        "body": {
+        "weapon_body": {
           "rotation": {
             "0.0": [
               0,

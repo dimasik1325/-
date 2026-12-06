@@ -60,7 +60,8 @@ def main():
             for render in a['render_controllers']:require(render in renders,'Missing render controller')
         animation=animations[f'animation.gh.{g["id"]}.reload']
         require(abs(animation['animation_length']*20-g['reloadTicks'])<.001,'Reload timing mismatch')
-        require('body' in animation['bones'],'No animated weapon body')
+        require('weapon_body' in animation['bones'],'No animated weapon-only bone')
+        require('body' not in animation['bones'],'Reload must not animate the player torso')
         require('gh:'+g['ammo'] in items,'Missing ammo item')
         require(isinstance(g.get('description'),str) and len(g['description'])>40,'Missing encyclopedia description')
         geometry=geometries['geometry.gh.'+g['id']]
@@ -68,9 +69,12 @@ def main():
         cubes=[cube for bone in geometry['bones'] for cube in bone.get('cubes',[])]
         require(1<=len(cubes)<=128,'Model cube budget exceeded')
         require(all(all(d>0 for d in c['size']) for c in cubes),'Flat/zero-depth weapon component')
-        anchor=next(b for b in geometry['bones'] if b['name']=='hand_anchor')
-        require(anchor['binding']=="q.item_slot_to_bone_name('main_hand')",'Not explicitly bound to the main hand')
-        require(anchor['pivot']==[0,24,0],'Incorrect canonical hand pivot')
+        skeleton={b['name']:b for b in geometry['bones']}
+        require(not any('binding' in b for b in geometry['bones']),'Do not mix bound-bone coordinates with player skeleton')
+        require(skeleton['rightItem']['parent']=='rightArm' and skeleton['rightArm']['parent']=='body','Broken player hand hierarchy')
+        require(skeleton['rightItem']['pivot']==[-6,15,1],'Hand must match vanilla player rightItem, not Y=24')
+        require(skeleton['weapon_body']['parent']=='rightItem' and skeleton['weapon_body']['pivot']==[-6,15,1],'Weapon not registered at the hand')
+        require(all(not b.get('cubes') for b in geometry['bones'] if b['name']!='weapon_body'),'Player skeleton must not duplicate skin cubes')
         require((RP/f'textures/entity/{g["id"]}.png').exists(),'Missing 3D texture')
         require('magazine' not in animation['bones'],'Unsegmented silhouette must not use detached-magazine animation')
 
@@ -96,7 +100,7 @@ def main():
     require(len([c for c in ui['controls'] if next(iter(c)).startswith('gh_reticle_')])==3,'Expected three crosshairs')
     vm=load(ROOT/'data/viewmodel.json')
     require(vm['mode']=='extruded_png_3d' and vm['muzzle_axis']=='-Z','Expected native forward 3D viewmodel')
-    hold=animations['animation.gh.hold']['bones']['hand_anchor']
+    hold=animations['animation.gh.hold']['bones']['weapon_body']
     require(hold==vm['hold'],'Hold transforms do not match metadata')
     require(hold['scale']==[.65]*3 and hold['position']==[0,0,0] and hold['rotation']==[0,0,0],'Native model must be visible in first person')
     require(not any(next(iter(c)).startswith('gh_weapon_') for c in ui['controls']),'Heavy HUD weapon overlay remains')

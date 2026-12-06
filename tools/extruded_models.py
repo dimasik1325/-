@@ -2,9 +2,11 @@
 
 Sides retain the source illustration; edge faces have sampled opaque colours.
 This is shallow 3D extrusion, not reconstruction of unseen top/rear surfaces.
-Grip anchors register every silhouette to the same explicit main-hand pivot.
+Grip anchors register each silhouette in the standard player rightItem skeleton,
+not the bound-bone coordinate system used in 1.4.1.
 """
 from functools import lru_cache
+from copy import deepcopy
 from pathlib import Path
 import json
 import math
@@ -17,8 +19,18 @@ ROOT=Path(__file__).resolve().parent.parent
 TEXTURE_SIZE=(256,128)
 MAX_CUBES=128
 GRID=2
-HAND_PIVOT=[0,24,0]
-BINDING="q.item_slot_to_bone_name('main_hand')"
+# Player skeleton coordinates, not bound-bone coordinates. Vanilla rightItem
+# is at (-6,15,1); Y=24 is the head/body pivot, NOT the grip/hand pivot.
+HAND_PIVOT=[-6,15,1]
+HAND_PARENT='rightItem'
+RIG_MODE='player_skeleton'
+RIG_BONES=[
+    dict(name='root',pivot=[0,0,0]),
+    dict(name='waist',parent='root',pivot=[0,12,0]),
+    dict(name='body',parent='waist',pivot=[0,24,0]),
+    dict(name='rightArm',parent='body',pivot=[-5,22,0]),
+    dict(name='rightItem',parent='rightArm',pivot=[-6,15,1]),
+]
 # Model-space hand registration, not an experimentally verified camera position.
 HOLD=dict(scale=[0.65,0.65,0.65],position=[0,0,0],rotation=[0,0,0])
 
@@ -76,7 +88,7 @@ def mesh_data(id):
         uv={face:dict(uv=sample,uv_size=[1,1]) for face in ['north','south','up','down']}
         uv['east']=dict(uv=[x,y],uv_size=[w,h])
         uv['west']=dict(uv=[x+w,y],uv_size=[-w,h])
-        cubes.append(dict(origin=[-thickness/2,round(24+(gy-y-h)*scale,5),round((x-gx)*scale,5)],
+        cubes.append(dict(origin=[HAND_PIVOT[0]-thickness/2,round(HAND_PIVOT[1]+(gy-y-h)*scale,5),round(HAND_PIVOT[2]+(x-gx)*scale,5)],
                           size=[thickness,round(h*scale,5),round(w*scale,5)],uv=uv))
     return dict(cubes=cubes,grip_uv=[gx,gy],grip_model=HAND_PIVOT.copy(),thickness=thickness,
                 source_bounds=list(bounds),grid=GRID)
@@ -87,8 +99,7 @@ def geometry(g,index=0):
     return {'format_version':'1.16.0','minecraft:geometry':[dict(
         description=dict(identifier='geometry.gh.'+g['id'],texture_width=256,texture_height=128,
                          visible_bounds_width=5,visible_bounds_height=5,visible_bounds_offset=[0,1.5,0]),
-        bones=[dict(name='hand_anchor',binding=BINDING,pivot=HAND_PIVOT),
-               dict(name='body',parent='hand_anchor',pivot=HAND_PIVOT,cubes=data['cubes'])])]}
+        bones=deepcopy(RIG_BONES)+[dict(name='weapon_body',parent=HAND_PARENT,pivot=HAND_PIVOT.copy(),cubes=data['cubes'])])]}
 
 
 def preview(g,index=0,angles=(-12,145,0),size=(768,480)):

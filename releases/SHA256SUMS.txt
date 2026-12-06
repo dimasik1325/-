@@ -1,1 +1,1 @@
-01361652ff9c6d9f84e642f0b519b7664b9b2a35b9d0724d8f061e0dce73f5ad  Guns_and_Hunts_1.4.1.mcaddon
+35c6d5f61fd0386ebcbf191ed65d7a54e5fb3457f5acbfc0bfcc0f98a9ee399d  Guns_and_Hunts_1.4.2.mcaddon

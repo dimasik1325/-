@@ -18,11 +18,12 @@
       0
     ]
   },
-  "hand_binding": "q.item_slot_to_bone_name('main_hand')",
+  "rig_mode": "player_skeleton",
+  "hand_parent": "rightItem",
   "hand_pivot": [
-    0,
-    24,
-    0
+    -6,
+    15,
+    1
   ],
   "hud_weapon_controls": 0,
   "texture_size": [

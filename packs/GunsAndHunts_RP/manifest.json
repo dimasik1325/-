@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Guns and Hunts 1.4.1 PNG 3D | Ресурсы",
-    "description": "50 extruded AI PNG weapons, main-hand binding / Объёмные исходные PNG",
+    "name": "Guns and Hunts 1.4.2 PNG 3D | Ресурсы",
+    "description": "50 extruded AI PNG weapons, player hand skeleton / Объёмные исходные PNG",
     "uuid": "e6b9d946-fa90-551d-9861-357ea8000bbf",
     "version": [
       1,
       4,
-      1
+      2
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         1,
         4,
-        1
+        2
       ]
     }
   ],

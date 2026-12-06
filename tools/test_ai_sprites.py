@@ -27,14 +27,29 @@ class ExtrudedWeaponTests(unittest.TestCase):
         for index,g in enumerate(json.loads((ROOT/'data/catalog.json').read_text())['weapons']):
             geometry=models.geometry(g,index)
             self.assertEqual(json.loads((RP/f'models/entity/{g["id"]}.geo.json').read_text()),geometry)
-            bones=geometry['minecraft:geometry'][0]['bones'];anchor,body=bones
-            self.assertEqual(anchor['binding'],"q.item_slot_to_bone_name('main_hand')")
-            self.assertEqual(anchor['pivot'],[0,24,0]);self.assertEqual(body['parent'],'hand_anchor')
+            bones={b['name']:b for b in geometry['minecraft:geometry'][0]['bones']}
+            self.assertTrue(all('binding' not in b for b in bones.values()))
+            self.assertEqual(bones['rightItem']['pivot'],[-6,15,1])
+            self.assertEqual(bones['rightItem']['parent'],'rightArm')
+            self.assertEqual(bones['rightArm']['pivot'],[-5,22,0])
+            body=bones['weapon_body']
+            self.assertEqual(body['parent'],'rightItem');self.assertEqual(body['pivot'],[-6,15,1])
             cubes=body['cubes'];self.assertTrue(1<=len(cubes)<=128)
+            gx,gy=models.mesh_data(g['id'])['grip_uv']
             for cube in cubes:
                 self.assertTrue(all(d>0 for d in cube['size']))
                 self.assertEqual(cube['size'][0],models.mesh_data(g['id'])['thickness'])
                 self.assertEqual(len(cube['uv']),6)
+                # Recover the actual grip from exported vertices and UVs, not
+                # the generator's grip_model metadata. Y=24 would fail here.
+                u,v=cube['uv']['east']['uv'];uw,vh=cube['uv']['east']['uv_size']
+                actual=[cube['origin'][0]+cube['size'][0]/2,
+                        cube['origin'][1]+cube['size'][1]-(gy-v)*cube['size'][1]/vh,
+                        cube['origin'][2]+(gx-u)*cube['size'][2]/uw]
+                # Geometry rounds to five decimals; extrapolating from a 2px
+                # edge rectangle amplifies that rounding, well below 0.001 unit.
+                np.testing.assert_allclose(actual,[-6,15,1],atol=1e-3,rtol=0)
+
                 for face in cube['uv'].values():
                     for i,limit in [(0,256),(1,128)]:
                         ends=[face['uv'][i],face['uv'][i]+face['uv_size'][i]]
@@ -43,7 +58,7 @@ class ExtrudedWeaponTests(unittest.TestCase):
             # The chosen source grip point maps to the SAME point as the bound hand pivot.
             u,v=anchors[g['id']]
             self.assertAlmostEqual(gx,x0+(x1-x0)*u);self.assertAlmostEqual(gy,y0+(y1-y0)*v)
-            self.assertEqual(models.mesh_data(g['id'])['grip_model'],[0,24,0])
+            self.assertEqual(models.mesh_data(g['id'])['grip_model'],[-6,15,1])
             hashes.add(hashlib.sha256(json.dumps(cubes,sort_keys=True).encode()).hexdigest())
         self.assertEqual(len(hashes),50)
 
@@ -55,6 +70,23 @@ class ExtrudedWeaponTests(unittest.TestCase):
             for x,y,w,h in models.rectangles(mask):cover[y//n:(y+h)//n,x//n:(x+w)//n]+=1
             self.assertTrue(np.array_equal(cover,mask.astype(int)))
 
+
+    def test_rest_pose_is_at_the_hand_not_the_head(self):
+        # Independent vanilla player coordinates: hand (-6,15,1), head lower Y=24.
+        # This only checks model-space rest registration, not native engine poses.
+        for g in json.loads((ROOT/'data/catalog.json').read_text())['weapons']:
+            geo=models.geometry(g)['minecraft:geometry'][0]
+            bones={b['name']:b for b in geo['bones']}
+            chain=[];name='weapon_body'
+            while name:
+                chain.append(name);name=bones[name].get('parent')
+            self.assertEqual(chain,['weapon_body','rightItem','rightArm','body','waist','root'])
+            self.assertNotIn('head',chain)
+            for cube in bones['weapon_body']['cubes']:
+                max_y=15+(cube['origin'][1]+cube['size'][1]-15)*.65
+                self.assertLess(max_y,24,'idle weapon mesh intersects the head height')
+            self.assertFalse(bones['body'].get('cubes'))
+
     def test_provenance_and_no_stale_hud_frames(self):
         m=json.loads((ROOT/'art/manifest.json').read_text());i=json.loads((ROOT/'art/integration.json').read_text())
         self.assertTrue(m['integrated_into_addon']);self.assertEqual(m['integration'],i)
@@ -63,5 +95,6 @@ class ExtrudedWeaponTests(unittest.TestCase):
         self.assertEqual(i['artifact_sha256'],hashlib.sha256((ROOT/i['artifact']).read_bytes()).hexdigest())
         self.assertFalse(list((RP/'textures/viewmodels').glob('*.png')))
         self.assertEqual(i['grip_anchors'],json.loads((ROOT/'data/grip_anchors.json').read_text()))
+        self.assertEqual(i['rig_mode'],'player_skeleton');self.assertEqual(i['hand_parent'],'rightItem')
 
 if __name__=='__main__':unittest.main()
