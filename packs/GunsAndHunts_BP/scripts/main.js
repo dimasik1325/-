@@ -442,9 +442,9 @@ world.afterEvents.playerSpawn.subscribe(event => {
       s.hud = false;
       deliverGuide(player, s);
       if (s.guidePending) tell(player, "§eОсвободи один слот: руководство появится в первом слоте, предметы не удаляются.");
-      if (!player.getDynamicProperty("gh:welcomed_1_4_2")) {
-        tell(player, "§aGuns and Hunts 1.4.2 PNG 3D: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
-        player.setDynamicProperty("gh:welcomed_1_4_2", true);
+      if (!player.getDynamicProperty("gh:welcomed_1_4_3")) {
+        tell(player, "§aGuns and Hunts 1.4.3 PNG 3D: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
+        player.setDynamicProperty("gh:welcomed_1_4_3", true);
       }
     } catch (error) { report(error); }
   }, 2);

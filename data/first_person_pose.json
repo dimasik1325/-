@@ -1,0 +1,15 @@
+{
+  "guide_arm_rotation": [
+    95,
+    -45,
+    115
+  ],
+  "camera_aim_rotation": [
+    0,
+    8,
+    0
+  ],
+  "camera_lift": 2,
+  "reference": "https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/animations/player_firstperson.animation.json",
+  "note": "Compensates the standard non-VR first-person arm rotation in animation.player.first_person.empty_hand. Native rendering/FOV must still be checked; third-person correction is zero."
+}

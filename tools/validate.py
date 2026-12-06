@@ -73,7 +73,7 @@ def main():
         require(not any('binding' in b for b in geometry['bones']),'Do not mix bound-bone coordinates with player skeleton')
         require(skeleton['rightItem']['parent']=='rightArm' and skeleton['rightArm']['parent']=='body','Broken player hand hierarchy')
         require(skeleton['rightItem']['pivot']==[-6,15,1],'Hand must match vanilla player rightItem, not Y=24')
-        require(skeleton['weapon_body']['parent']=='rightItem' and skeleton['weapon_body']['pivot']==[-6,15,1],'Weapon not registered at the hand')
+        require(skeleton['view_alignment']['parent']=='rightItem' and skeleton['view_alignment']['pivot']==[-6,15,1] and skeleton['weapon_body']['parent']=='view_alignment' and skeleton['weapon_body']['pivot']==[-6,15,1],'Weapon not registered at the hand')
         require(all(not b.get('cubes') for b in geometry['bones'] if b['name']!='weapon_body'),'Player skeleton must not duplicate skin cubes')
         require((RP/f'textures/entity/{g["id"]}.png').exists(),'Missing 3D texture')
         require('magazine' not in animation['bones'],'Unsegmented silhouette must not use detached-magazine animation')
@@ -103,6 +103,9 @@ def main():
     hold=animations['animation.gh.hold']['bones']['weapon_body']
     require(hold==vm['hold'],'Hold transforms do not match metadata')
     require(hold['scale']==[.65]*3 and hold['position']==[0,0,0] and hold['rotation']==[0,0,0],'Native model must be visible in first person')
+    alignment=animations['animation.gh.hold']['bones']['view_alignment']
+    require(alignment==vm['first_person_transform'],'Camera pose metadata differs from exported animation')
+    require(all(v.startswith('c.is_first_person ? ') and v.endswith(' : 0') for values in alignment.values() for v in values),'Camera correction must not change third-person pose')
     require(not any(next(iter(c)).startswith('gh_weapon_') for c in ui['controls']),'Heavy HUD weapon overlay remains')
     require(not list((RP/'textures/viewmodels').glob('*.png')),'Stale HUD textures inflate native 3D pack')
     release=ROOT/f'releases/Guns_and_Hunts_{".".join(map(str,data["version"]))}.mcaddon'

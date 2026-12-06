@@ -35,6 +35,35 @@ RIG_BONES=[
 HOLD=dict(scale=[0.65,0.65,0.65],position=[0,0,0],rotation=[0,0,0])
 
 
+def rotation_matrix(angles):
+    """XYZ Euler in model space (Rz @ Ry @ Rx)."""
+    result=np.eye(3)
+    for axis,angle in enumerate(angles):
+        a=math.radians(angle);c,s=math.cos(a),math.sin(a)
+        matrix=np.eye(3);j,k=(axis+1)%3,(axis+2)%3
+        matrix[j,j]=matrix[k,k]=c;matrix[j,k]=-s;matrix[k,j]=s
+        result=matrix@result
+    return result
+
+
+def first_person_alignment():
+    spec=json.loads((ROOT/'data/first_person_pose.json').read_text())
+    arm=rotation_matrix(spec['guide_arm_rotation'])
+    target=rotation_matrix(spec['camera_aim_rotation'])
+    correction=arm.T@target
+    angles=[math.degrees(math.atan2(correction[2,1],correction[2,2])),
+            math.degrees(math.asin(-float(np.clip(correction[2,0],-1,1)))),
+            math.degrees(math.atan2(correction[1,0],correction[0,0]))]
+    lift=arm.T@np.array([0,spec['camera_lift'],0])
+    numeric=dict(rotation=[round(a,6) for a in angles],position=[round(float(v),6) for v in lift])
+    animation={key:[f'c.is_first_person ? {v:.6f} : 0' for v in values] for key,values in numeric.items()}
+    return spec,numeric,animation
+
+
+POSE_SPEC,FIRST_PERSON_NUMERIC,FIRST_PERSON=first_person_alignment()
+
+
+
 @lru_cache(maxsize=50)
 def texture_for_id(id):
     image=ai_sprites.artwork(id).copy()
@@ -99,7 +128,9 @@ def geometry(g,index=0):
     return {'format_version':'1.16.0','minecraft:geometry':[dict(
         description=dict(identifier='geometry.gh.'+g['id'],texture_width=256,texture_height=128,
                          visible_bounds_width=5,visible_bounds_height=5,visible_bounds_offset=[0,1.5,0]),
-        bones=deepcopy(RIG_BONES)+[dict(name='weapon_body',parent=HAND_PARENT,pivot=HAND_PIVOT.copy(),cubes=data['cubes'])])]}
+        bones=deepcopy(RIG_BONES)+[
+            dict(name='view_alignment',parent=HAND_PARENT,pivot=HAND_PIVOT.copy()),
+            dict(name='weapon_body',parent='view_alignment',pivot=HAND_PIVOT.copy(),cubes=data['cubes'])])]}
 
 
 def preview(g,index=0,angles=(-12,145,0),size=(768,480)):

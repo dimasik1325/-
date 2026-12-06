@@ -33,7 +33,9 @@ class ExtrudedWeaponTests(unittest.TestCase):
             self.assertEqual(bones['rightItem']['parent'],'rightArm')
             self.assertEqual(bones['rightArm']['pivot'],[-5,22,0])
             body=bones['weapon_body']
-            self.assertEqual(body['parent'],'rightItem');self.assertEqual(body['pivot'],[-6,15,1])
+            self.assertEqual(bones['view_alignment']['parent'],'rightItem');
+            self.assertEqual(bones['view_alignment']['pivot'],[-6,15,1]);
+            self.assertEqual(body['parent'],'view_alignment');self.assertEqual(body['pivot'],[-6,15,1])
             cubes=body['cubes'];self.assertTrue(1<=len(cubes)<=128)
             gx,gy=models.mesh_data(g['id'])['grip_uv']
             for cube in cubes:
@@ -80,12 +82,29 @@ class ExtrudedWeaponTests(unittest.TestCase):
             chain=[];name='weapon_body'
             while name:
                 chain.append(name);name=bones[name].get('parent')
-            self.assertEqual(chain,['weapon_body','rightItem','rightArm','body','waist','root'])
+            self.assertEqual(chain,['weapon_body','view_alignment','rightItem','rightArm','body','waist','root'])
             self.assertNotIn('head',chain)
             for cube in bones['weapon_body']['cubes']:
                 max_y=15+(cube['origin'][1]+cube['size'][1]-15)*.65
                 self.assertLess(max_y,24,'idle weapon mesh intersects the head height')
             self.assertFalse(bones['body'].get('cubes'))
+
+
+    def test_camera_alignment_is_forward_and_lifted_in_documented_guide(self):
+        # Independent composition check, NOT an assertion about native FOV/rendering.
+        spec=models.POSE_SPEC;numeric=models.FIRST_PERSON_NUMERIC
+        arm=models.rotation_matrix([95,-45,115])
+        correction=models.rotation_matrix(numeric['rotation'])
+        muzzle=arm@correction@np.array([0,0,-1])
+        target=models.rotation_matrix([0,8,0])@np.array([0,0,-1])
+        np.testing.assert_allclose(muzzle,target,atol=1e-7)
+        self.assertGreater(float(muzzle@np.array([0,0,-1])),.98)
+        self.assertLess(abs(float(muzzle[0])),.15)
+        lift=arm@np.asarray(numeric['position'])
+        np.testing.assert_allclose(lift,[0,2,0],atol=1e-6)
+        self.assertEqual(spec['camera_lift'],2)
+        for key,values in models.FIRST_PERSON.items():
+            for value in values:self.assertTrue(value.startswith('c.is_first_person ? ') and value.endswith(' : 0'))
 
     def test_provenance_and_no_stale_hud_frames(self):
         m=json.loads((ROOT/'art/manifest.json').read_text());i=json.loads((ROOT/'art/integration.json').read_text())

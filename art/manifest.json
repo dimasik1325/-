@@ -7,10 +7,10 @@
     "version": [
       1,
       4,
-      2
+      3
     ],
-    "artifact": "releases/Guns_and_Hunts_1.4.2.mcaddon",
-    "artifact_sha256": "35c6d5f61fd0386ebcbf191ed65d7a54e5fb3457f5acbfc0bfcc0f98a9ee399d",
+    "artifact": "releases/Guns_and_Hunts_1.4.3.mcaddon",
+    "artifact_sha256": "a23981c427dfcd51cc4a0927131d19ec1434c824653f63a9c01337f4c2ce8533",
     "sources": {
       "glock17": "6ce271318a2fc5e08dd580ca81c177b1348bf155c7d30b5cb6d2b1d45d97b8b8",
       "glock18": "01714692abb812aa521bcf795528b1ac2ee24fac7bc198b3c46db1c15173d6ba",
@@ -83,6 +83,33 @@
       15,
       1
     ],
+    "first_person_pose": {
+      "guide_arm_rotation": [
+        95,
+        -45,
+        115
+      ],
+      "camera_aim_rotation": [
+        0,
+        8,
+        0
+      ],
+      "camera_lift": 2,
+      "reference": "https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/animations/player_firstperson.animation.json",
+      "note": "Compensates the standard non-VR first-person arm rotation in animation.player.first_person.empty_hand. Native rendering/FOV must still be checked; third-person correction is zero."
+    },
+    "first_person_transform": {
+      "rotation": [
+        "c.is_first_person ? 82.710344 : 0",
+        "c.is_first_person ? -61.265596 : 0",
+        "c.is_first_person ? 145.110442 : 0"
+      ],
+      "position": [
+        "c.is_first_person ? 1.281713 : 0",
+        "c.is_first_person ? -1.203168 : 0",
+        "c.is_first_person ? 0.953729 : 0"
+      ]
+    },
     "grip_anchors": {
       "glock17": [
         0.78,
@@ -304,7 +331,7 @@
     },
     "reload_method": "whole extruded body lowers and tilts; no detached magazine or player-arm animation"
   },
-  "note": "All 50 generated illustrations integrated in addon 1.4.2",
+  "note": "All 50 generated illustrations integrated in addon 1.4.3",
   "batches": [
     {
       "batch": 1,

@@ -28,7 +28,8 @@ test('all 50 guns export solid geometry, bounded cube counts and explicit hand a
     assert.ok(geometry.bones.every(b=>!('binding' in b)),'mixed binding/skeleton coordinate systems');
     assert.equal(bones.rightItem.parent,'rightArm');assert.equal(bones.rightArm.parent,'body');
     assert.deepEqual(bones.rightItem.pivot,[-6,15,1]);
-    assert.equal(bones.weapon_body.parent,'rightItem');assert.deepEqual(bones.weapon_body.pivot,[-6,15,1]);
+    assert.equal(bones.view_alignment.parent,'rightItem');assert.deepEqual(bones.view_alignment.pivot,[-6,15,1]);
+    assert.equal(bones.weapon_body.parent,'view_alignment');assert.deepEqual(bones.weapon_body.pivot,[-6,15,1]);
     assert.ok(geometry.bones.filter(b=>b.name!=='weapon_body').every(b=>!b.cubes));
 
   }
@@ -37,7 +38,12 @@ test('normal and reload attachables use native geometry and are visible in first
   const animations=read('packs/GunsAndHunts_RP/animations/weapons.animation.json').animations;
   const hold=animations['animation.gh.hold'].bones.weapon_body;
   assert.deepEqual(hold,VIEWMODEL.hold);
-  assert.deepEqual(Object.keys(animations['animation.gh.hold'].bones),['weapon_body']);
+  assert.deepEqual(Object.keys(animations['animation.gh.hold'].bones).sort(),['view_alignment','weapon_body']);
+  const alignment=animations['animation.gh.hold'].bones.view_alignment;
+  assert.deepEqual(alignment,VIEWMODEL.first_person_transform);
+  for(const values of Object.values(alignment))for(const v of values){
+    assert.match(v,/^c\.is_first_person \? -?[0-9.]+ : 0$/);
+  }
   assert.deepEqual(hold.scale,[.65,.65,.65]);assert.deepEqual(hold.position,[0,0,0]);assert.deepEqual(hold.rotation,[0,0,0]);
   for(const g of CATALOG.weapons){
     for(const suffix of ['', '_reloading']){

@@ -60,8 +60,17 @@
           ]
         },
         {
-          "name": "weapon_body",
+          "name": "view_alignment",
           "parent": "rightItem",
+          "pivot": [
+            -6,
+            15,
+            1
+          ]
+        },
+        {
+          "name": "weapon_body",
+          "parent": "view_alignment",
           "pivot": [
             -6,
             15,
