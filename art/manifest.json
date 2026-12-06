@@ -7,10 +7,10 @@
     "version": [
       1,
       3,
-      1
+      2
     ],
-    "artifact": "releases/Guns_and_Hunts_1.3.1.mcaddon",
-    "artifact_sha256": "fee54107faeef592baa1e100e542071fb81e85e1d020d08b265e081bc5b0edfc",
+    "artifact": "releases/Guns_and_Hunts_1.3.2.mcaddon",
+    "artifact_sha256": "74ebc783930dd7a327211dde6e3df0ab5c8987a0a24bbe783e1fc374decec192",
     "sources": {
       "glock17": "6ce271318a2fc5e08dd580ca81c177b1348bf155c7d30b5cb6d2b1d45d97b8b8",
       "glock18": "01714692abb812aa521bcf795528b1ac2ee24fac7bc198b3c46db1c15173d6ba",
@@ -87,7 +87,7 @@
     "projection": "projective foreshortening of side artwork; approximate, not a regenerated rear view",
     "reload_method": "one lowered reload pose while the real reload timer runs; no detached magazine"
   },
-  "note": "All 50 generated illustrations integrated in addon 1.3.1",
+  "note": "All 50 generated illustrations integrated in addon 1.3.2",
   "batches": [
     {
       "batch": 1,

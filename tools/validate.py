@@ -13,6 +13,11 @@ def main():
     data=load(ROOT/'data/catalog.json');all_json=list(BP.rglob('*.json'))+list(RP.rglob('*.json'))
     for p in all_json:load(p)
     bm=load(BP/'manifest.json');rm=load(RP/'manifest.json')
+    version_label='.'.join(map(str,data['version']))
+    for m in [bm,rm]:
+        require(version_label in m['header']['name'],'Displayed pack name must contain its version')
+        require(m['header']['version']==data['version'],'Catalog and manifest versions differ')
+    require(bm['header']['name']!=rm['header']['name'],'Behavior and Resource names must differ')
     uuids=[m['header']['uuid'] for m in [bm,rm]]+[x['uuid'] for m in [bm,rm] for x in m['modules']]
     require(len(uuids)==len(set(uuids)),'Duplicate manifest UUID')
     for u in uuids:uuid.UUID(u)

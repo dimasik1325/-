@@ -11,6 +11,7 @@ import ai_sprites as sprites
 ROOT=Path(__file__).resolve().parent.parent
 BP=ROOT/'packs/GunsAndHunts_BP'; RP=ROOT/'packs/GunsAndHunts_RP'
 DATA=catalog(); VERSION=DATA["version"]
+PACK_LABEL='Guns and Hunts '+'.'.join(map(str,VERSION))+' Lite'
 NAMESPACE=uuid.UUID('cc98d46e-e24a-47d5-b788-396a923ed109')
 def uid(name): return str(uuid.uuid5(NAMESPACE,name))
 def dump(path,data):
@@ -19,8 +20,8 @@ def dump(path,data):
 def save(im,path):
     path.parent.mkdir(parents=True,exist_ok=True); im.save(path)
 def manifest():
-    dump(BP/'manifest.json',dict(format_version=2,header=dict(name='Guns and Hunts | Behavior',description='50 guns • ammo • reloads • iron shops / Оружие, патроны, перезарядка, магазины',uuid=uid('bp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='data',uuid=uid('data'),version=VERSION),dict(type='script',language='javascript',entry='scripts/main.js',uuid=uid('script'),version=VERSION)],dependencies=[dict(uuid=uid('rp'),version=VERSION),dict(module_name='@minecraft/server',version='2.0.0'),dict(module_name='@minecraft/server-ui',version='2.0.0')],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
-    dump(RP/'manifest.json',dict(format_version=2,header=dict(name='Guns and Hunts | Resources',description='50 AI-illustrated guns, bottom-right viewmodels, reloads & HUD / AI-оружие справа внизу',uuid=uid('rp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='resources',uuid=uid('resources'),version=VERSION)],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
+    dump(BP/'manifest.json',dict(format_version=2,header=dict(name=PACK_LABEL+' | Поведение',description='50 guns • ammo • reloads • iron shops / Оружие, патроны, перезарядка, магазины',uuid=uid('bp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='data',uuid=uid('data'),version=VERSION),dict(type='script',language='javascript',entry='scripts/main.js',uuid=uid('script'),version=VERSION)],dependencies=[dict(uuid=uid('rp'),version=VERSION),dict(module_name='@minecraft/server',version='2.0.0'),dict(module_name='@minecraft/server-ui',version='2.0.0')],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
+    dump(RP/'manifest.json',dict(format_version=2,header=dict(name=PACK_LABEL+' | Ресурсы',description='50 AI-illustrated guns, bottom-right viewmodels, reloads & HUD / AI-оружие справа внизу',uuid=uid('rp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='resources',uuid=uid('resources'),version=VERSION)],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
 
 def gun_assets(g,index):
     id=g['id'];save(sprites.icon(g,index),RP/f'textures/items/{id}.png')
@@ -202,7 +203,7 @@ def icon():
     for line in [(128,21,128,58),(128,178,128,215),(30,118,70,118),(185,118,225,118)]:d.line(line,fill='#d3ae69',width=4)
     try:font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',66);small=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',15)
     except OSError:font=small=ImageFont.load_default()
-    d.text((128,105),'G&H',anchor='mm',font=font,fill='#e8ddbd');d.text((128,155),'GUNS AND HUNTS',anchor='mm',font=small,fill='#d3ae69');d.text((128,227),'50  /  BEDROCK',anchor='mm',font=small,fill='#9bb4a9')
+    d.text((128,105),'G&H',anchor='mm',font=font,fill='#e8ddbd');d.text((128,155),'GUNS AND HUNTS',anchor='mm',font=small,fill='#d3ae69');d.text((128,227),'v'+'.'.join(map(str,VERSION))+' LITE / 50',anchor='mm',font=small,fill='#9bb4a9')
     save(im,BP/'pack_icon.png');save(im,RP/'pack_icon.png')
 
 def catalog_docs():

@@ -46,7 +46,7 @@ class GeneratedSpriteTests(unittest.TestCase):
         self.assertEqual(manifest['integration'], integration)
         self.assertEqual(integration['sources'], {id: r['sha256'] for id, r in sprites.records().items()})
         self.assertEqual(integration['artifact_sha256'], hashlib.sha256((ROOT / integration['artifact']).read_bytes()).hexdigest())
-        self.assertEqual(integration['version'], [1, 3, 1])
+        self.assertEqual(integration['version'], json.loads((ROOT / 'data/catalog.json').read_text())['version'])
         self.assertEqual(integration['layout'], sprites.LAYOUT)
 
     def test_forward_projection_constraints(self):
