@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/items/mosin"
+        "default": "textures/entity/mosin"
       },
       "geometry": {
         "default": "geometry.gh.mosin"

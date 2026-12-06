@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/items/aug"
+        "default": "textures/entity/aug"
       },
       "geometry": {
         "default": "geometry.gh.aug"

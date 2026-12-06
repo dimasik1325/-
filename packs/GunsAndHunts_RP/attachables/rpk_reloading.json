@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/items/rpk"
+        "default": "textures/entity/rpk"
       },
       "geometry": {
         "default": "geometry.gh.rpk"

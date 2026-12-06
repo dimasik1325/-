@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/items/tavor"
+        "default": "textures/entity/tavor"
       },
       "geometry": {
         "default": "geometry.gh.tavor"

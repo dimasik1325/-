@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/items/five7"
+        "default": "textures/entity/five7"
       },
       "geometry": {
         "default": "geometry.gh.five7"

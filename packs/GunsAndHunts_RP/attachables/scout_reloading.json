@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/items/scout"
+        "default": "textures/entity/scout"
       },
       "geometry": {
         "default": "geometry.gh.scout"

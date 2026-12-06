@@ -7,11 +7,12 @@ import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
 from catalog import catalog
 import ai_sprites as sprites
+import lowpoly_models as models
 
 ROOT=Path(__file__).resolve().parent.parent
 BP=ROOT/'packs/GunsAndHunts_BP'; RP=ROOT/'packs/GunsAndHunts_RP'
 DATA=catalog(); VERSION=DATA["version"]
-PACK_LABEL='Guns and Hunts '+'.'.join(map(str,VERSION))+' Lite'
+PACK_LABEL='Guns and Hunts '+'.'.join(map(str,VERSION))+' 3D Lite'
 NAMESPACE=uuid.UUID('cc98d46e-e24a-47d5-b788-396a923ed109')
 def uid(name): return str(uuid.uuid5(NAMESPACE,name))
 def dump(path,data):
@@ -21,18 +22,15 @@ def save(im,path):
     path.parent.mkdir(parents=True,exist_ok=True); im.save(path)
 def manifest():
     dump(BP/'manifest.json',dict(format_version=2,header=dict(name=PACK_LABEL+' | Поведение',description='50 guns • ammo • reloads • iron shops / Оружие, патроны, перезарядка, магазины',uuid=uid('bp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='data',uuid=uid('data'),version=VERSION),dict(type='script',language='javascript',entry='scripts/main.js',uuid=uid('script'),version=VERSION)],dependencies=[dict(uuid=uid('rp'),version=VERSION),dict(module_name='@minecraft/server',version='2.0.0'),dict(module_name='@minecraft/server-ui',version='2.0.0')],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
-    dump(RP/'manifest.json',dict(format_version=2,header=dict(name=PACK_LABEL+' | Ресурсы',description='50 AI-illustrated guns, bottom-right viewmodels, reloads & HUD / AI-оружие справа внизу',uuid=uid('rp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='resources',uuid=uid('resources'),version=VERSION)],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
+    dump(RP/'manifest.json',dict(format_version=2,header=dict(name=PACK_LABEL+' | Ресурсы',description='50 low-poly 3D guns, AI inventory icons, native reloads / Объёмное оружие',uuid=uid('rp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='resources',uuid=uid('resources'),version=VERSION)],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
 
 def gun_assets(g,index):
     id=g['id'];save(sprites.icon(g,index),RP/f'textures/items/{id}.png')
-    for old in (RP/'textures/viewmodels').glob(f'{id}_*.png'):
-        old.unlink()
-    for frame in range(sprites.FRAME_COUNT):
-        save(sprites.frame(g,frame),RP/f'textures/viewmodels/{id}_{frame}.png')
-    dump(RP/f'models/entity/{id}.geo.json',sprites.flat_geometry(g))
-    # Remove only the old generated volumetric weapon skin, not unrelated assets.
-    old=RP/f'textures/entity/{id}.png'
-    if old.exists():old.unlink()
+    save(models.texture(g,index),RP/f'textures/entity/{id}.png')
+    dump(RP/f'models/entity/{id}.geo.json',models.geometry(g,index))
+    # Native attachables replace the old HUD image pipeline entirely.
+    for old in (RP/'textures/viewmodels').glob(f'{id}_*.png'):old.unlink()
+
 
 def items_and_sprites():
     atlas={};ru=[];en=[]
@@ -49,7 +47,7 @@ def items_and_sprites():
                 components.update({'minecraft:food':dict(nutrition=0,saturation_modifier=0,can_always_eat=True),'minecraft:use_modifiers':dict(use_duration=72000,movement_modifier=1.0),'minecraft:use_animation':'none','minecraft:interact_button':'action.interact.gh.fire'})
             dump(BP/f'items/{item_id}.json',{'format_version':'1.21.90','minecraft:item':dict(description=description,components=components)})
             animations=dict(hold='animation.gh.hold',reload='animation.gh.'+id+'.reload',reload_controller='controller.animation.gh.'+id+'.reload')
-            dump(RP/f'attachables/{item_id}.json',{'format_version':'1.10.0','minecraft:attachable':dict(description=dict(identifier='gh:'+item_id,materials=dict(default='entity_alphatest'),textures=dict(default='textures/items/'+id),geometry=dict(default='geometry.gh.'+id),animations=animations,scripts=dict(animate=['hold']+(['reload_controller'] if reloading else [])),render_controllers=['controller.render.gh.weapon'] ))})
+            dump(RP/f'attachables/{item_id}.json',{'format_version':'1.10.0','minecraft:attachable':dict(description=dict(identifier='gh:'+item_id,materials=dict(default='entity_alphatest'),textures=dict(default='textures/entity/'+id),geometry=dict(default='geometry.gh.'+id),animations=animations,scripts=dict(animate=['hold']+(['reload_controller'] if reloading else [])),render_controllers=['controller.render.gh.weapon'] ))})
         gun_assets(g,index)
         atlas['gh_'+id]=dict(textures='textures/items/'+id)
         ru.append(f'item.gh:{id}.name={g["name"]}');en.append(ru[-1])
@@ -75,10 +73,7 @@ def items_and_sprites():
     return ru,en
 
 def animations():
-    # First person uses the bottom-right HUD sprite, never a centered hand model.
-    anim={'animation.gh.hold':dict(loop=True,bones={'rightitem':dict(
-        scale=['c.is_first_person ? 0 : 0.75']*3,
-        position=[0,1,-2],rotation=[0,90,0])})}
+    anim={'animation.gh.hold':dict(loop=True,bones={'rightitem':models.HOLD})}
     controllers={}
     for g in DATA['weapons']:
         id=g['id'];s=g['reloadTicks']/20
@@ -86,6 +81,12 @@ def animations():
         anim['animation.gh.'+id+'.reload']=dict(loop=False,animation_length=s,bones={
             'body':dict(rotation=frames([(0,[0,0,0]),(.16,[12,0,-28]),(.75,[12,0,-28]),(1,[0,0,0])]),position=frames([(0,[0,0,0]),(.2,[0,-1,1]),(.8,[0,-1,1]),(1,[0,0,0])])),
         })
+        kind=models.PROFILES[id][5]
+        mag_position=[(0,[0,0,0]),(.2,[0,0,0]),(.38,[0,-5,1]),(.62,[0,-5,1]),(.85,[0,0,0]),(1,[0,0,0])]
+        if kind=='top':mag_position=[(0,[0,0,0]),(.3,[0,3,0]),(.65,[0,3,0]),(.9,[0,0,0]),(1,[0,0,0])]
+        elif kind=='cylinder':mag_position=[(0,[0,0,0]),(.3,[-2,0,0]),(.7,[-2,0,0]),(.9,[0,0,0]),(1,[0,0,0])]
+        elif kind in ('tube','shells','internal'):mag_position=[(0,[0,0,0]),(.2,[-2,-1,1]),(.4,[0,0,0]),(.6,[-2,-1,1]),(.8,[0,0,0]),(1,[0,0,0])]
+        anim['animation.gh.'+id+'.reload']['bones']['magazine']=dict(position=frames(mag_position))
         anim['animation.gh.'+id+'.arms_reload']=dict(loop=False,animation_length=s,bones={'rightarm':dict(rotation=frames([(0,[0,0,0]),(.15,[-35,-15,20]),(.8,[-35,-15,20]),(1,[0,0,0])])),'leftarm':dict(rotation=frames([(0,[0,0,0]),(.25,[-60,15,-25]),(.6,[-20,10,-10]),(.8,[-60,15,-25]),(1,[0,0,0])]))})
         controllers['controller.animation.gh.'+id+'.reload']=dict(initial_state='reload',states=dict(reload=dict(animations=['reload'],transitions=[dict(done='q.all_animations_finished')]),done={}))
     dump(RP/'animations/weapons.animation.json',dict(format_version='1.8.0',animations=anim))
@@ -138,16 +139,7 @@ def hud():
     controls.append({'actionbar_message':dict(type='label',anchor_from='bottom_middle',anchor_to='bottom_middle',offset=[0,-65],size=['100%',12],text='#text',shadow=True,localize=False,text_alignment='center',layer=31,bindings=[dict(binding_type='view',source_control_name='gh_state',source_property_name=clean,target_property_name='#text')])})
     for kind,marker in [('rifle','R'),('shotgun','S'),('sniper','N')]:
         controls.append({'gh_reticle_'+kind:dict(type='image',texture='textures/ui/gh_'+kind,size=[40,40] if kind=='sniper' else [28,28],anchor_from='center',anchor_to='center',layer=40,bindings=[dict(binding_type='view',source_control_name='gh_state',source_property_name=f"(not ((#gh_text - '§0GH_{marker}§r') = #gh_text))",target_property_name='#visible')])})
-    # Colour-format-only tokens carry state without displaying weapon IDs.
-    # The sprite is always bounded by the rightmost 40% and lower 35% of the HUD.
-    for index,g in enumerate(DATA['weapons']):
-        token=sprites.weapon_token(index)
-        for frame in range(sprites.FRAME_COUNT):
-            condition=f"((not ((#gh_text - '{token}') = #gh_text)) and (not ((#gh_text - '{sprites.frame_token(frame)}') = #gh_text)))"
-            controls.append({f'gh_weapon_{g["id"]}_{frame}':dict(
-                type='image',texture=f'textures/viewmodels/{g["id"]}_{frame}',
-                **sprites.LAYOUT,keep_ratio=True,layer=20,
-                bindings=[dict(binding_type='view',source_control_name='gh_state',source_property_name=condition,target_property_name='#visible')])})
+    # No weapon images in HUD: only three reticles and the ammo/status label.
     dump(RP/'ui/hud_screen.json',dict(namespace='hud',hud_actionbar_text=dict(type='panel',size=['100%','100%'],offset=[0,0],alpha='@hud.anim_actionbar_text_alpha_out',controls=controls)))
 
 def normalize_ogg(path, name):
@@ -203,7 +195,7 @@ def icon():
     for line in [(128,21,128,58),(128,178,128,215),(30,118,70,118),(185,118,225,118)]:d.line(line,fill='#d3ae69',width=4)
     try:font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',66);small=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',15)
     except OSError:font=small=ImageFont.load_default()
-    d.text((128,105),'G&H',anchor='mm',font=font,fill='#e8ddbd');d.text((128,155),'GUNS AND HUNTS',anchor='mm',font=small,fill='#d3ae69');d.text((128,227),'v'+'.'.join(map(str,VERSION))+' LITE / 50',anchor='mm',font=small,fill='#9bb4a9')
+    d.text((128,105),'G&H',anchor='mm',font=font,fill='#e8ddbd');d.text((128,155),'GUNS AND HUNTS',anchor='mm',font=small,fill='#d3ae69');d.text((128,227),'v'+'.'.join(map(str,VERSION))+' 3D / 50',anchor='mm',font=small,fill='#9bb4a9')
     save(im,BP/'pack_icon.png');save(im,RP/'pack_icon.png')
 
 def catalog_docs():
@@ -219,21 +211,10 @@ def catalog_docs():
     path=ROOT/'docs/CATALOG.md';path.parent.mkdir(exist_ok=True);path.write_text('\n'.join(lines),encoding='utf-8')
 
 def layout_preview():
-    w,h=960,540;im=Image.new('RGB',(w,h),'#19252d');d=ImageDraw.Draw(im)
-    for x in range(0,w,60):d.line((x,0,x,h),fill='#23333e')
-    for y in range(0,h,60):d.line((0,y,w,y),fill='#23333e')
-    d.line((w//2-12,h//2,w//2+12,h//2),fill='#d6f3df',width=2)
-    d.line((w//2,h//2-12,w//2,h//2+12),fill='#d6f3df',width=2)
-    x,y,sw,sh=int(w*.6),int(h*.57),int(w*.4),int(h*.35)
-    d.rectangle((x,y,x+sw-1,y+sh-1),outline='#607f70',width=2)
-    g=next(g for g in DATA['weapons'] if g['id']=='ak47');index=DATA['weapons'].index(g)
-    frame=sprites.frame(g);fw,fh=frame.size;scale=min(sw/fw,sh/fh)
-    frame=frame.resize((int(fw*scale),int(fh*scale)),Image.Resampling.LANCZOS)
-    im.paste(frame,(x+(sw-frame.width)//2,y+(sh-frame.height)//2),frame)
-    d.text((20,20),'LAYOUT SCHEMATIC - NOT A MINECRAFT SCREENSHOT',fill='#d8decf')
-    d.text((w//2-55,h//2-30),'CENTER: CLEAR',fill='#d8decf')
-    d.text((x+8,y-18),'2D WEAPON: BOTTOM RIGHT',fill='#d8decf')
-    save(im,ROOT/'docs/models/layout.png')
+    # A rear oblique mesh preview, not a promise about native FOV/hand placement.
+    g=next(g for g in DATA['weapons'] if g['id']=='ak47')
+    save(models.preview(g,angles=(-10,165,0)),ROOT/'docs/models/layout.png')
+
 
 def zip_bytes(folder):
     stream=io.BytesIO()
@@ -251,20 +232,20 @@ def release():
         version=VERSION,artifact=dest.relative_to(ROOT).as_posix(),
         artifact_sha256=hashlib.sha256(dest.read_bytes()).hexdigest(),
         sources={id:r['sha256'] for id,r in sprites.records().items()},
-        icon_dimensions=list(sprites.ICON_SIZE),frame_dimensions=list(sprites.FRAME_SIZE),
-        frames_per_weapon=sprites.FRAME_COUNT,layout=sprites.LAYOUT,
-        projection='projective foreshortening of side artwork; approximate, not a regenerated rear view',
-        reload_method='one lowered reload pose while the real reload timer runs; no detached magazine'))
+        icon_dimensions=list(sprites.ICON_SIZE),frame_dimensions=None,frames_per_weapon=0,
+        mode='native_3d',art_usage='AI images are inventory icons only; held geometry and material textures are procedural',
+        model_texture_dimensions=[models.TEXTURE_SIZE]*2,max_cubes=models.MAX_CUBES,
+        hold_transform=models.HOLD,reload_method='native body and separate magazine bone animation'))
     print(f'Built {dest.relative_to(ROOT)} ({dest.stat().st_size:,} bytes)')
 
 def main():
     dump(ROOT/'data/catalog.json',DATA)
     (BP/'scripts').mkdir(parents=True,exist_ok=True)
     (BP/'scripts/catalog.js').write_text('// Generated by tools/build.py. Edit tools/catalog.py instead.\nexport const CATALOG = '+json.dumps(DATA,ensure_ascii=False,indent=2)+';\n',encoding='utf-8')
-    tokens={g['id']:sprites.weapon_token(i) for i,g in enumerate(DATA['weapons'])}
-    viewmodel=dict(layout=sprites.LAYOUT,frames=sprites.FRAME_COUNT,projection='forward_2d_approximation',weaponTokens=tokens,frameTokens=[sprites.frame_token(f) for f in range(sprites.FRAME_COUNT)])
+    viewmodel=dict(mode='native_3d',muzzle_axis='-Z',hold=models.HOLD,hud_weapon_controls=0,
+                   texture_size=models.TEXTURE_SIZE,max_cubes=models.MAX_CUBES)
     dump(ROOT/'data/viewmodel.json',viewmodel)
-    (BP/'scripts/viewmodel.js').write_text('// Generated by tools/build.py. Bottom-right 2D sprites.\nexport const VIEWMODEL = '+json.dumps(viewmodel,ensure_ascii=False,indent=2)+';\nexport function viewmodelFrame(progress) {\n  if (progress === undefined) return 0;\n  return 1;\n}\nexport function spriteState(gunId, progress) {\n  return (VIEWMODEL.weaponTokens[gunId] ?? "") + VIEWMODEL.frameTokens[viewmodelFrame(progress)];\n}\n',encoding='utf-8')
+    (BP/'scripts/viewmodel.js').write_text('// Generated native 3D configuration; no HUD weapon images.\nexport const VIEWMODEL = '+json.dumps(viewmodel,ensure_ascii=False,indent=2)+';\n',encoding='utf-8')
     manifest();ru,en=items_and_sprites();animations();tables(ru,en);hud();audio();particles();icon()
     dump(RP/'texts/languages.json',['en_US','ru_RU'])
     for lang,lines in [('ru_RU',ru),('en_US',en)]:
@@ -273,8 +254,7 @@ def main():
     for id in ['ak47','python','p90','awp','m4a1','m870']:
         index=next(i for i,g in enumerate(DATA['weapons']) if g['id']==id)
         g=DATA['weapons'][index]
-        preview=Image.new('RGBA',sprites.FRAME_SIZE,(24,31,37,255));preview.alpha_composite(sprites.frame(g))
-        save(preview.convert('RGB').resize((768,576),Image.Resampling.LANCZOS),ROOT/f'docs/models/{id}.png')
+        save(models.preview(g,index),ROOT/f'docs/models/{id}.png')
     layout_preview();release()
     # Refresh the art gallery/ZIP and integration provenance only after successful packaging.
     from import_ai_art import main as refresh_art

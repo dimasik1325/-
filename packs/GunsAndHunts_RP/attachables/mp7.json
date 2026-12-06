@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/items/mp7"
+        "default": "textures/entity/mp7"
       },
       "geometry": {
         "default": "geometry.gh.mp7"

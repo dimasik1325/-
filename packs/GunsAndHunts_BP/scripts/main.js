@@ -8,7 +8,6 @@ import {
   roundsToLoad, spreadDirection, distance, purchasePlan, commitPurchase, placeGuideFirst,
 } from "./core.js";
 
-import { spriteState } from "./viewmodel.js";
 import { traceBullet, damageBullet, along } from "./combat.js";
 import { weaponPage, GUIDE_CONTROLS, GUIDE_RECIPES } from "./guide.js";
 
@@ -233,9 +232,8 @@ function hud(player, s, eq, gun) {
     const n = roundsOf(eq.item, gun);
     text = `§f${gun.name}  ${n ? "§e" : "§c"}${n}§7/§f${gun.magazine}  §8│ §7${ammo.get(gun.ammo).name}: §f${reserve}${s.hitsUntil > system.currentTick ? "  §c×" : ""}`;
   }
-  const progress = s.reload ? Math.min(1, (system.currentTick - s.reload.start) / gun.reloadTicks) : undefined;
-  const message = `§0GH_${marker}§r${spriteState(gun.id, progress)}${text}`;
-  // setActionBar rebuilds the JSON-UI factory: do not recreate 100 controls
+  const message = `§0GH_${marker}§r${text}`;
+  // setActionBar rebuilds the JSON-UI factory: do not recreate the HUD
   // every three ticks while nothing changed. Refresh before the label fades.
   if (message !== s.lastHudText || system.currentTick - s.lastHudTick >= 20) {
     player.onScreenDisplay.setActionBar(message);
@@ -445,9 +443,9 @@ world.afterEvents.playerSpawn.subscribe(event => {
       s.hud = false;
       deliverGuide(player, s);
       if (s.guidePending) tell(player, "§eОсвободи один слот: руководство появится в первом слоте, предметы не удаляются.");
-      if (!player.getDynamicProperty("gh:welcomed_1_3_2")) {
-        tell(player, "§aGuns and Hunts 1.3.2 Lite: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
-        player.setDynamicProperty("gh:welcomed_1_3_2", true);
+      if (!player.getDynamicProperty("gh:welcomed_1_4_0")) {
+        tell(player, "§aGuns and Hunts 1.4.0 3D Lite: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
+        player.setDynamicProperty("gh:welcomed_1_4_0", true);
       }
     } catch (error) { report(error); }
   }, 2);

@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/items/mac10"
+        "default": "textures/entity/mac10"
       },
       "geometry": {
         "default": "geometry.gh.mac10"

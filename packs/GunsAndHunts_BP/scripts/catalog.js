@@ -3,8 +3,8 @@ export const CATALOG = {
   "name": "Guns and Hunts",
   "version": [
     1,
-    3,
-    2
+    4,
+    0
   ],
   "ammo": [
     {

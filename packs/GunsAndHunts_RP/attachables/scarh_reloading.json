@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/items/scarh"
+        "default": "textures/entity/scarh"
       },
       "geometry": {
         "default": "geometry.gh.scarh"

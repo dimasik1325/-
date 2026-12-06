@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/items/uzi"
+        "default": "textures/entity/uzi"
       },
       "geometry": {
         "default": "geometry.gh.uzi"

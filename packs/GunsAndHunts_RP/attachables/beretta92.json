@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/items/beretta92"
+        "default": "textures/entity/beretta92"
       },
       "geometry": {
         "default": "geometry.gh.beretta92"
