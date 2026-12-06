@@ -4,9 +4,9 @@ export const VIEWMODEL = {
   "muzzle_axis": "-Z",
   "hold": {
     "scale": [
-      0.65,
-      0.65,
-      0.65
+      0.75,
+      0.75,
+      0.75
     ],
     "position": [
       0,
@@ -34,18 +34,18 @@ export const VIEWMODEL = {
     ],
     "camera_aim_rotation": [
       0,
-      8,
+      188,
       0
     ],
     "camera_lift": 2,
     "reference": "https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/animations/player_firstperson.animation.json",
-    "note": "Compensates the standard non-VR first-person arm rotation in animation.player.first_person.empty_hand. Native rendering/FOV must still be checked; third-person correction is zero."
+    "note": "1.4.4 reverses first-person yaw by 180 degrees after the user observed the 1.4.3 muzzle facing the camera. Standard non-VR arm compensation and lift are retained. Third-person direction correction remains zero; native result still requires confirmation."
   },
   "first_person_transform": {
     "rotation": [
-      "c.is_first_person ? 82.710344 : 0",
-      "c.is_first_person ? -61.265596 : 0",
-      "c.is_first_person ? 145.110442 : 0"
+      "c.is_first_person ? 97.289656 : 0",
+      "c.is_first_person ? 61.265596 : 0",
+      "c.is_first_person ? -34.889558 : 0"
     ],
     "position": [
       "c.is_first_person ? 1.281713 : 0",

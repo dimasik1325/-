@@ -85,20 +85,22 @@ class ExtrudedWeaponTests(unittest.TestCase):
             self.assertEqual(chain,['weapon_body','view_alignment','rightItem','rightArm','body','waist','root'])
             self.assertNotIn('head',chain)
             for cube in bones['weapon_body']['cubes']:
-                max_y=15+(cube['origin'][1]+cube['size'][1]-15)*.65
+                max_y=15+(cube['origin'][1]+cube['size'][1]-15)*.75
                 self.assertLess(max_y,24,'idle weapon mesh intersects the head height')
             self.assertFalse(bones['body'].get('cubes'))
 
 
-    def test_camera_alignment_is_forward_and_lifted_in_documented_guide(self):
+    def test_camera_alignment_reverses_143_direction_and_preserves_lift(self):
         # Independent composition check, NOT an assertion about native FOV/rendering.
         spec=models.POSE_SPEC;numeric=models.FIRST_PERSON_NUMERIC
         arm=models.rotation_matrix([95,-45,115])
         correction=models.rotation_matrix(numeric['rotation'])
         muzzle=arm@correction@np.array([0,0,-1])
-        target=models.rotation_matrix([0,8,0])@np.array([0,0,-1])
+        # User observed the old calculated direction pointing toward the camera.
+        old_muzzle=models.rotation_matrix([0,8,0])@np.array([0,0,-1])
+        target=-old_muzzle
         np.testing.assert_allclose(muzzle,target,atol=1e-7)
-        self.assertGreater(float(muzzle@np.array([0,0,-1])),.98)
+        self.assertLess(float(muzzle@old_muzzle),-.999999)
         self.assertLess(abs(float(muzzle[0])),.15)
         lift=arm@np.asarray(numeric['position'])
         np.testing.assert_allclose(lift,[0,2,0],atol=1e-6)

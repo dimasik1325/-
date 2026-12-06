@@ -44,7 +44,7 @@ test('normal and reload attachables use native geometry and are visible in first
   for(const values of Object.values(alignment))for(const v of values){
     assert.match(v,/^c\.is_first_person \? -?[0-9.]+ : 0$/);
   }
-  assert.deepEqual(hold.scale,[.65,.65,.65]);assert.deepEqual(hold.position,[0,0,0]);assert.deepEqual(hold.rotation,[0,0,0]);
+  assert.deepEqual(hold.scale,[.75,.75,.75]);assert.deepEqual(hold.position,[0,0,0]);assert.deepEqual(hold.rotation,[0,0,0]);
   for(const g of CATALOG.weapons){
     for(const suffix of ['', '_reloading']){
       const a=read(`packs/GunsAndHunts_RP/attachables/${g.id}${suffix}.json`)['minecraft:attachable'].description;

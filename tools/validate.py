@@ -102,7 +102,7 @@ def main():
     require(vm['mode']=='extruded_png_3d' and vm['muzzle_axis']=='-Z','Expected native forward 3D viewmodel')
     hold=animations['animation.gh.hold']['bones']['weapon_body']
     require(hold==vm['hold'],'Hold transforms do not match metadata')
-    require(hold['scale']==[.65]*3 and hold['position']==[0,0,0] and hold['rotation']==[0,0,0],'Native model must be visible in first person')
+    require(hold['scale']==[.75]*3 and hold['position']==[0,0,0] and hold['rotation']==[0,0,0],'Native model must be visible in first person')
     alignment=animations['animation.gh.hold']['bones']['view_alignment']
     require(alignment==vm['first_person_transform'],'Camera pose metadata differs from exported animation')
     require(all(v.startswith('c.is_first_person ? ') and v.endswith(' : 0') for values in alignment.values() for v in values),'Camera correction must not change third-person pose')

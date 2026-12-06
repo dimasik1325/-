@@ -32,7 +32,7 @@ RIG_BONES=[
     dict(name='rightItem',parent='rightArm',pivot=[-6,15,1]),
 ]
 # Model-space hand registration, not an experimentally verified camera position.
-HOLD=dict(scale=[0.65,0.65,0.65],position=[0,0,0],rotation=[0,0,0])
+HOLD=dict(scale=[0.75,0.75,0.75],position=[0,0,0],rotation=[0,0,0])
 
 
 def rotation_matrix(angles):

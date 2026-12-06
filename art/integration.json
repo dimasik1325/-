@@ -2,10 +2,10 @@
   "version": [
     1,
     4,
-    3
+    4
   ],
-  "artifact": "releases/Guns_and_Hunts_1.4.3.mcaddon",
-  "artifact_sha256": "a23981c427dfcd51cc4a0927131d19ec1434c824653f63a9c01337f4c2ce8533",
+  "artifact": "releases/Guns_and_Hunts_1.4.4.mcaddon",
+  "artifact_sha256": "87e7586c3a415ce85a52b469214b2650c7681f8107769325041b125983464390",
   "sources": {
     "glock17": "6ce271318a2fc5e08dd580ca81c177b1348bf155c7d30b5cb6d2b1d45d97b8b8",
     "glock18": "01714692abb812aa521bcf795528b1ac2ee24fac7bc198b3c46db1c15173d6ba",
@@ -86,18 +86,18 @@
     ],
     "camera_aim_rotation": [
       0,
-      8,
+      188,
       0
     ],
     "camera_lift": 2,
     "reference": "https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/animations/player_firstperson.animation.json",
-    "note": "Compensates the standard non-VR first-person arm rotation in animation.player.first_person.empty_hand. Native rendering/FOV must still be checked; third-person correction is zero."
+    "note": "1.4.4 reverses first-person yaw by 180 degrees after the user observed the 1.4.3 muzzle facing the camera. Standard non-VR arm compensation and lift are retained. Third-person direction correction remains zero; native result still requires confirmation."
   },
   "first_person_transform": {
     "rotation": [
-      "c.is_first_person ? 82.710344 : 0",
-      "c.is_first_person ? -61.265596 : 0",
-      "c.is_first_person ? 145.110442 : 0"
+      "c.is_first_person ? 97.289656 : 0",
+      "c.is_first_person ? 61.265596 : 0",
+      "c.is_first_person ? -34.889558 : 0"
     ],
     "position": [
       "c.is_first_person ? 1.281713 : 0",
@@ -309,9 +309,9 @@
   },
   "hold_transform": {
     "scale": [
-      0.65,
-      0.65,
-      0.65
+      0.75,
+      0.75,
+      0.75
     ],
     "position": [
       0,
