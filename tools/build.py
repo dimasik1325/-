@@ -7,12 +7,12 @@ import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
 from catalog import catalog
 import ai_sprites as sprites
-import lowpoly_models as models
+import extruded_models as models
 
 ROOT=Path(__file__).resolve().parent.parent
 BP=ROOT/'packs/GunsAndHunts_BP'; RP=ROOT/'packs/GunsAndHunts_RP'
 DATA=catalog(); VERSION=DATA["version"]
-PACK_LABEL='Guns and Hunts '+'.'.join(map(str,VERSION))+' 3D Lite'
+PACK_LABEL='Guns and Hunts '+'.'.join(map(str,VERSION))+' PNG 3D'
 NAMESPACE=uuid.UUID('cc98d46e-e24a-47d5-b788-396a923ed109')
 def uid(name): return str(uuid.uuid5(NAMESPACE,name))
 def dump(path,data):
@@ -22,7 +22,7 @@ def save(im,path):
     path.parent.mkdir(parents=True,exist_ok=True); im.save(path)
 def manifest():
     dump(BP/'manifest.json',dict(format_version=2,header=dict(name=PACK_LABEL+' | Поведение',description='50 guns • ammo • reloads • iron shops / Оружие, патроны, перезарядка, магазины',uuid=uid('bp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='data',uuid=uid('data'),version=VERSION),dict(type='script',language='javascript',entry='scripts/main.js',uuid=uid('script'),version=VERSION)],dependencies=[dict(uuid=uid('rp'),version=VERSION),dict(module_name='@minecraft/server',version='2.0.0'),dict(module_name='@minecraft/server-ui',version='2.0.0')],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
-    dump(RP/'manifest.json',dict(format_version=2,header=dict(name=PACK_LABEL+' | Ресурсы',description='50 low-poly 3D guns, AI inventory icons, native reloads / Объёмное оружие',uuid=uid('rp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='resources',uuid=uid('resources'),version=VERSION)],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
+    dump(RP/'manifest.json',dict(format_version=2,header=dict(name=PACK_LABEL+' | Ресурсы',description='50 extruded AI PNG weapons, main-hand binding / Объёмные исходные PNG',uuid=uid('rp'),version=VERSION,min_engine_version=[1,26,0]),modules=[dict(type='resources',uuid=uid('resources'),version=VERSION)],metadata=dict(authors=['Guns and Hunts'],license='MIT')))
 
 def gun_assets(g,index):
     id=g['id'];save(sprites.icon(g,index),RP/f'textures/items/{id}.png')
@@ -73,7 +73,7 @@ def items_and_sprites():
     return ru,en
 
 def animations():
-    anim={'animation.gh.hold':dict(loop=True,bones={'rightitem':models.HOLD})}
+    anim={'animation.gh.hold':dict(loop=True,bones={'hand_anchor':models.HOLD})}
     controllers={}
     for g in DATA['weapons']:
         id=g['id'];s=g['reloadTicks']/20
@@ -81,13 +81,7 @@ def animations():
         anim['animation.gh.'+id+'.reload']=dict(loop=False,animation_length=s,bones={
             'body':dict(rotation=frames([(0,[0,0,0]),(.16,[12,0,-28]),(.75,[12,0,-28]),(1,[0,0,0])]),position=frames([(0,[0,0,0]),(.2,[0,-1,1]),(.8,[0,-1,1]),(1,[0,0,0])])),
         })
-        kind=models.PROFILES[id][5]
-        mag_position=[(0,[0,0,0]),(.2,[0,0,0]),(.38,[0,-5,1]),(.62,[0,-5,1]),(.85,[0,0,0]),(1,[0,0,0])]
-        if kind=='top':mag_position=[(0,[0,0,0]),(.3,[0,3,0]),(.65,[0,3,0]),(.9,[0,0,0]),(1,[0,0,0])]
-        elif kind=='cylinder':mag_position=[(0,[0,0,0]),(.3,[-2,0,0]),(.7,[-2,0,0]),(.9,[0,0,0]),(1,[0,0,0])]
-        elif kind in ('tube','shells','internal'):mag_position=[(0,[0,0,0]),(.2,[-2,-1,1]),(.4,[0,0,0]),(.6,[-2,-1,1]),(.8,[0,0,0]),(1,[0,0,0])]
-        anim['animation.gh.'+id+'.reload']['bones']['magazine']=dict(position=frames(mag_position))
-        anim['animation.gh.'+id+'.arms_reload']=dict(loop=False,animation_length=s,bones={'rightarm':dict(rotation=frames([(0,[0,0,0]),(.15,[-35,-15,20]),(.8,[-35,-15,20]),(1,[0,0,0])])),'leftarm':dict(rotation=frames([(0,[0,0,0]),(.25,[-60,15,-25]),(.6,[-20,10,-10]),(.8,[-60,15,-25]),(1,[0,0,0])]))})
+        # A single continuous PNG silhouette: lower/tilt the body; do not cut out a fictitious magazine.
         controllers['controller.animation.gh.'+id+'.reload']=dict(initial_state='reload',states=dict(reload=dict(animations=['reload'],transitions=[dict(done='q.all_animations_finished')]),done={}))
     dump(RP/'animations/weapons.animation.json',dict(format_version='1.8.0',animations=anim))
     dump(RP/'animation_controllers/reload.json',dict(format_version='1.10.0',animation_controllers=controllers))
@@ -233,16 +227,18 @@ def release():
         artifact_sha256=hashlib.sha256(dest.read_bytes()).hexdigest(),
         sources={id:r['sha256'] for id,r in sprites.records().items()},
         icon_dimensions=list(sprites.ICON_SIZE),frame_dimensions=None,frames_per_weapon=0,
-        mode='native_3d',art_usage='AI images are inventory icons only; held geometry and material textures are procedural',
-        model_texture_dimensions=[models.TEXTURE_SIZE]*2,max_cubes=models.MAX_CUBES,
-        hold_transform=models.HOLD,reload_method='native body and separate magazine bone animation'))
+        mode='extruded_png_3d',art_usage='AI PNG silhouettes extruded with original image on both side faces; opaque sampled edge colours',
+        model_texture_dimensions=list(models.TEXTURE_SIZE),max_cubes=models.MAX_CUBES,
+        hand_binding=models.BINDING,hand_pivot=models.HAND_PIVOT,
+        grip_anchors=json.loads((ROOT/'data/grip_anchors.json').read_text()),
+        hold_transform=models.HOLD,reload_method='whole extruded body lowers and tilts; no detached magazine or player-arm animation'))
     print(f'Built {dest.relative_to(ROOT)} ({dest.stat().st_size:,} bytes)')
 
 def main():
     dump(ROOT/'data/catalog.json',DATA)
     (BP/'scripts').mkdir(parents=True,exist_ok=True)
     (BP/'scripts/catalog.js').write_text('// Generated by tools/build.py. Edit tools/catalog.py instead.\nexport const CATALOG = '+json.dumps(DATA,ensure_ascii=False,indent=2)+';\n',encoding='utf-8')
-    viewmodel=dict(mode='native_3d',muzzle_axis='-Z',hold=models.HOLD,hud_weapon_controls=0,
+    viewmodel=dict(mode='extruded_png_3d',muzzle_axis='-Z',hold=models.HOLD,hand_binding=models.BINDING,hand_pivot=models.HAND_PIVOT,hud_weapon_controls=0,
                    texture_size=models.TEXTURE_SIZE,max_cubes=models.MAX_CUBES)
     dump(ROOT/'data/viewmodel.json',viewmodel)
     (BP/'scripts/viewmodel.js').write_text('// Generated native 3D configuration; no HUD weapon images.\nexport const VIEWMODEL = '+json.dumps(viewmodel,ensure_ascii=False,indent=2)+';\n',encoding='utf-8')

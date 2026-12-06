@@ -4,7 +4,7 @@ export const CATALOG = {
   "version": [
     1,
     4,
-    0
+    1
   ],
   "ammo": [
     {

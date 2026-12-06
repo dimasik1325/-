@@ -64,13 +64,15 @@ def main():
         require('gh:'+g['ammo'] in items,'Missing ammo item')
         require(isinstance(g.get('description'),str) and len(g['description'])>40,'Missing encyclopedia description')
         geometry=geometries['geometry.gh.'+g['id']]
-        require(geometry['description']['texture_width']==64 and geometry['description']['texture_height']==64,'Wrong native model atlas dimensions')
+        require(geometry['description']['texture_width']==256 and geometry['description']['texture_height']==128,'Wrong native model atlas dimensions')
         cubes=[cube for bone in geometry['bones'] for cube in bone.get('cubes',[])]
-        require(8<=len(cubes)<=64,'Model cube budget exceeded')
+        require(1<=len(cubes)<=128,'Model cube budget exceeded')
         require(all(all(d>0 for d in c['size']) for c in cubes),'Flat/zero-depth weapon component')
-        require(any(b['name']=='magazine' and b.get('cubes') for b in geometry['bones']),'Missing animated magazine geometry')
+        anchor=next(b for b in geometry['bones'] if b['name']=='hand_anchor')
+        require(anchor['binding']=="q.item_slot_to_bone_name('main_hand')",'Not explicitly bound to the main hand')
+        require(anchor['pivot']==[0,24,0],'Incorrect canonical hand pivot')
         require((RP/f'textures/entity/{g["id"]}.png').exists(),'Missing 3D texture')
-        require('magazine' in animation['bones'],'Missing native magazine animation')
+        require('magazine' not in animation['bones'],'Unsegmented silhouette must not use detached-magazine animation')
 
     for item in items.values():
         c=item['components'];texture=c['minecraft:icon']['textures']['default'];require(texture in atlas,'Missing item atlas key')
@@ -93,10 +95,10 @@ def main():
     ui=load(RP/'ui/hud_screen.json')['hud_actionbar_text'];require(ui['size']==['100%','100%'],'HUD must cover full screen')
     require(len([c for c in ui['controls'] if next(iter(c)).startswith('gh_reticle_')])==3,'Expected three crosshairs')
     vm=load(ROOT/'data/viewmodel.json')
-    require(vm['mode']=='native_3d' and vm['muzzle_axis']=='-Z','Expected native forward 3D viewmodel')
-    hold=animations['animation.gh.hold']['bones']['rightitem']
+    require(vm['mode']=='extruded_png_3d' and vm['muzzle_axis']=='-Z','Expected native forward 3D viewmodel')
+    hold=animations['animation.gh.hold']['bones']['hand_anchor']
     require(hold==vm['hold'],'Hold transforms do not match metadata')
-    require(hold['scale']==['c.is_first_person ? 0.6 : 0.7']*3,'Native model must be visible in first person')
+    require(hold['scale']==[.65]*3 and hold['position']==[0,0,0] and hold['rotation']==[0,0,0],'Native model must be visible in first person')
     require(not any(next(iter(c)).startswith('gh_weapon_') for c in ui['controls']),'Heavy HUD weapon overlay remains')
     require(not list((RP/'textures/viewmodels').glob('*.png')),'Stale HUD textures inflate native 3D pack')
     release=ROOT/f'releases/Guns_and_Hunts_{".".join(map(str,data["version"]))}.mcaddon'

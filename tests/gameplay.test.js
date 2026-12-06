@@ -23,7 +23,7 @@ test('empty gun reloads, consumes matching ammo at completion, and fires one rou
   await tick(3);start(p);assert.equal(rounds(p),16);
   await tick(15);assert.equal(rounds(p),16);
   stop(p);start(p);assert.equal(rounds(p),15);
-  assert.ok(p.animations.includes('animation.gh.glock17.arms_reload'));
+  assert.equal(p.animations.length,0,'reload must not rotate the player arm toward the neck');
 });
 test('manual reload preserves bullets; switching slots cancels without consuming ammo',async()=>{
   const p=setup();loaded(p,10);p.isSneaking=true;start(p);await tick(8);

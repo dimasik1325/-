@@ -1,24 +1,33 @@
 {
-  "mode": "native_3d",
+  "mode": "extruded_png_3d",
   "muzzle_axis": "-Z",
   "hold": {
     "scale": [
-      "c.is_first_person ? 0.6 : 0.7",
-      "c.is_first_person ? 0.6 : 0.7",
-      "c.is_first_person ? 0.6 : 0.7"
+      0.65,
+      0.65,
+      0.65
     ],
     "position": [
-      "c.is_first_person ? 1.5 : 0",
-      "c.is_first_person ? -1.8 : 0",
-      "c.is_first_person ? -3 : 0"
+      0,
+      0,
+      0
     ],
     "rotation": [
-      "c.is_first_person ? -3 : -85",
-      "c.is_first_person ? -8 : 0",
+      0,
+      0,
       0
     ]
   },
+  "hand_binding": "q.item_slot_to_bone_name('main_hand')",
+  "hand_pivot": [
+    0,
+    24,
+    0
+  ],
   "hud_weapon_controls": 0,
-  "texture_size": 64,
-  "max_cubes": 64
+  "texture_size": [
+    256,
+    128
+  ],
+  "max_cubes": 128
 }

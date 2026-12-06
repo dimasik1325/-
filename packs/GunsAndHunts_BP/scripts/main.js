@@ -107,7 +107,6 @@ function startReload(player, s, eq, gun) {
   // It has the same serial and ammo, and is not available in the creative inventory.
   eq.inv.setItem(eq.slot, convert(eq.item, NS + gun.id + RELOAD_SUFFIX, gun));
   play(player, "mag_out", .65);
-  cosmetic(() => player.playAnimation(`animation.gh.${gun.id}.arms_reload`, { blendOutTime: .1, controller: "gh_reload" }));
 }
 function updateReload(player, s, eq) {
   const r = s.reload;
@@ -443,9 +442,9 @@ world.afterEvents.playerSpawn.subscribe(event => {
       s.hud = false;
       deliverGuide(player, s);
       if (s.guidePending) tell(player, "§eОсвободи один слот: руководство появится в первом слоте, предметы не удаляются.");
-      if (!player.getDynamicProperty("gh:welcomed_1_4_0")) {
-        tell(player, "§aGuns and Hunts 1.4.0 3D Lite: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
-        player.setDynamicProperty("gh:welcomed_1_4_0", true);
+      if (!player.getDynamicProperty("gh:welcomed_1_4_1")) {
+        tell(player, "§aGuns and Hunts 1.4.1 PNG 3D: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
+        player.setDynamicProperty("gh:welcomed_1_4_1", true);
       }
     } catch (error) { report(error); }
   }, 2);
