@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Guns and Hunts 1.4.4 PNG 3D | Поведение",
+    "name": "Guns and Hunts 1.4.5 PNG 3D | Поведение",
     "description": "50 guns • ammo • reloads • iron shops / Оружие, патроны, перезарядка, магазины",
     "uuid": "b22372f2-f15a-57ea-91f9-ed3833314af1",
     "version": [
       1,
       4,
-      4
+      5
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         1,
         4,
-        4
+        5
       ]
     },
     {
@@ -33,7 +33,7 @@
       "version": [
         1,
         4,
-        4
+        5
       ]
     }
   ],
@@ -43,7 +43,7 @@
       "version": [
         1,
         4,
-        4
+        5
       ]
     },
     {

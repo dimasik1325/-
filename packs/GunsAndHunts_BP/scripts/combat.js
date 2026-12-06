@@ -62,3 +62,24 @@ export function damageBullet(player, target, damage, pvp) {
     cause: EntityDamageCause.entityAttack, damagingEntity: player,
   });
 }
+
+/** Camera-basis estimate of the generated PNG barrel tip, in blocks.
+ * Script API 2.0 has no rendered-bone query; offsets target the standard non-VR
+ * first-person rig and must be checked on device at other FOVs/animations.
+ */
+export function muzzlePosition(head, view, offset) {
+  const vlen = Math.hypot(view.x, view.y, view.z) || 1;
+  const forward = { x: view.x / vlen, y: view.y / vlen, z: view.z / vlen };
+  const horizontal = Math.hypot(view.x, view.z);
+  const right = horizontal > 1e-6 ? { x: -view.z / horizontal, y: 0, z: view.x / horizontal } : { x: -1, y: 0, z: 0 };
+  const up = { x: right.y * forward.z - right.z * forward.y, y: right.z * forward.x - right.x * forward.z, z: right.x * forward.y - right.y * forward.x };
+  const [r, u, f] = offset;
+  return { x: head.x + right.x * r + up.x * u + forward.x * f,
+    y: head.y + right.y * r + up.y * u + forward.y * f,
+    z: head.z + right.z * r + up.z * u + forward.z * f };
+}
+export function bulletPath(start, end) {
+  const dx = end.x - start.x, dy = end.y - start.y, dz = end.z - start.z;
+  const length = Math.hypot(dx, dy, dz);
+  return { length, direction: length > 1e-8 ? { x: dx / length, y: dy / length, z: dz / length } : { x: 0, y: 0, z: 1 } };
+}

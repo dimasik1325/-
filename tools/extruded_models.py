@@ -123,6 +123,24 @@ def mesh_data(id):
                 source_bounds=list(bounds),grid=GRID)
 
 
+def muzzle_offset(id):
+    """Estimate the rendered barrel from the source-left PNG tip + standard rig.
+
+    Output is camera right/up/forward in blocks, not native bone telemetry.
+    """
+    data=mesh_data(id)
+    front=min(c['origin'][2] for c in data['cubes'])
+    tips=[c for c in data['cubes'] if abs(c['origin'][2]-front)<1e-4]
+    # Area-weighted centre across the foremost opaque slice, not a stock corner.
+    y=sum((c['origin'][1]+c['size'][1]/2)*c['size'][1] for c in tips)/sum(c['size'][1] for c in tips)
+    tip=np.array([HAND_PIVOT[0],y,front]);grip=np.array(HAND_PIVOT)
+    arm=np.array([-5,22,0]);rotation=rotation_matrix(POSE_SPEC['guide_arm_rotation'])
+    aligned=grip+rotation_matrix(FIRST_PERSON_NUMERIC['rotation'])@((tip-grip)*HOLD['scale'])+FIRST_PERSON_NUMERIC['position']
+    # Vanilla rightItem z adjustment and arm translation in first-person.empty_hand.
+    rendered=arm+rotation@(aligned+[0,0,-1]-arm)+[13.5,-10,12]
+    return [round(float(rendered[0]/16),6),round(float((rendered[1]-26)/16),6),round(float(rendered[2]/16),6)]
+
+
 def geometry(g,index=0):
     data=mesh_data(g['id'])
     return {'format_version':'1.16.0','minecraft:geometry':[dict(

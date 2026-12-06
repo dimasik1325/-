@@ -10,8 +10,8 @@ function setup(gun='glock17',calibre='9mm',amount=32) {
   p.inv.setItem(0,new ItemStack('gh:'+gun));p.inv.setItem(1,new ItemStack('gh:ammo_'+calibre,amount));
   return p;
 }
-function start(p) { world.afterEvents.itemStartUse.emit({source:p,itemStack:p.inv.getItem(p.selectedSlotIndex)}); }
-function stop(p) { world.afterEvents.itemStopUse.emit({source:p}); }
+function start(p) { p.nativeUsing=true;world.afterEvents.itemStartUse.emit({source:p,itemStack:p.inv.getItem(p.selectedSlotIndex)}); }
+function stop(p) { if(p.nativeUsing){p.nativeUsing=false;world.afterEvents.itemStopUse.emit({source:p});} }
 function rounds(p,slot=0) { return p.inv.getItem(slot)?.getDynamicProperty('gh:rounds'); }
 function loaded(p,n) { const i=p.inv.getItem(0);i.setDynamicProperty('gh:rounds',n);p.inv.setItem(0,i); }
 
@@ -218,4 +218,45 @@ test('unchanged idle HUD is cached but ammo, reload and unequip still update',as
   const beforeShot=calls;start(p);await tick(3);stop(p);assert.ok(calls>beforeShot);
   p.isSneaking=true;start(p);await tick(3);assert.ok(p.actionbar.includes('Перезарядка'));
   p.selectedSlotIndex=5;await tick(3);assert.equal(p.actionbar,'');assert.equal(p.visible,true);
+});
+
+
+test('native tap release survives shooting: no held-stack replacement or runaway magazine',async()=>{
+  const p=setup('mp5');loaded(p,30);
+  const replaced=p.inv.replacements;
+  start(p);
+  assert.equal(p.nativeUsing,true,'shot must not replace/abort the active native item');
+  assert.equal(p.inv.replacements,replaced,'initialize/round debit must use live ContainerSlot');
+  assert.equal(rounds(p),29);stop(p);await tick(100);
+  assert.equal(rounds(p),29,'a tap must not drain the magazine');
+  start(p);stop(p);await tick(100);assert.equal(rounds(p),28);
+});
+test('release-use and completed-use both stop automatic fire without itemStopUse',async()=>{
+  for(const event of ['itemReleaseUse','itemCompleteUse']){
+    const p=setup('mp5');loaded(p,30);start(p);
+    world.afterEvents[event].emit({source:p,itemStack:p.inv.getItem(0)});
+    await tick(50);assert.equal(rounds(p),29,event);
+  }
+});
+test('long held burst persists ammo without replacing the stack, then stops exactly',async()=>{
+  const p=setup('mp5');loaded(p,30);const replaced=p.inv.replacements;start(p);await tick(12);
+  assert.equal(rounds(p),23);assert.equal(p.nativeUsing,true);assert.equal(p.inv.replacements,replaced);
+  stop(p);await tick(50);assert.equal(rounds(p),23);
+  assert.ok(p.inv.getItem(0).lore.some(line=>line.includes('23/30')),'lore updated on release');
+});
+test('dimension change cancels held burst without a native stop event',async()=>{
+  const p=setup('mp5');loaded(p,30);start(p);p.dimension.id='minecraft:nether';await tick(50);
+  assert.equal(rounds(p),29);
+});
+test('tracer is one moving streak from the same muzzle as the flash, not head-centred dots',async()=>{
+  const p=setup('mp5');loaded(p,30);start(p);stop(p);
+  const flash=p.dimension.particles.find(x=>x.id==='gh:muzzle');
+  const bullets=p.dimension.particles.filter(x=>x.id==='gh:tracer');
+  assert.ok(flash);assert.equal(bullets.length,1);
+  assert.deepEqual(bullets[0].location,flash.location);
+  assert.ok(Math.abs(flash.location.x)>.1);assert.ok(flash.location.y<p.getHeadLocation().y);
+  const vars=bullets[0].variables.values;assert.equal(vars['variable.gh_speed'],100);
+  assert.ok(vars['variable.gh_life']>0 && vars['variable.gh_life']<=.35);
+  const dir=vars['variable.gh_direction'];assert.ok(Math.abs(Math.hypot(dir.x,dir.y,dir.z)-1)<1e-8);
+  assert.ok(dir.z>.9);
 });

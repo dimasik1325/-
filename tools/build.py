@@ -170,17 +170,28 @@ def audio():
     dump(RP/'sounds/sound_definitions.json',dict(format_version='1.14.0',sound_definitions=defs))
 
 def particles():
-    im=Image.new('RGBA',(8,8),(255,255,255,255));save(im,RP/'textures/particle/gh_square.png')
-    for name,size,color,life in [('tracer',.025,[1,.75,.3,1],.065),('muzzle',.11,[1,.85,.5,1],.045)]:
-        dump(RP/f'particles/{name}.json',dict(format_version='1.10.0',particle_effect=dict(description=dict(identifier='gh:'+name,basic_render_parameters=dict(material='particles_alpha',texture='textures/particle/gh_square')),components={
+    # A compact luminous bullet streak, not the old static square dots.
+    tracer=Image.new('RGBA',(16,4));d=ImageDraw.Draw(tracer)
+    d.line((1,2,13,2),fill='#ffbd48',width=3);d.line((6,2,14,2),fill='#fff2b0',width=1)
+    save(tracer,RP/'textures/particle/gh_tracer.png')
+    flash=Image.new('RGBA',(16,16));d=ImageDraw.Draw(flash)
+    d.polygon([(8,0),(10,6),(15,8),(10,10),(8,15),(6,10),(0,8),(6,6)],fill='#ffc04a')
+    d.ellipse((5,5,10,10),fill='#fff6c5');save(flash,RP/'textures/particle/gh_muzzle.png')
+    old=RP/'textures/particle/gh_square.png'
+    if old.exists():old.unlink()
+    for name,size,life in [('tracer',[.075,.018],'variable.gh_life'),('muzzle',[.10,.10],.035)]:
+        moving=name=='tracer';w,h=(16,4) if moving else (16,16)
+        components={
             'minecraft:emitter_rate_instant':dict(num_particles=1),
             'minecraft:emitter_lifetime_once':dict(active_time=.01),
-            'minecraft:emitter_shape_point':{},
+            'minecraft:emitter_shape_point':dict(direction=['variable.gh_direction.x','variable.gh_direction.y','variable.gh_direction.z']) if moving else {},
             'minecraft:particle_lifetime_expression':dict(max_lifetime=life),
-            'minecraft:particle_initial_speed':0,
-            'minecraft:particle_appearance_billboard':dict(size=[size,size],facing_camera_mode='lookat_xyz',uv=dict(texture_width=8,texture_height=8,uv=[0,0],uv_size=[8,8])),
-            'minecraft:particle_appearance_tinting':dict(color=color)
-        })))
+            'minecraft:particle_initial_speed':'variable.gh_speed' if moving else 0,
+            'minecraft:particle_appearance_billboard':dict(size=size,facing_camera_mode='lookat_xyz',uv=dict(texture_width=w,texture_height=h,uv=[0,0],uv_size=[w,h])),
+            'minecraft:particle_appearance_tinting':dict(color=[1,1,1,1])
+        }
+        if moving:components['minecraft:particle_motion_dynamic']=dict(linear_acceleration=[0,0,0])
+        dump(RP/f'particles/{name}.json',dict(format_version='1.10.0',particle_effect=dict(description=dict(identifier='gh:'+name,basic_render_parameters=dict(material='particles_alpha',texture='textures/particle/gh_'+name)),components=components)))
 
 def icon():
     im=Image.new('RGB',(256,256),'#101d21');d=ImageDraw.Draw(im)
@@ -244,6 +255,9 @@ def main():
                    texture_size=models.TEXTURE_SIZE,max_cubes=models.MAX_CUBES)
     dump(ROOT/'data/viewmodel.json',viewmodel)
     (BP/'scripts/viewmodel.js').write_text('// Generated native 3D configuration; no HUD weapon images.\nexport const VIEWMODEL = '+json.dumps(viewmodel,ensure_ascii=False,indent=2)+';\n',encoding='utf-8')
+    muzzles={g['id']:models.muzzle_offset(g['id']) for g in DATA['weapons']}
+    dump(ROOT/'data/muzzles.json',muzzles)
+    (BP/'scripts/muzzles.js').write_text('// Generated standard first-person barrel estimates, not native bone telemetry.\nexport const MUZZLES = '+json.dumps(muzzles,indent=2)+';\n')
     manifest();ru,en=items_and_sprites();animations();tables(ru,en);hud();audio();particles();icon()
     dump(RP/'texts/languages.json',['en_US','ru_RU'])
     for lang,lines in [('ru_RU',ru),('en_US',en)]:

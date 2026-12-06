@@ -1,5 +1,5 @@
 import {
-  world, system, ItemStack, HudElement, HudVisibility,
+  world, system, ItemStack, HudElement, HudVisibility, MolangVariableMap,
 } from "@minecraft/server";
 import { ActionFormData, MessageFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { CATALOG } from "./catalog.js";
@@ -8,7 +8,8 @@ import {
   roundsToLoad, spreadDirection, distance, purchasePlan, commitPurchase, placeGuideFirst,
 } from "./core.js";
 
-import { traceBullet, damageBullet, along } from "./combat.js";
+import { traceBullet, damageBullet, along, muzzlePosition, bulletPath } from "./combat.js";
+import { MUZZLES } from "./muzzles.js";
 import { weaponPage, GUIDE_CONTROLS, GUIDE_RECIPES } from "./guide.js";
 
 const guns = new Map(CATALOG.weapons.map(g => [NS + g.id, g]));
@@ -56,6 +57,22 @@ function initialize(item, gun) {
   }
   if (changed) setLore(item, gun);
   return changed;
+}
+// Mutate the live slot: replacing the held ItemStack can abort the native use
+// session, losing its matching release and leaving the old script latch active.
+function initializeEquipped(eq, gun) {
+  const live = eq.inv.getSlot(eq.slot);
+  initialize(live, gun);
+  eq.item = live.getItem();
+}
+function endUse(player) {
+  const s = players.get(player.id);
+  if (s) s.trigger = false;
+  // Refresh tooltip only on release, not by replacing the weapon each shot.
+  try {
+    const eq = equipped(player), gun = gunOf(eq?.item);
+    if (gun && !isReloadItem(eq.item)) setLore(eq.inv.getSlot(eq.slot), gun);
+  } catch (error) { report(error); }
 }
 function convert(item, id, gun) {
   const next = new ItemStack(id, 1);
@@ -139,17 +156,26 @@ function recoverInterruptedReloads(player, s) {
 
 function shoot(player, s, eq, gun) {
   if (s.reload || isReloadItem(eq.item) || system.currentTick < s.nextShot) return;
-  if (initialize(eq.item, gun)) eq.inv.setItem(eq.slot, eq.item);
+  initializeEquipped(eq, gun);
   const loaded = roundsOf(eq.item, gun);
   if (!loaded) { s.trigger = false; startReload(player, s, eq, gun); return; }
   s.nextShot = system.currentTick + gun.interval;
   // Persist ammunition before damage/effects. Dropping or changing slots cannot refund a shot.
-  eq.item.setDynamicProperty("gh:rounds", loaded - 1); setLore(eq.item, gun); eq.inv.setItem(eq.slot, eq.item);
+  eq.inv.getSlot(eq.slot).setDynamicProperty("gh:rounds", loaded - 1);
   const origin = player.getHeadLocation(), view = player.getViewDirection();
+  const candidate = muzzlePosition(origin, view, MUZZLES[gun.id]);
+  // Do not project a barrel flash through a wall when standing against it.
+  const barrel = bulletPath(origin, candidate);
+  const clearance = traceBullet(player, origin, barrel.direction, barrel.length);
+  const muzzle = along(origin, barrel.direction, Math.max(0, clearance.length - .025));
   const hits = new Map();
   for (let pellet = 0; pellet < gun.pellets; pellet++) {
     const dir = spreadDirection(view, gun.spread);
-    const result = traceBullet(player, origin, dir, gun.range);
+    // Eye ray selects the crosshair aim point; the real collision/damage ray
+    // starts at the barrel and cannot skip nearby cover beside the camera.
+    const aim = traceBullet(player, origin, dir, gun.range);
+    const path = bulletPath(muzzle, aim.point);
+    const result = traceBullet(player, muzzle, path.direction, Math.min(gun.range, path.length + .01));
     if (result.entity && (result.entity.typeId !== "minecraft:player" || world.gameRules.pvp)) {
       const entry = hits.get(result.entity.id) ?? { entity: result.entity, damage: 0 };
       let headshot = false;
@@ -162,9 +188,17 @@ function shoot(player, s, eq, gun) {
     if (pellet === 0) {
       cosmetic(() => {
         const dim = player.dimension;
-        dim.spawnParticle("gh:muzzle", along(origin, view, .9));
-        // Six short-lived particles maximum per shot, not an entity per bullet.
-        for (let d = 3; d < Math.min(result.length, 39); d += 6) dim.spawnParticle("gh:tracer", along(origin, dir, d));
+        dim.spawnParticle("gh:muzzle", muzzle);
+        const path = bulletPath(muzzle, result.point);
+        if (path.length > .03) {
+          const variables = new MolangVariableMap();
+          variables.setVector3("variable.gh_direction", path.direction);
+          variables.setFloat("variable.gh_speed", 100);
+          variables.setFloat("variable.gh_life", Math.min(.35, path.length / 100));
+          // One moving streak per shot (also for a shotgun), no projectile entity
+          // and no timer per particle. Starts at the barrel, expires at/before impact.
+          dim.spawnParticle("gh:tracer", muzzle, variables);
+        }
       });
     }
   }
@@ -190,19 +224,22 @@ function startUse(player) {
     if (!gun || isReloadItem(eq.item)) return;
     const s = state(player);
     if (s.reload) return;
-    if (initialize(eq.item, gun)) eq.inv.setItem(eq.slot, eq.item);
-    s.holdingSerial = serial(eq.item); s.holdingSlot = eq.slot;
+    initializeEquipped(eq, gun);
+    s.holdingSerial = serial(eq.item); s.holdingSlot = eq.slot; s.holdingDimension = player.dimension.id;
     if (player.isSneaking) { startReload(player, s, eq, gun); return; }
     s.trigger = true;
     shoot(player, s, eq, gun);
-  } catch (error) { report(error); }
+  } catch (error) { state(player).trigger = false; report(error); }
 }
 world.afterEvents.itemStartUse.subscribe(event => {
   if (event.itemStack.typeId === NS + "field_guide") {
     system.run(() => { void openGuide(event.source); });
   } else startUse(event.source);
 });
-world.afterEvents.itemStopUse.subscribe(event => { const s = players.get(event.source.id); if (s) s.trigger = false; });
+// All native endings close the latch, including completion/interrupted charge.
+world.afterEvents.itemStopUse.subscribe(event => endUse(event.source));
+world.afterEvents.itemReleaseUse.subscribe(event => endUse(event.source));
+world.afterEvents.itemCompleteUse.subscribe(event => endUse(event.source));
 
 function clearHud(player, s) {
   if (!s.hud) return;
@@ -252,11 +289,11 @@ system.runInterval(() => {
       }
       eq = equipped(player);
       const gun = gunOf(eq?.item);
-      if (!gun || (s.holdingSerial && (serial(eq.item) !== s.holdingSerial || eq.slot !== s.holdingSlot))) s.trigger = false;
-      if (gun && !isReloadItem(eq.item) && initialize(eq.item, gun)) eq.inv.setItem(eq.slot, eq.item);
+      if (forms.has(player.id) || s.reload || (s.holdingDimension && player.dimension.id !== s.holdingDimension) || !gun || (s.holdingSerial && (serial(eq.item) !== s.holdingSerial || eq.slot !== s.holdingSlot))) s.trigger = false;
+      if (gun && !isReloadItem(eq.item) && !s.trigger) initializeEquipped(eq, gun);
       if (gun && s.trigger && gun.automatic) shoot(player, s, eq, gun);
       if (system.currentTick % 3 === 0) hud(player, s, equipped(player), gun);
-    } catch (error) { report(error); }
+    } catch (error) { state(player).trigger = false; report(error); }
   }
 }, 1);
 
@@ -391,7 +428,7 @@ async function openGuide(player) {
     cancelReload(player, s);
     while (player.isValid) {
       const root = new ActionFormData().title("Guns and Hunts · Энциклопедия").body(
-        "§6Guns and Hunts 1.2\n\n§f50 оружий, 8 калибров, два стола торговли за железо.\n\n§7Руководство автоматически помещается в первый слот при входе и возрождении. Предмет из этого слота переносится в свободный. Если инвентарь заполнен — освободи место, книга появится автоматически.\n\n§eОружие покупается пустым: сначала нужны патроны и перезарядка."
+        "§6Guns and Hunts 1.4.5\n\n§f50 оружий, 8 калибров, два стола торговли за железо.\n\n§7Руководство автоматически помещается в первый слот при входе и возрождении. Предмет из этого слота переносится в свободный. Если инвентарь заполнен — освободи место, книга появится автоматически.\n\n§eОружие покупается пустым: сначала нужны патроны и перезарядка."
       ).button("Каталог — все 50 оружий").button("Стрельба, урон и перезарядка").button("Патроны и совместимость").button("Рецепты и покупка").button("Закрыть");
       const res = await showForm(player, root);
       if (!res || res.canceled || res.selection >= 4) return;
@@ -442,9 +479,9 @@ world.afterEvents.playerSpawn.subscribe(event => {
       s.hud = false;
       deliverGuide(player, s);
       if (s.guidePending) tell(player, "§eОсвободи один слот: руководство появится в первом слоте, предметы не удаляются.");
-      if (!player.getDynamicProperty("gh:welcomed_1_4_4")) {
-        tell(player, "§aGuns and Hunts 1.4.4 PNG 3D: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
-        player.setDynamicProperty("gh:welcomed_1_4_4", true);
+      if (!player.getDynamicProperty("gh:welcomed_1_4_5")) {
+        tell(player, "§aGuns and Hunts 1.4.5 PNG 3D: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
+        player.setDynamicProperty("gh:welcomed_1_4_5", true);
       }
     } catch (error) { report(error); }
   }, 2);
