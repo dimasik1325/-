@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { world, system, tick, Player, ItemStack, LivingEntity } from './mocks/server.js';
 import { responses, pages } from './mocks/server-ui.js';
+import { CATALOG } from '../packs/GunsAndHunts_BP/scripts/catalog.js';
 import { countItems } from '../packs/GunsAndHunts_BP/scripts/core.js';
 await import('../packs/GunsAndHunts_BP/scripts/main.js');
 let sequence=0;
@@ -259,4 +260,36 @@ test('tracer is one moving streak from the same muzzle as the flash, not head-ce
   assert.ok(vars['variable.gh_life']>0 && vars['variable.gh_life']<=.35);
   const dir=vars['variable.gh_direction'];assert.ok(Math.abs(Math.hypot(dir.x,dir.y,dir.z)-1)<1e-8);
   assert.ok(dir.z>.9);
+});
+
+
+test('all 50 weapons debit one round and apply their own exact body damage to a cow',async()=>{
+  for(const gun of CATALOG.weapons){
+    const p=setup(gun.id,gun.ammo.slice(5));loaded(p,gun.magazine);
+    const cow=new LivingEntity('damage-'+gun.id,'minecraft:cow',1000);
+    cow.getHeadLocation=()=>({x:0,y:3,z:5}); // Body hit, no head bonus.
+    p.dimension.targets=[{entity:cow,distance:5}];
+    start(p);stop(p);await tick(1);
+    assert.equal(rounds(p),gun.magazine-1,gun.id+' ammo');
+    assert.equal(cow.damageCalls.length,1,gun.id+' damage calls (pellets aggregate)');
+    const expected=gun.damage*gun.pellets;
+    assert.ok(Math.abs(cow.damageCalls[0].amount-expected)<1e-8,gun.id+' uses own catalogue HP');
+    assert.ok(Math.abs(cow.health-(1000-expected))<1e-8,gun.id+' reduces health');
+  }
+});
+
+test('failed native ray reports an actionable error instead of silently simulating a hit',async()=>{
+  const p=setup();loaded(p,17);
+  p.dimension.getEntitiesFromRay=()=>{throw Error('Simulated native ray failure');};
+  const warn=console.warn;console.warn=()=>{};
+  try{start(p);stop(p);await tick(1);}finally{console.warn=warn;}
+  assert.ok(p.messages.some(x=>x.includes('Ошибка проверки попадания')));
+  assert.equal(p.sounds.includes('gh.hit'),false);
+});
+test('native damage rejection is visible and never forces health or fakes hitmarker',async()=>{
+  const p=setup();loaded(p,17);const cow=new LivingEntity('rejected-damage');
+  cow.applyDamage=()=>false;p.dimension.targets=[{entity:cow,distance:5}];
+  start(p);stop(p);await tick(1);
+  assert.equal(cow.health,20);assert.equal(p.sounds.includes('gh.hit'),false);
+  assert.ok(p.messages.some(x=>x.includes('Minecraft отклонил урон')));
 });

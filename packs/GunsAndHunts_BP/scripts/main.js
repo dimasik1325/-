@@ -8,7 +8,7 @@ import {
   roundsToLoad, spreadDirection, distance, purchasePlan, commitPurchase, placeGuideFirst,
 } from "./core.js";
 
-import { traceBullet, damageBullet, along, muzzlePosition, bulletPath } from "./combat.js";
+import { traceBullet, damageBullet, along, muzzlePosition, bulletPath, resolveShot } from "./combat.js";
 import { MUZZLES } from "./muzzles.js";
 import { weaponPage, GUIDE_CONTROLS, GUIDE_RECIPES } from "./guide.js";
 
@@ -25,12 +25,17 @@ function report(error) {
     console.warn(`[Guns and Hunts] ${error?.stack ?? error}`);
   }
 }
+function damageWarning(player, s, message) {
+  if (system.currentTick - s.lastDamageWarning < 100) return;
+  s.lastDamageWarning = system.currentTick;
+  tell(player, `§c${message}`);
+}
 function cosmetic(fn) { try { fn(); } catch { /* Sound/particles must never break game logic. */ } }
 function inventory(player) { return player.getComponent("minecraft:inventory")?.container; }
 function state(player) {
   let s = players.get(player.id);
   if (!s) {
-    s = { trigger: false, nextShot: 0, reload: undefined, hud: false, lastHudText: "", lastHudTick: -100, lastDry: -100, hitsUntil: 0, holdingSerial: "", holdingSlot: -1, guidePending: false };
+    s = { trigger: false, nextShot: 0, reload: undefined, hud: false, lastHudText: "", lastHudTick: -100, lastDry: -100, hitsUntil: 0, lastDamageWarning: -1000, holdingSerial: "", holdingSlot: -1, guidePending: false };
     players.set(player.id, s);
   }
   return s;
@@ -171,11 +176,13 @@ function shoot(player, s, eq, gun) {
   const hits = new Map();
   for (let pellet = 0; pellet < gun.pellets; pellet++) {
     const dir = spreadDirection(view, gun.spread);
-    // Eye ray selects the crosshair aim point; the real collision/damage ray
-    // starts at the barrel and cannot skip nearby cover beside the camera.
-    const aim = traceBullet(player, origin, dir, gun.range);
-    const path = bulletPath(muzzle, aim.point);
-    const result = traceBullet(player, muzzle, path.direction, Math.min(gun.range, path.length + .01));
+    // Native eye hit is authoritative; barrel offset checks cover, not a second
+    // entity intersection at the edge of the first hit's bounding box.
+    const result = resolveShot(player, origin, dir, gun.range, muzzle);
+    if (result.error) {
+      report(new Error(`Bullet ray: ${result.error}`));
+      damageWarning(player, s, "Ошибка проверки попадания. Сохрани Content Log и версию Minecraft.");
+    }
     if (result.entity && (result.entity.typeId !== "minecraft:player" || world.gameRules.pvp)) {
       const entry = hits.get(result.entity.id) ?? { entity: result.entity, damage: 0 };
       let headshot = false;
@@ -210,8 +217,13 @@ function shoot(player, s, eq, gun) {
         if (damageBullet(player, entity, damage, world.gameRules.pvp)) {
           s.hitsUntil = system.currentTick + 6;
           cosmetic(() => player.playSound("gh.hit", { volume: .3 }));
+        } else {
+          damageWarning(player, s, "Цель найдена, но Minecraft отклонил урон (неуязвимость / режим / правила).");
         }
-      } catch (error) { report(error); }
+      } catch (error) {
+        report(error);
+        damageWarning(player, s, "Ошибка применения урона. Сохрани Content Log и версию Minecraft.");
+      }
     }
   });
   play(player, gun.category, gun.id === "vss" ? .35 : .8);
@@ -428,7 +440,7 @@ async function openGuide(player) {
     cancelReload(player, s);
     while (player.isValid) {
       const root = new ActionFormData().title("Guns and Hunts · Энциклопедия").body(
-        "§6Guns and Hunts 1.4.5\n\n§f50 оружий, 8 калибров, два стола торговли за железо.\n\n§7Руководство автоматически помещается в первый слот при входе и возрождении. Предмет из этого слота переносится в свободный. Если инвентарь заполнен — освободи место, книга появится автоматически.\n\n§eОружие покупается пустым: сначала нужны патроны и перезарядка."
+        "§6Guns and Hunts 1.4.6\n\n§f50 оружий, 8 калибров, два стола торговли за железо.\n\n§7Руководство автоматически помещается в первый слот при входе и возрождении. Предмет из этого слота переносится в свободный. Если инвентарь заполнен — освободи место, книга появится автоматически.\n\n§eОружие покупается пустым: сначала нужны патроны и перезарядка."
       ).button("Каталог — все 50 оружий").button("Стрельба, урон и перезарядка").button("Патроны и совместимость").button("Рецепты и покупка").button("Закрыть");
       const res = await showForm(player, root);
       if (!res || res.canceled || res.selection >= 4) return;
@@ -479,9 +491,9 @@ world.afterEvents.playerSpawn.subscribe(event => {
       s.hud = false;
       deliverGuide(player, s);
       if (s.guidePending) tell(player, "§eОсвободи один слот: руководство появится в первом слоте, предметы не удаляются.");
-      if (!player.getDynamicProperty("gh:welcomed_1_4_5")) {
-        tell(player, "§aGuns and Hunts 1.4.5 PNG 3D: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
-        player.setDynamicProperty("gh:welcomed_1_4_5", true);
+      if (!player.getDynamicProperty("gh:welcomed_1_4_6")) {
+        tell(player, "§aGuns and Hunts 1.4.6 PNG 3D: руководство с каталогом 50 оружий — в первом слоте. Используй книгу, чтобы открыть.");
+        player.setDynamicProperty("gh:welcomed_1_4_6", true);
       }
     } catch (error) { report(error); }
   }, 2);

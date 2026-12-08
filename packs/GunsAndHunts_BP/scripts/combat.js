@@ -14,9 +14,9 @@ export function traceBullet(player, origin, direction, range) {
     let block;
     try {
       block = dimension.getBlockFromRay(start, direction, { maxDistance: length, includeLiquidBlocks: false, includePassableBlocks: false });
-    } catch {
+    } catch (error) {
       // Never continue a shot through an unloaded/unqueryable region.
-      return { point: start, length: offset };
+      return { point: start, length: offset, blocked: true, error: String(error) };
     }
     let wallDistance = length;
     if (block) {
@@ -31,8 +31,8 @@ export function traceBullet(player, origin, direction, range) {
           maxDistance: wallDistance, ignoreBlockCollision: false,
           includeLiquidBlocks: false, includePassableBlocks: false,
         });
-      } catch {
-        return { point: start, length: offset };
+      } catch (error) {
+        return { point: start, length: offset, blocked: true, error: String(error) };
       }
     }
     hits.sort((a, b) => a.distance - b.distance);
@@ -46,7 +46,7 @@ export function traceBullet(player, origin, direction, range) {
         return { entity: hit.entity, point: along(origin, direction, distance), length: distance };
       } catch { /* One despawning entity must not swallow the next valid target. */ }
     }
-    if (block) return { point: along(start, direction, wallDistance), length: offset + wallDistance };
+    if (block) return { point: along(start, direction, wallDistance), length: offset + wallDistance, blocked: true };
   }
   return { point: along(origin, direction, range), length: range };
 }
@@ -58,7 +58,7 @@ export function damageBullet(player, target, damage, pvp) {
   // Do not bypass creative/spectator immunity, armor, shields or hurt cooldowns.
   const mode = target.typeId === "minecraft:player" ? String(target.getGameMode?.() ?? "").toLowerCase() : "";
   if (mode === "creative" || mode === "spectator") return false;
-  return target.applyDamage(Math.max(1, Math.round(damage)), {
+  return target.applyDamage(Math.max(.1, damage), {
     cause: EntityDamageCause.entityAttack, damagingEntity: player,
   });
 }
@@ -82,4 +82,34 @@ export function bulletPath(start, end) {
   const dx = end.x - start.x, dy = end.y - start.y, dz = end.z - start.z;
   const length = Math.hypot(dx, dy, dz);
   return { length, direction: length > 1e-8 ? { x: dx / length, y: dy / length, z: dz / length } : { x: 0, y: 0, z: 1 } };
+}
+
+/** Preserve the eye-ray target; do NOT require a second offset ray to rediscover
+ * the same entity at the exact boundary of its AABB. That ray can graze/miss the
+ * face even though the crosshair has a valid hit. Check barrel-to-impact BLOCKS
+ * only, so the visual barrel cannot discard a native entity hit or shoot cover.
+ */
+export function resolveShot(player, origin, direction, range, muzzle) {
+  const aim = traceBullet(player, origin, direction, range);
+  const path = bulletPath(muzzle, aim.point);
+  for (let offset = 0; offset < path.length; offset += 32) {
+    const start = along(muzzle, path.direction, offset);
+    const length = Math.min(32, path.length - offset);
+    let block;
+    try {
+      block = player.dimension.getBlockFromRay(start, path.direction, {
+        maxDistance: length, includeLiquidBlocks: false, includePassableBlocks: false,
+      });
+    } catch (error) {
+      return { point: start, length: offset, blocked: true, error: String(error) };
+    }
+    if (block) {
+      const b = block.block.location, f = block.faceLocation;
+      const d = Math.max(0, Math.min(length, (b.x + f.x - start.x) * path.direction.x +
+        (b.y + f.y - start.y) * path.direction.y + (b.z + f.z - start.z) * path.direction.z));
+      // A wall at the aim endpoint is still a wall, never a target behind it.
+      return { point: along(start, path.direction, d), length: offset + d, blocked: true };
+    }
+  }
+  return aim;
 }

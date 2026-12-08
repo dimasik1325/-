@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { muzzlePosition, bulletPath, traceBullet } from '../packs/GunsAndHunts_BP/scripts/combat.js';
+import { muzzlePosition, bulletPath, traceBullet, resolveShot, damageBullet } from '../packs/GunsAndHunts_BP/scripts/combat.js';
 import { MUZZLES } from '../packs/GunsAndHunts_BP/scripts/muzzles.js';
 import { CATALOG } from '../packs/GunsAndHunts_BP/scripts/catalog.js';
 const read=path=>JSON.parse(fs.readFileSync(new URL('../'+path,import.meta.url),'utf8'));
@@ -59,4 +59,47 @@ test('bullet streak uses bounded emitter velocity/lifetime rather than stationar
   assert.ok(c['minecraft:particle_motion_dynamic']);
   assert.equal(particle.description.basic_render_parameters.texture,'textures/particle/gh_tracer');
   assert.equal(fs.existsSync(new URL('../packs/GunsAndHunts_RP/textures/particle/gh_square.png',import.meta.url)),false);
+});
+
+
+test('offset barrel cannot erase native eye hit by requiring another entity intersection',()=>{
+  const cow={id:'cow',typeId:'minecraft:cow',isValid:true,getComponent:()=>({currentValue:20})};
+  let queries=0;
+  const player={id:'p',dimension:{getBlockFromRay(){return undefined;},
+    getEntitiesFromRay(start){
+      queries++;
+      // Only the native eye ray intersects this finite silhouette. A shifted
+      // second ray would miss at the surface (the 1.4.5 regression).
+      return Math.abs(start.x)<1e-9 ? [{entity:cow,distance:5}] : [];
+    },
+  }};
+  const origin={x:0,y:1.3,z:0},view={x:0,y:0,z:1},muzzle={x:-.45,y:1.1,z:1};
+  const oldAim=traceBullet(player,origin,view,20),oldPath=bulletPath(muzzle,oldAim.point);
+  assert.equal(traceBullet(player,muzzle,oldPath.direction,oldPath.length+.01).entity,undefined);
+  queries=0;
+  const hit=resolveShot(player,origin,view,20,muzzle);
+  assert.equal(hit.entity,cow);assert.equal(queries,1,'no second entity query at AABB boundary');
+  assert.equal(hit.length,5);
+});
+test('preserving eye target still rejects a low block on barrel-to-target path',()=>{
+  const cow={id:'cow',getComponent:()=>({})};
+  const player={id:'p',dimension:{
+    getEntitiesFromRay(){return [{entity:cow,distance:5}];},
+    getBlockFromRay(start,dir,opts){
+      if(start.y>=1.5)return undefined;
+      const d=(2-start.z)/dir.z;
+      if(d<0 || d>opts.maxDistance)return undefined;
+      const x=start.x+dir.x*d,y=start.y+dir.y*d;
+      return {block:{location:{x:-1,y:1,z:2}},faceLocation:{x:x+1,y:y-1,z:0}};
+    },
+  }};
+  const hit=resolveShot(player,{x:0,y:1.6,z:0},{x:0,y:0,z:1},20,{x:-.4,y:1.2,z:1});
+  assert.equal(hit.entity,undefined);assert.equal(hit.blocked,true);assert.ok(Math.abs(hit.point.z-2)<1e-8);
+});
+test('individual fractional damage reaches applyDamage unchanged, not rounded to shared integers',()=>{
+  const amounts=[];const target={id:'cow',typeId:'minecraft:cow',isValid:true,
+    applyDamage(amount){amounts.push(amount);return true;}};
+  assert.equal(new Set(CATALOG.weapons.map(g=>g.damage)).size,50);
+  for(const gun of CATALOG.weapons){assert.equal(damageBullet({isValid:true},target,gun.damage,true),true);}
+  assert.deepEqual(amounts,CATALOG.weapons.map(g=>g.damage));
 });
