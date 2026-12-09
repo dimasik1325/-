@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>DEAD ZONE — Шутер против зомби</title>
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="viewport"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="crosshair">
+    <div class="ch-dot"></div>
+    <div class="ch ch-l"></div><div class="ch ch-r"></div><div class="ch ch-t"></div><div class="ch ch-b"></div>
+  </div>
+  <div id="hitmarker"></div>
+  <div id="dmg-flash"></div>
+  <div id="lowheatlh"></div>
+  <div id="objective"></div>
+
+  <div id="top-left">
+    <div class="round-label">ВОЛНА</div>
+    <div id="round">1</div>
+  </div>
+
+  <div id="top-right">
+    <div class="kills-badge"><span id="kills">0</span><small>убито</small></div>
+    <div class="score-badge"><span id="score">0</span><small>очки</small></div>
+  </div>
+
+  <div id="minimap-wrap">
+    <canvas id="minimap" width="180" height="180"></canvas>
+  </div>
+
+  <div id="bottom-left">
+    <div class="hp-row">
+      <div class="hp-icon">+</div>
+      <div class="hp-bar"><div id="hp-fill"></div></div>
+      <div id="hp-num">100</div>
+    </div>
+    <div id="perks">
+      <div id="perk-jug" class="perk hidden" title="Джаггернаут: больше здоровья">JUG</div>
+      <div id="perk-speed" class="perk hidden" title="Скорость: быстрее бег">SPD</div>
+      <div id="perk-dmg" class="perk hidden" title="Убойная сила: +урон">DMG</div>
+    </div>
+  </div>
+
+  <div id="bottom-right">
+    <div id="weapon-name">BULLPUP AR</div>
+    <div class="ammo-row">
+      <span id="ammo">30</span><span class="ammo-sep">/</span><span id="ammo-reserve">150</span>
+    </div>
+    <div id="reload-hint" class="hidden">ПЕРЕЗАРЯДКА — R</div>
+  </div>
+
+  <div id="weapon-slots">
+    <div class="slot active" data-slot="0"><b>1</b> AR</div>
+    <div class="slot" data-slot="1"><b>2</b> LMG</div>
+    <div class="slot" data-slot="2"><b>3</b> MRK</div>
+  </div>
+
+  <div id="killfeed"></div>
+  <div id="wave-banner" class="hidden"></div>
+</div>
+
+<div id="menu" class="screen">
+  <div class="menu-bg"></div>
+  <div class="menu-content">
+    <div class="logo">
+      <div class="logo-top">DEAD</div>
+      <div class="logo-bottom">ZONE</div>
+      <div class="logo-sub">ВЫЖИВИ. СТРЕЛЯЙ. ПЕРЕЗАРЯЖАЙСЯ.</div>
+    </div>
+    <button id="btn-play" class="btn">НАЧАТЬ ИГРУ</button>
+    <div class="menu-foot">
+      <div class="controls">
+        <span><b>WASD</b> движение</span>
+        <span><b>МЫШЬ</b> прицел</span>
+        <span><b>ЛКМ</b> огонь</span>
+        <span><b>ПКМ</b> прицеливание</span>
+        <span><b>R</b> перезарядка</span>
+        <span><b>SHIFT</b> бег</span>
+        <span><b>ПРОБЕЛ</b> прыжок</span>
+        <span><b>1/2/3</b> оружие</span>
+        <span><b>F</b> фонарь</span>
+        <span><b>F11</b> полный экран</span>
+        <span><b>ESC</b> пауза</span>
+      </div>
+      <p class="credits">3D-модели: Sketchfab — «Zombie (Rigged &amp; Animated)» Aiden Studios, «Zombie Hazmat» LxNazarov (CC BY 4.0); «Thin Zombie» Rosswet Mobile (CC BY 3.0, OpenGameArt); оружие: «Bullpup Assault Rifle» hunter26, «Heavy Assault Rifle» pixelgrapher, «Sci-Fi Gun» Pieter Ferreira (CC BY 4.0). Анимации встроены в сами модели.</p>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="pause-box">
+    <h2>ПАУЗА</h2>
+    <button id="btn-resume" class="btn">ПРОДОЛЖИТЬ</button>
+    <button id="btn-restart" class="btn ghost">НАЧАТЬ ЗАНОВО</button>
+    <div class="sens">
+      <label>Чувствительность мыши <span id="sens-val">1.0</span></label>
+      <input id="sens" type="range" min="0.2" max="3" step="0.1" value="1" />
+    </div>
+    <div class="sens">
+      <label>Громкость <span id="vol-val">80%</span></label>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8" />
+    </div>
+    <button id="btn-quit" class="btn ghost small">В ГЛАВНОЕ МЕНЮ</button>
+  </div>
+</div>
+
+<div id="gameover" class="screen hidden">
+  <div class="go-box">
+    <h2>ВЫ ПОГИБЛИ</h2>
+    <div class="go-stats">
+      <div><span id="go-round">1</span><small>волна</small></div>
+      <div><span id="go-kills">0</span><small>убито</small></div>
+      <div><span id="go-score">0</span><small>очки</small></div>
+    </div>
+    <button id="btn-again" class="btn">ПОПРОБОВАТЬ СНОВА</button>
+  </div>
+</div>
+
+<div id="click-to-play" class="hidden">КЛИКНИТЕ, ЧТОБЫ ЗАХВАТИТЬ МЫШЬ</div>
+<div id="loading" class="screen"><div class="loader"><div class="load-bar"><div id="load-fill"></div></div><div id="load-text">ЗАГРУЗКА АССЕТОВ…</div></div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
