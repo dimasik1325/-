@@ -690,14 +690,28 @@ class Game {
     this.time += dt;
     try {
       this.update(dt, this.time);
+      this.renderer.render(this.scene, this.camera);
     } catch (e) {
+      // Report the first fatal frame error instead of a silent black screen.
+      if (!this._frameErrorShown) {
+        this._frameErrorShown = true;
+        if (typeof window.__dzFatal === 'function') {
+          window.__dzFatal('Кадр игры упал с ошибкой', (e && e.stack) || String(e));
+        }
+      }
       console.error(e);
     }
-    this.renderer.render(this.scene, this.camera);
   }
 }
 
 // boot
 window.addEventListener('DOMContentLoaded', () => {
-  window.game = new Game();
+  try {
+    window.game = new Game();
+  } catch (e) {
+    console.error(e);
+    if (typeof window.__dzFatal === 'function') {
+      window.__dzFatal('Не удалось запустить игру', (e && e.stack) || String(e));
+    }
+  }
 });

@@ -29,8 +29,8 @@ def block(key, value=b'', wValueLength=0, wType=0, children=b''):
 fixed = struct.pack('<IIIIIIIIIIIII', 0xFEEF04BD, 0x00010000, 0x00010000, 0x00010000,
                     1, 0, 0x00040004, 1, 1, 0, 0, 1, 1)
 kv = [('CompanyName','DEAD ZONE'),('FileDescription','DEAD ZONE - zombie survival FPS'),
-      ('FileVersion','1.0.0'),('InternalName','DeadZone'),('OriginalFilename','DeadZone.exe'),
-      ('ProductName','DEAD ZONE'),('ProductVersion','1.0.0')]
+      ('FileVersion','1.1.0'),('InternalName','DeadZone'),('OriginalFilename','DeadZone.exe'),
+      ('ProductName','DEAD ZONE'),('ProductVersion','1.1.0')]
 strings = b''
 for k, v in kv:
     kz = pad4s((k+'\x00').encode('utf-16-le'))
@@ -46,5 +46,6 @@ root_body = pad4s(fixed + sfi + vfi)
 vs = struct.pack('<HHH', 6+len('VS_VERSION_INFO'.encode('utf-16-le')+b'\x00\x00')+len(root_body),
                  len(fixed), 0) + 'VS_VERSION_INFO'.encode('utf-16-le')+b'\x00\x00' + root_body
 out += entry(16, 1, pad4s(vs))
+os.makedirs('/tmp/build', exist_ok=True)
 open('/tmp/build/appres.res','wb').write(out)
 print('res', len(out))
