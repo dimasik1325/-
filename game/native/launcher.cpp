@@ -598,7 +598,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int show) {
 
   int sw = GetSystemMetrics(SM_CXSCREEN);
   int sh = GetSystemMetrics(SM_CYSCREEN);
-  int w = (int)(sw * 0.86), h = (int)(sh * 0.86);
+  int w = (int)(sw * 0.90), h = (int)(sh * 0.90);
   g_hwnd = CreateWindowExW(0, L"DeadZoneWnd", kTitle,
                            WS_OVERLAPPEDWINDOW | WS_VISIBLE | WS_CLIPCHILDREN,
                            (sw - w) / 2, (sh - h) / 2, w, h,

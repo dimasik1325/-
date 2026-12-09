@@ -220,6 +220,7 @@ export class World {
       roof: new THREE.MeshStandardMaterial({ color: 0x3a3d40, roughness: 0.9, metalness: 0.2 }),
       glass: new THREE.MeshStandardMaterial({ color: 0x1b2a2c, roughness: 0.15, metalness: 0.5, transparent: true, opacity: 0.55 }),
       emissive: new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffb95e, emissiveIntensity: 2.2 }),
+      bulb: new THREE.MeshBasicMaterial({ color: 0xffd9a0 }),
     };
   }
 
@@ -259,6 +260,7 @@ export class World {
   _buildLights(renderer) {
     const hemi = new THREE.HemisphereLight(0x64789a, 0x1d1a14, 0.95);
     this.scene.add(hemi);
+    this.hemi = hemi;
 
     const moon = new THREE.DirectionalLight(0xc2d4f0, 1.15);
     moon.position.set(-45, 60, 30);
@@ -275,6 +277,62 @@ export class World {
 
     const amb = new THREE.AmbientLight(0x3d4a63, 0.55);
     this.scene.add(amb);
+    this.amb = amb;
+  }
+
+  // Applied by Game.applyQuality(): shadows, fog, light counts, textures.
+  setQuality(preset) {
+    const shadows = !!preset.shadows;
+    if (this.moon) {
+      this.moon.castShadow = shadows;
+      const size = preset.shadowMapSize || 1024;
+      if (this.moon.shadow.mapSize.x !== size) {
+        this.moon.shadow.mapSize.set(size, size);
+        if (this.moon.shadow.map) {
+          this.moon.shadow.map.dispose();
+          this.moon.shadow.map = null;
+        }
+      }
+      this.moon.shadow.needsUpdate = true;
+    }
+    if (this.scene.fog) this.scene.fog.density = preset.fog || 0.0165;
+    if (this.hemi) this.hemi.intensity = 0.95 + (preset.pointLightScale ? 0.1 : 0.6);
+    if (this.amb) this.amb.intensity = 0.55 + (preset.pointLightScale ? 0 : 0.35);
+
+    // point lights (street lamps + burning barrel) are the main fill light here
+    const scale = preset.pointLightScale === undefined ? 1 : preset.pointLightScale;
+    const maxLamps = preset.lamps === undefined ? this.lampLights.length : preset.lamps;
+    if (this.extraLights) {
+      this.extraLights.forEach((e, i) => {
+        const on = maxLamps > this.lampLights.length + i && scale > 0.01;
+        e.light.visible = on;
+        e.light.intensity = on ? e.base * scale : 0;
+      });
+    }
+    this.lampLights.forEach((l, i) => {
+      const on = i < maxLamps && scale > 0.01;
+      l.light.visible = on;
+      l.bulb.visible = on;
+      l.bulb.material = on ? (this.mat.emissive) : this.mat.bulb;
+      l.light.intensity = on ? l.base * scale : 0;
+    });
+    if (this.fireLight) {
+      this.fireLight.visible = scale > 0.01;
+      this.fireIntensityMod = scale > 0.01 ? scale : 0;
+    }
+    // texture filtering quality
+    const aniso = preset.anisotropy || 4;
+    this.scene.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      const maps = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of maps) {
+        for (const key of ['map', 'normalMap', 'roughnessMap', 'emissiveMap', 'alphaMap']) {
+          const t = m && m[key];
+          if (t && t.anisotropy !== undefined) t.anisotropy = aniso;
+        }
+        m.needsUpdate = true;
+      }
+    });
   }
 
   _addBox(w, h, d, x, y, z, mat, opts = {}) {
@@ -477,6 +535,14 @@ export class World {
     fireLight.position.set(-12.5, 1.6, -6);
     this.scene.add(fireLight);
     this.fireLight = fireLight;
+    this.extraLights = [];
+    for (const [x, z, col] of [[-24, -24, 0x88bbff], [22, -34, 0xffb070], [34, 18, 0x9fd0ff], [-36, 26, 0xffa860]]) {
+      const l = new THREE.PointLight(col, 0, 16, 2);
+      l.position.set(x, 3.2, z);
+      l.visible = false;
+      this.scene.add(l);
+      this.extraLights.push({ light: l, base: 6.5 });
+    }
 
     // scattered crates & barrels for cover
     const scatter = [
@@ -613,13 +679,14 @@ export class World {
       if (l.dead) {
         const f = Math.sin(t * 21 + l.flicker) * Math.sin(t * 7.3 + l.flicker * 2);
         l.light.intensity = f > 0.55 ? l.base * (0.6 + Math.random() * 0.4) : 0;
-        l.bulb.material = l.light.intensity > 1 ? this.mat.emissive : l.bulb.material;
+        if (l.light.visible) l.bulb.material = l.light.intensity > 1 ? this.mat.emissive : this.mat.bulb;
       } else {
         l.light.intensity = l.base * (0.94 + Math.sin(t * 3 + l.flicker) * 0.06);
       }
     }
-    if (this.fireLight) {
-      this.fireLight.intensity = 7 + Math.sin(t * 12) * 2 + Math.random() * 2;
+    if (this.fireLight && this.fireLight.visible) {
+      const k = this.fireIntensityMod === undefined ? 1 : this.fireIntensityMod;
+      this.fireLight.intensity = (7 + Math.sin(t * 12) * 2 + Math.random() * 2) * k;
     }
   }
 }

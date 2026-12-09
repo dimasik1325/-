@@ -29,8 +29,8 @@ def block(key, value=b'', wValueLength=0, wType=0, children=b''):
 fixed = struct.pack('<IIIIIIIIIIIII', 0xFEEF04BD, 0x00010000, 0x00010000, 0x00010000,
                     1, 0, 0x00040004, 1, 1, 0, 0, 1, 1)
 kv = [('CompanyName','DEAD ZONE'),('FileDescription','DEAD ZONE - zombie survival FPS'),
-      ('FileVersion','1.1.0'),('InternalName','DeadZone'),('OriginalFilename','DeadZone.exe'),
-      ('ProductName','DEAD ZONE'),('ProductVersion','1.1.0')]
+      ('FileVersion','1.2.0'),('InternalName','DeadZone'),('OriginalFilename','DeadZone.exe'),
+      ('ProductName','DEAD ZONE'),('ProductVersion','1.2.0')]
 strings = b''
 for k, v in kv:
     kz = pad4s((k+'\x00').encode('utf-16-le'))

@@ -67,7 +67,7 @@ class Zombie {
 
     root.traverse((o) => {
       if (o.isMesh) {
-        o.castShadow = true;
+        o.castShadow = mgr.shadowsEnabled !== false;
         o.receiveShadow = true;
         o.frustumCulled = false;
         if (o.material) {
@@ -285,9 +285,11 @@ class Zombie {
     // simple ground snap (all props are on flat ground here)
     this.group.position.y = 0;
 
-    // LOD-ish: disable shadows when far
-    if (dist > 34) {
-      for (const m of this.meshes) m.castShadow = false;
+    // LOD-ish: disable shadows when far (or when the preset has no shadows)
+    const wantShadow = this.mgr.shadowsEnabled !== false && dist <= 34;
+    if (this._shadowState !== wantShadow) {
+      this._shadowState = wantShadow;
+      for (const m of this.meshes) m.castShadow = wantShadow;
     }
   }
 
@@ -340,9 +342,15 @@ export class ZombieManager {
     this.onPlayerDamage = null;
     this.groanTimer = 2;
     this.activeCap = 26;
+    this.shadowsEnabled = true;
   }
 
   setWave(w) { this.wave = w; }
+
+  setShadows(on) {
+    this.shadowsEnabled = !!on;
+    if (!on) for (const z of this.zombies) for (const m of z.meshes) m.castShadow = false;
+  }
 
   spawn(typeKey, pos) {
     const def = ZOMBIE_TYPES[typeKey];

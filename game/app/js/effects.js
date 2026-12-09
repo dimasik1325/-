@@ -77,6 +77,20 @@ export class Effects {
     this.tIdx = 0;
   }
 
+  // Called by Game.applyQuality() — keeps particle/decals cost in line with the preset.
+  setQuality(preset) {
+    this.particleScale = preset.particles || 1;
+    this.maxDecals = preset.decals || 90;
+    for (let i = 0; i < this.particles.length; i++) {
+      this.particles[i].sprite.visible = false;
+      this.particles[i].life = 0;
+    }
+    while (this.decals.length > this.maxDecals) {
+      const old = this.decals.shift();
+      this.scene.remove(old);
+    }
+  }
+
   muzzleFlash(camera, weapon) {
     const muzzle = weapon.model?.userData?.muzzle;
     const pos = new THREE.Vector3();
@@ -110,7 +124,7 @@ export class Effects {
 
   impact(point, normal, kind = 'concrete') {
     // sparks/dust particles
-    const n = kind === 'blood' ? 12 : 7;
+    const n = Math.max(1, Math.round((kind === 'blood' ? 12 : 7) * (this.particleScale || 1)));
     for (let i = 0; i < n; i++) {
       const p = this.particles[this.pIdx++ % this.particles.length];
       p.sprite.position.copy(point);
@@ -149,7 +163,7 @@ export class Effects {
       this.scene.add(d);
       this.decals.push(d);
     }
-    while (this.decals.length > this.maxDecals) {
+    while (this.decals.length > (this.maxDecals || 60)) {
       const old = this.decals.shift();
       this.scene.remove(old);
       old.geometry.dispose();
@@ -164,7 +178,7 @@ export class Effects {
     d.rotation.z = Math.random() * Math.PI;
     this.scene.add(d);
     this.decals.push(d);
-    while (this.decals.length > this.maxDecals) {
+    while (this.decals.length > (this.maxDecals || 60)) {
       const old = this.decals.shift();
       this.scene.remove(old);
       old.geometry.dispose();

@@ -5,6 +5,7 @@ import { Player } from './player.js';
 import { ZombieManager, ZOMBIE_TYPES } from './zombies.js';
 import { Effects } from './effects.js';
 import { AudioEngine } from './audio.js';
+import { QUALITY_PRESETS, QUALITY_ORDER, loadQualityKey, saveQualityKey } from './quality.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -29,6 +30,11 @@ class Game {
     this.hitMarkerTimeout = 0;
     this.mouseDown = false;
     this.bloodOverlay = 0;
+    this.qualityKey = loadQualityKey();
+    this.quality = QUALITY_PRESETS[this.qualityKey];
+    this._autoQualityDone = false;
+    this._fpsSamples = [];
+    this._lastFpsShown = 0;
 
     this._initRenderer();
     this._initInput();
@@ -39,16 +45,23 @@ class Game {
   _initRenderer() {
     this.canvas = $('viewport');
     this.renderer = new THREE.WebGLRenderer({
-      canvas: this.canvas, antialias: true, powerPreference: 'high-performance',
+      canvas: this.canvas,
+      antialias: !!this.quality.antialias,
+      powerPreference: 'high-performance',
       stencil: false,
+      alpha: false,
+      failIfMajorPerformanceCaveat: false,
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.quality.pixelRatio));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.enabled = !!this.quality.shadows;
+    this.renderer.shadowMap.type = this.quality.shadowType === 'pcfsoft'
+      ? THREE.PCFSoftShadowMap
+      : this.quality.shadowType === 'pcf' ? THREE.PCFShadowMap : THREE.BasicShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.38;
+    this.renderer.toneMappingExposure = this.quality.exposure;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.autoClear = true;
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(78, window.innerWidth / window.innerHeight, 0.03, 600);
@@ -58,8 +71,9 @@ class Game {
     window.addEventListener('resize', () => {
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
-      this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.applyResolution();
     });
+    this.applyResolution();
   }
 
   _initInput() {
@@ -99,10 +113,15 @@ class Game {
       this.input.keys[e.code] = true;
       if (e.code === 'Escape') {
         if (this.state === 'playing') this.pause();
-        else if (this.state === 'paused') this.resume();
+        else if (this.state === 'paused' && $('settings').classList.contains('hidden')) this.resume();
       }
       if (e.code === 'KeyR' && this.player) this.player.startReload();
       if (e.code === 'KeyF' && this.player) this.player.toggleFlashlight();
+      if (e.code === 'F3') {
+        if ($('settings').classList.contains('hidden')) this.openSettings();
+        else this.closeSettings();
+        e.preventDefault();
+      }
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => { this.input.keys[e.code] = false; });
@@ -112,6 +131,13 @@ class Game {
 
     // UI buttons
     $('btn-play').addEventListener('click', () => this.startGame());
+    $('btn-settings').addEventListener('click', () => this.openSettings());
+    $('btn-settings-close').addEventListener('click', () => this.closeSettings());
+    $('btn-settings-apply').addEventListener('click', () => {
+      this.applyQuality(this._pendingQuality || this.qualityKey, true);
+    });
+    $('btn-pause-settings').addEventListener('click', () => this.openSettings());
+    this._buildQualityCards();
     $('btn-resume').addEventListener('click', () => this.resume());
     $('btn-restart').addEventListener('click', () => this.startGame());
     $('btn-again').addEventListener('click', () => this.startGame());
@@ -189,6 +215,7 @@ class Game {
         this._menuZombies.push(z);
       }
     }
+    this.applyQuality(this.qualityKey, false);
     await new Promise((r) => setTimeout(r, 250));
     $('loading').classList.add('hidden');
     $('menu').classList.remove('hidden');
@@ -198,10 +225,10 @@ class Game {
 
   _setupMenuScene() {
     // brighten the scene a little while the menu is up
-    if (this.world && this.world.menuLight === undefined) {
-      this.world.menuLight = new THREE.DirectionalLight(0xbcd0ff, 0.9);
-      this.world.menuLight.position.set(-8, 12, 6);
-      this.scene.add(this.world.menuLight);
+    if (this.menuLight === undefined) {
+      this.menuLight = new THREE.DirectionalLight(0xbcd0ff, 0.9);
+      this.menuLight.position.set(-8, 12, 6);
+      this.scene.add(this.menuLight);
     }
     // slow orbit camera for the menu background
     this.menuCamAngle = 0;
@@ -209,6 +236,159 @@ class Game {
     this.camera.rotation.set(0, Math.PI, 0);
     this.camera.fov = 78;
     this.camera.updateProjectionMatrix();
+  }
+
+  // ---------------------------------------------------------------
+  // GRAPHICS QUALITY
+  // ---------------------------------------------------------------
+  applyResolution() {
+    const q = this.quality;
+    const pr = Math.min(window.devicePixelRatio || 1, q.pixelRatio) * (q.resolutionScale || 1);
+    this.renderer.setPixelRatio(Math.max(0.35, pr));
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+
+  applyQuality(key, persist = true) {
+    const preset = QUALITY_PRESETS[key] || QUALITY_PRESETS.medium;
+    this.qualityKey = preset.key;
+    this.quality = preset;
+    if (persist) saveQualityKey(preset.key);
+
+    const r = this.renderer;
+    r.shadowMap.enabled = !!preset.shadows;
+    r.shadowMap.type = preset.shadowType === 'pcfsoft' ? THREE.PCFSoftShadowMap
+      : preset.shadowType === 'pcf' ? THREE.PCFShadowMap : THREE.BasicShadowMap;
+    r.toneMappingExposure = preset.exposure;
+    this.applyResolution();
+
+    if (this.world && this.world.setQuality) this.world.setQuality(preset);
+    if (this.effects && this.effects.setQuality) this.effects.setQuality(preset);
+    if (this.zombies) {
+      this.zombies.shadows = !!preset.shadows && preset.shadowMapSize >= 1024;
+      this.zombies.activeCap = preset.key === 'potato' ? 14 : preset.key === 'low' ? 18 : 26;
+      if (this.zombies.setShadows) this.zombies.setShadows(!!preset.shadows);
+    }
+    // keep the ground material ground-truth dark only when there is no fill light
+    if (this.scene.fog && preset.fog) this.scene.fog.density = preset.fog;
+
+    this._updateQualityUI();
+    // one full frame with the new settings, then flush shader recompiles
+    try {
+      if (this.world) this.renderer.compile(this.scene, this.camera);
+    } catch (e) { /* compile() is best effort */ }
+    this._fpsSamples = [];
+    this._autoQualityDone = true;
+    console.log('[quality]', preset.key);
+  }
+
+  _buildQualityCards() {
+    const list = $('quality-list');
+    if (!list) return;
+    list.innerHTML = '';
+    for (const key of QUALITY_ORDER) {
+      const q = QUALITY_PRESETS[key];
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.dataset.key = key;
+      card.innerHTML = `<div class="q-name">${q.label}</div><div class="q-hint">${q.hint}</div>`;
+      card.addEventListener('click', () => {
+        this._pendingQuality = key;
+        this.applyQuality(key, true);
+      });
+      list.appendChild(card);
+    }
+    this._updateQualityUI();
+  }
+
+  _updateQualityUI() {
+    const list = $('quality-list');
+    if (list) {
+      for (const el of list.children) el.classList.toggle('active', el.dataset.key === this.qualityKey);
+    }
+    const det = $('quality-detail');
+    if (det) {
+      const q = this.quality;
+      det.innerHTML =
+        `<b>Разрешение рендера:</b> ${Math.round(q.pixelRatio * 100)}% · ` +
+        `<b>Тени:</b> ${q.shadows ? q.shadowMapSize + ' px' : 'выкл'} · ` +
+        `<b>Лампы:</b> ${q.lamps} · <b>Частицы:</b> ${Math.round(q.particles * 100)}% · ` +
+        `<b>Анизотропия:</b> x${q.anisotropy} · <b>Свечение:</b> ${q.bloom ? 'вкл' : 'выкл'}\n` +
+        `Текущий FPS: ${this._fps || '—'}`;
+    }
+  }
+
+  openSettings() {
+    if (this.state === 'playing') this.pause();
+    // never trap the user: release the mouse so the settings UI is clickable
+    if (document.pointerLockElement) document.exitPointerLock();
+    this._settingsReturnState = this.state;
+    this._returnScreen = this.state === 'paused' ? 'pause'
+      : this.state === 'playing' ? 'hud' : 'menu';
+    this._pendingQuality = this.qualityKey;
+    $('menu').classList.add('hidden');
+    $('pause').classList.add('hidden');
+    $('settings').classList.remove('hidden');
+    this._updateQualityUI();
+    this._startFpsMeter();
+  }
+
+  closeSettings() {
+    $('settings').classList.add('hidden');
+    this._stopFpsMeter();
+    if (this.state === 'paused') $('pause').classList.remove('hidden');
+    else $('menu').classList.remove('hidden');
+  }
+
+  _startFpsMeter() { this._fpsMeterOn = true; this._fpsFrames = 0; this._fpsT0 = performance.now(); }
+  _stopFpsMeter() { this._fpsMeterOn = false; }
+
+  _tickFps(dt, nowMs) {
+    // always keep a light fps estimate for the auto-quality logic
+    this._fpsSamples.push(dt);
+    if (this._fpsSamples.length > 90) this._fpsSamples.shift();
+    if (this._fpsMeterOn) {
+      this._fpsFrames++;
+      if (nowMs - this._fpsT0 > 500) {
+        this._fps = Math.round((this._fpsFrames * 1000) / (nowMs - this._fpsT0));
+        this._fpsFrames = 0;
+        this._fpsT0 = nowMs;
+        const el = $('fps-readout');
+        if (el) el.innerHTML = `FPS: <b>${this._fps}</b>`;
+        const det = $('quality-detail');
+        if (det) this._updateQualityUI();
+      }
+    }
+    // Automatic one-step downgrade when the machine cannot keep up with the
+    // default preset (the first ~6 s of gameplay only).
+    if (!this._autoQualityDone && this.state === 'playing' && this._fpsSamples.length >= 60) {
+      const avg = this._fpsSamples.reduce((a, b) => a + b, 0) / this._fpsSamples.length;
+      const fps = 1 / Math.max(0.0001, avg);
+      const idx = QUALITY_ORDER.indexOf(this.qualityKey);
+      if (fps < 24 && idx > 0) {
+        const next = QUALITY_ORDER[Math.max(0, idx - 2)];
+        console.warn('[quality] low fps', Math.round(fps), '->', next);
+        this.applyQuality(next, true);
+        this._toast(`Графика снижена до «${QUALITY_PRESETS[next].label}» — компьютер не тянет высокие настройки (F3)`);
+      } else {
+        this._autoQualityDone = true;
+      }
+    }
+  }
+
+  _toast(text) {
+    let el = document.getElementById('dz-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'dz-toast';
+      el.style.cssText = 'position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:60;' +
+        'background:rgba(0,0,0,.8);border:1px solid rgba(200,255,61,.5);color:#dcffd8;' +
+        'font:12px/1.5 inherit;letter-spacing:.06em;padding:8px 18px;max-width:80vw;text-align:center';
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.style.display = 'block';
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => { el.style.display = 'none'; }, 6000);
   }
 
   requestLock() {
@@ -243,7 +423,7 @@ class Game {
     $('pause').classList.add('hidden');
     $('gameover').classList.add('hidden');
     $('hud').classList.remove('hidden');
-    if (this.world && this.world.menuLight) this.world.menuLight.intensity = 0;
+    if (this.menuLight) this.menuLight.intensity = 0;
     this._updateHUD(true);
 
     this.requestLock();
@@ -273,7 +453,7 @@ class Game {
     $('hud').classList.add('hidden');
     $('gameover').classList.add('hidden');
     $('menu').classList.remove('hidden');
-    if (this.world && this.world.menuLight) this.world.menuLight.intensity = 0.9;
+    if (this.menuLight) this.menuLight.intensity = 0.9;
     if (document.pointerLockElement) document.exitPointerLock();
     this._setupMenuScene();
     this._menuZombies = [];
@@ -684,6 +864,71 @@ class Game {
     ctx.restore();
   }
 
+  // ---------------------------------------------------------------
+  // Frame watchdog: detects an all-black first frame and tells the user
+  // exactly what happened instead of leaving a black window.
+  // ---------------------------------------------------------------
+  _afterFrame(dt) {
+    this._tickFps(dt, performance.now());
+    if (this._blackChecked) return;
+    this._frameCount = (this._frameCount || 0) + 1;
+    if (this._frameCount !== 3) return;
+    this._blackChecked = true;
+    const info = this.renderer.info;
+    const drawn = (info.render.triangles || 0) + (info.render.lines || 0) + (info.render.points || 0);
+    if (drawn === 0) {
+      const msg = 'Рендер выдал пустой кадр: ни одной отрисованной поверхности.\n' +
+        'Вероятная причина — видеодрайвер/WebGL. Попробуйте пресет «КАРТОШКА» (F3) ' +
+        'или запустить игру в браузере (DeadZone.exe --browser).';
+      console.error(msg);
+      this._toast('Пустой кадр: откройте настройки графики клавишей F3');
+      if (typeof window.__dzFatal === 'function') window.__dzFatal('Пустой кадр рендера', msg);
+      return;
+    }
+    this._probeBrightness();
+  }
+
+  // One-off luminance probe: catches "the game renders but the screen is black"
+  // (too dark lighting, broken tone mapping, GPU weirdness).
+  _probeBrightness() {
+    const gl = this.renderer.getContext && this.renderer.getContext();
+    if (!gl || !gl.readPixels) return;
+    const W = this.renderer.domElement.width || 1280;
+    const H = this.renderer.domElement.height || 720;
+    const px = new Uint8Array(4);
+    let sum = 0, n = 0;
+    try {
+      for (let gy = 1; gy <= 5; gy++) {
+        for (let gx = 1; gx <= 7; gx++) {
+          const x = Math.floor((W * gx) / 8);
+          const y = Math.floor((H * gy) / 6);
+          gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          sum += (px[0] * 0.299 + px[1] * 0.587 + px[2] * 0.114);
+          n++;
+        }
+      }
+    } catch (e) {
+      return;
+    }
+    if (!n) return;
+    const lum = sum / n;
+    this._luma = Math.round(lum);
+    console.log('[probe] mean luminance', lum.toFixed(1));
+    if (lum > 3.5) return;
+    // Screen is essentially black although geometry was drawn: lift the image.
+    const boost = Math.min(2.2, this.quality.exposure + 0.55);
+    this.renderer.toneMappingExposure = boost;
+    if (this.world && this.world.amb) this.world.amb.intensity = 1.15;
+    if (this.world && this.world.hemi) this.world.hemi.intensity = 1.5;
+    this._toast('Кадр был почти чёрным — яркость поднята автоматически. Настройки: F3');
+    console.warn('[probe] auto-brightened to exposure', boost);
+    if (typeof window.chrome !== 'undefined' && window.chrome.webview) {
+      window.chrome.webview.postMessage(JSON.stringify({
+        kind: 'darkframe', message: 'mean luminance ' + lum.toFixed(1), where: this.qualityKey,
+      }));
+    }
+  }
+
   _animate() {
     requestAnimationFrame((ts) => this._animate());
     const dt = Math.min(0.05, this.clock.getDelta());
@@ -691,6 +936,7 @@ class Game {
     try {
       this.update(dt, this.time);
       this.renderer.render(this.scene, this.camera);
+      this._afterFrame(dt);
     } catch (e) {
       // Report the first fatal frame error instead of a silent black screen.
       if (!this._frameErrorShown) {
@@ -703,6 +949,8 @@ class Game {
     }
   }
 }
+
+export { Game };
 
 // boot
 window.addEventListener('DOMContentLoaded', () => {

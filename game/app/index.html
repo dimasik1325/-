@@ -76,6 +76,7 @@
       <div class="logo-sub">ВЫЖИВИ. СТРЕЛЯЙ. ПЕРЕЗАРЯЖАЙСЯ.</div>
     </div>
     <button id="btn-play" class="btn">НАЧАТЬ ИГРУ</button>
+    <button id="btn-settings" class="btn ghost">НАСТРОЙКИ ГРАФИКИ</button>
     <div class="menu-foot">
       <div class="controls">
         <span><b>WASD</b> движение</span>
@@ -88,6 +89,7 @@
         <span><b>1/2/3</b> оружие</span>
         <span><b>F</b> фонарь</span>
         <span><b>F11</b> полный экран</span>
+        <span><b>F3</b> настройки графики</span>
         <span><b>ESC</b> пауза</span>
       </div>
       <p class="credits">3D-модели: Sketchfab — «Zombie (Rigged &amp; Animated)» Aiden Studios, «Zombie Hazmat» LxNazarov (CC BY 4.0); «Thin Zombie» Rosswet Mobile (CC BY 3.0, OpenGameArt); оружие: «Bullpup Assault Rifle» hunter26, «Heavy Assault Rifle» pixelgrapher, «Sci-Fi Gun» Pieter Ferreira (CC BY 4.0). Анимации встроены в сами модели.</p>
@@ -100,6 +102,7 @@
     <h2>ПАУЗА</h2>
     <button id="btn-resume" class="btn">ПРОДОЛЖИТЬ</button>
     <button id="btn-restart" class="btn ghost">НАЧАТЬ ЗАНОВО</button>
+    <button id="btn-pause-settings" class="btn ghost">НАСТРОЙКИ ГРАФИКИ (F3)</button>
     <div class="sens">
       <label>Чувствительность мыши <span id="sens-val">1.0</span></label>
       <input id="sens" type="range" min="0.2" max="3" step="0.1" value="1" />
@@ -124,6 +127,23 @@
   </div>
 </div>
 
+
+<div id="settings" class="screen hidden">
+  <div class="settings-box">
+    <h2>НАСТРОЙКИ ГРАФИКИ</h2>
+    <div id="fps-readout" class="fps-readout">FPS: —</div>
+    <div id="quality-list" class="quality-list"></div>
+    <div id="quality-detail" class="quality-detail"></div>
+    <div class="settings-foot">
+      <button id="btn-settings-apply" class="btn">ПРИМЕНИТЬ</button>
+      <button id="btn-settings-close" class="btn ghost small">НАЗАД</button>
+    </div>
+    <div class="settings-note">
+      Пресеты меняют разрешение рендера, тени, свет, частицы и сглаживание.
+      Применение происходит сразу — игра перезапускать не нужно.
+    </div>
+  </div>
+</div>
 <div id="click-to-play" class="hidden">КЛИКНИТЕ, ЧТОБЫ ЗАХВАТИТЬ МЫШЬ</div>
 <div id="loading" class="screen"><div class="loader"><div class="load-bar"><div id="load-fill"></div></div><div id="load-text">ЗАГРУЗКА АССЕТОВ…</div></div></div>
 
