@@ -4,6 +4,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+echo "==> bundling the game (single classic script, no ES modules)"
+node tools/bundle.mjs
+
 echo "==> building launcher"
 cd native
 python3 -m ziglang c++ -target x86_64-windows-gnu -O2 -std=c++17 \
@@ -22,6 +25,7 @@ rm -rf dist && mkdir -p dist/DeadZone
 cp /tmp/DeadZone.exe dist/DeadZone/DeadZone.exe
 cp native/sdk/lib/WebView2Loader.dll dist/DeadZone/
 cp -r app dist/DeadZone/app
+# the pre-bundled file is what the page loads; the module sources stay for reference
 cp README.md dist/DeadZone/ 2>/dev/null || true
 
 echo "==> zipping"

@@ -5,8 +5,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>DEAD ZONE — Шутер против зомби</title>
 <link rel="stylesheet" href="style.css" />
-<script type="importmap">
-{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+<script>
+// Classic (non-module) script: works even when modules are blocked.
+// Opening index.html by double click uses the file:// protocol, where ES
+// modules and fetch() are disabled — that is the "assets never load" case.
+(function () {
+  if (location.protocol !== 'file:') return;
+  window.__dzFileBlocked = true;
+  document.addEventListener('DOMContentLoaded', function () {
+    var box = document.createElement('div');
+    box.setAttribute('style', [
+      'position:fixed', 'inset:0', 'z-index:2147483647', 'display:flex',
+      'align-items:center', 'justify-content:center', 'padding:40px',
+      'background:#07090a', 'color:#e6f0dc',
+      'font:15px/1.7 "Segoe UI",Arial,sans-serif', 'text-align:center'
+    ].join(';'));
+    box.innerHTML = '<div style="max-width:720px">' +
+      '<div style="font-size:34px;font-weight:800;letter-spacing:.2em;color:#c8ff3d">DEAD ZONE</div>' +
+      '<p style="margin-top:18px">Файл открыт напрямую с диска (<b>file://</b>). В этом режиме браузер ' +
+      'запрещает загрузку ES-модулей и моделей — поэтому экран чёрный и модели не грузятся.</p>' +
+      '<p style="margin-top:10px">Запустите <b>DeadZone.exe</b> из распакованного архива ' +
+      '(он сам раздаёт файлы игры), либо поднимите локальный сервер:</p>' +
+      '<pre style="margin-top:14px;padding:12px;background:#111;color:#c8ff3d;text-align:left;' +
+      'display:inline-block">cd app\npython -m http.server 8080\nhttp://localhost:8080</pre>' +
+      '</div>';
+    document.body.appendChild(box);
+  });
+})();
 </script>
 </head>
 <body>
@@ -147,6 +172,8 @@
 <div id="click-to-play" class="hidden">КЛИКНИТЕ, ЧТОБЫ ЗАХВАТИТЬ МЫШЬ</div>
 <div id="loading" class="screen"><div class="loader"><div class="load-bar"><div id="load-fill"></div></div><div id="load-text">ЗАГРУЗКА АССЕТОВ…</div></div></div>
 
-<script type="module" src="js/main.js"></script>
+<!-- Single classic bundle: no ES modules, no import map, no cross-file module
+     resolution. Works everywhere, including restricted embedded browsers. -->
+<script src="game.bundle.js"></script>
 </body>
 </html>

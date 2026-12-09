@@ -317,6 +317,31 @@ static const wchar_t* kBootstrapScript = LR"JS(
     return origError.apply(console, arguments);
   };
 
+  // Log every network failure: this is how a "models never load" report
+  // becomes an exact URL + status code in launcher.log.
+  window.addEventListener('error', function (ev) {
+    var t = ev.target;
+    if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK' || t.tagName === 'IMG' ||
+              t.tagName === 'VIDEO' || t.tagName === 'AUDIO')) {
+      send({ kind: 'resource', message: (t.currentSrc || t.src || t.href || t.tagName),
+             where: 'tag=' + t.tagName });
+    }
+  }, true);
+  if (window.fetch && !window.__dzFetchWrapped) {
+    window.__dzFetchWrapped = true;
+    var origFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      var url = (typeof input === 'string') ? input : (input && input.url);
+      return origFetch(input, init).then(function (res) {
+        if (!res.ok) send({ kind: 'http', message: String(url), where: 'status ' + res.status });
+        return res;
+      }, function (err) {
+        send({ kind: 'http', message: String(url), where: 'network error ' + (err && err.message) });
+        throw err;
+      });
+    };
+  }
+
   // WebGL2 must exist, otherwise three.js throws inside its constructor.
   window.__dzHasWebGL2 = (function () {
     try {
@@ -569,19 +594,16 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int show) {
 
   // ---- choose a free loopback port and start the HTTP server -------------
   bool serverUp = false;
-  for (int p = kPort; p < kPort + 40; p++) {
-    gPort = p;
-    if (hs::Start(ToUtf8(appDir), gPort)) { serverUp = true; break; }
-    Sleep(5);
+  for (int p = kPort; p < kPort + 40 && !serverUp; p++) {
+    if (hs::Start(ToUtf8(appDir), p)) { serverUp = true; gPort = hs::Port(); }
   }
+  char portBuf[96];
   if (!serverUp) {
-    // Another copy may already serve the files on the default port.
-    gPort = kPort;
-    LogLine("WARNING: could not bind any port, assuming another instance is running");
+    snprintf(portBuf, sizeof(portBuf), "WARNING: HTTP server failed on ports %d..%d", kPort, kPort + 39);
+    LogLine(portBuf);
   } else {
-    char buf[96];
-    snprintf(buf, sizeof(buf), "http server on 127.0.0.1:%d", gPort);
-    LogLine(buf);
+    snprintf(portBuf, sizeof(portBuf), "http server on 127.0.0.1:%d", gPort);
+    LogLine(portBuf);
   }
 
   WNDCLASSEXW wc{};
@@ -794,11 +816,38 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int show) {
     s2->Release();
   }
 
-  wchar_t url[160];
-  swprintf(url, 160, L"http://127.0.0.1:%d/index.html", gPort);
+  // Preferred path: let WebView2 read the files itself through a virtual host
+  // mapping. Chromium handles the (possibly non-ASCII) path natively, so it
+  // works even where our own HTTP server cannot read the folder.
+  bool mapped = false;
+  wchar_t url[180];
+  ICoreWebView2_3* wv3 = nullptr;
+  if (SUCCEEDED(webview->QueryInterface(IID_ICoreWebView2_3, (void**)&wv3)) && wv3) {
+    hr = wv3->SetVirtualHostNameToFolderMapping(
+        L"deadzone.local", appDir.c_str(), COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW);
+    LogHr("SetVirtualHostNameToFolderMapping", hr);
+    mapped = SUCCEEDED(hr);
+    wv3->Release();
+  } else {
+    LogLine("ICoreWebView2_3 unavailable (old runtime): using the built-in HTTP server");
+  }
+
+  if (mapped) {
+    swprintf(url, 180, L"https://deadzone.local/index.html");
+  } else if (serverUp) {
+    swprintf(url, 180, L"http://127.0.0.1:%d/index.html", gPort);
+  } else {
+    swprintf(url, 180, L"about:blank");
+  }
   LogLine(std::wstring(L"navigating to ") + url);
   hr = webview->Navigate(url);
   LogHr("Navigate", hr);
+  if (!mapped && !serverUp) {
+    MessageBoxW(g_hwnd,
+                L"Не удалось подготовить файлы игры: и виртуальный хост WebView2, и встроенный "
+                L"сервер недоступны.\n\nСмотрите лог: %LOCALAPPDATA%\\DeadZone\\launcher.log",
+                L"DEAD ZONE", MB_ICONERROR | MB_OK | MB_SETFOREGROUND);
+  }
 
   g_controller->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
   webview->Release();

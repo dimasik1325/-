@@ -11,6 +11,11 @@
   "license": "ISC",
   "dependencies": {
     "@sparticuz/chromium": "^131.0.1",
+    "acorn": "^8.19.0",
+    "acorn-walk": "^8.3.5",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "puppeteer-core": "^23.11.1",
     "three": "^0.170.0"
   }

@@ -8,7 +8,6 @@
 #include <atomic>
 #include <cstring>
 #include <cstdio>
-#include <fstream>
 #include <iterator>
 
 #ifdef _WIN32
@@ -33,6 +32,7 @@ namespace hs {
 static std::string g_root;                 // document root, no trailing slash
 static std::atomic<bool> g_running{false};
 static hs_socket g_listen = HS_INVALID;
+static int g_port = 0;
 
 inline const char* MimeFor(const std::string& path) {
   auto ends = [&](const char* ext) {
@@ -102,12 +102,74 @@ inline void SendText(hs_socket s, const char* status, const char* ctype, const c
   SendAll(s, body, strlen(body));
 }
 
-inline void ServeFile(hs_socket s, const std::string& full, const std::string& urlPath) {
-  std::ifstream f(full.c_str(), std::ios::binary);
-  if (!f.good()) { SendText(s, "404 Not Found", "text/plain", "Not found"); return; }
-  f.seekg(0, std::ios::end);
-  std::streamoff size = f.tellg();
-  f.seekg(0, std::ios::beg);
+// Open a file for reading. On Windows we go through the wide-char API: the
+// document root may contain non-ASCII characters (e.g. C:\Users\Иван\...),
+// and a narrow std::fopen/ifstream would fail on such a path, which shows up
+// as "assets never load".
+inline void* OpenForRead(const std::string& full, long long* outSize) {
+#ifdef _WIN32
+  int wlen = MultiByteToWideChar(CP_UTF8, 0, full.c_str(), (int)full.size(), nullptr, 0);
+  std::wstring wide(wlen > 0 ? wlen : 0, L'\0');
+  if (wlen > 0) MultiByteToWideChar(CP_UTF8, 0, full.c_str(), (int)full.size(), &wide[0], wlen);
+  HANDLE h = CreateFileW(wide.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                         nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (h == INVALID_HANDLE_VALUE) return nullptr;
+  LARGE_INTEGER sz{};
+  GetFileSizeEx(h, &sz);
+  *outSize = (long long)sz.QuadPart;
+  return (void*)h;
+#else
+  FILE* f = fopen(full.c_str(), "rb");
+  if (!f) return nullptr;
+  fseek(f, 0, SEEK_END);
+  *outSize = (long long)ftell(f);
+  fseek(f, 0, SEEK_SET);
+  return (void*)f;
+#endif
+}
+
+inline void CloseRead(void* fp) {
+#ifdef _WIN32
+  CloseHandle((HANDLE)fp);
+#else
+  fclose((FILE*)fp);
+#endif
+}
+
+inline size_t ReadChunk(void* fp, char* buf, size_t want) {
+#ifdef _WIN32
+  DWORD got = 0;
+  if (!ReadFile((HANDLE)fp, buf, (DWORD)want, &got, nullptr)) return 0;
+  return (size_t)got;
+#else
+  return fread(buf, 1, want, (FILE*)fp);
+#endif
+}
+
+inline bool PathIsDir(const std::string& full) {
+#ifdef _WIN32
+  int wlen = MultiByteToWideChar(CP_UTF8, 0, full.c_str(), (int)full.size(), nullptr, 0);
+  std::wstring wide(wlen > 0 ? wlen : 0, L'\0');
+  if (wlen > 0) MultiByteToWideChar(CP_UTF8, 0, full.c_str(), (int)full.size(), &wide[0], wlen);
+  DWORD a = GetFileAttributesW(wide.c_str());
+  return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY);
+#else
+  return false;
+#endif
+}
+
+inline void ServeFile(hs_socket s, const std::string& fullPath, const std::string& urlPath) {
+  std::string full = fullPath;
+#ifdef _WIN32
+  // a request for a directory serves its index.html
+  if (PathIsDir(full)) {
+    if (!full.empty() && full.back() != '\\' && full.back() != '/') full += "\\";
+    full += "index.html";
+  }
+#endif
+  long long size = 0;
+  void* fp = OpenForRead(full, &size);
+  if (!fp) { SendText(s, "404 Not Found", "text/plain", "Not found"); return; }
 
   char hdr[512];
   long long sz = (long long)size;
@@ -119,12 +181,14 @@ inline void ServeFile(hs_socket s, const std::string& full, const std::string& u
   SendAll(s, hdr, (size_t)n);
 
   std::vector<char> buf(256 * 1024);
-  while (f.good()) {
-    f.read(buf.data(), (std::streamsize)buf.size());
-    std::streamsize got = f.gcount();
-    if (got <= 0) break;
-    SendAll(s, buf.data(), (size_t)got);
+  long long sent = 0;
+  while (sent < sz) {
+    size_t got = ReadChunk(fp, buf.data(), buf.size());
+    if (got == 0) break;
+    SendAll(s, buf.data(), got);
+    sent += (long long)got;
   }
+  CloseRead(fp);
 }
 
 inline void HandleClient(hs_socket client) {
@@ -191,6 +255,14 @@ inline bool Start(const std::string& root, int port) {
   }
   if (listen(g_listen, 128) != 0) return false;
 
+  // Report the port actually bound (lets the launcher detect an occupied port).
+  {
+    sockaddr_in got{};
+    socklen_t gl = sizeof(got);
+    if (getsockname(g_listen, (sockaddr*)&got, &gl) == 0) g_port = ntohs(got.sin_port);
+    else g_port = port;
+  }
+
   g_running = true;
   std::thread([]() {
     while (g_running) {
@@ -209,5 +281,7 @@ inline void Stop() {
   WSACleanup();
 #endif
 }
+
+inline int Port() { return g_port; }
 
 }  // namespace hs

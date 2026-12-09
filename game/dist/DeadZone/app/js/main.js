@@ -9,6 +9,14 @@ import { QUALITY_PRESETS, QUALITY_ORDER, loadQualityKey, saveQualityKey } from '
 
 const $ = (id) => document.getElementById(id);
 
+// Element.remove() does not exist in older WebView runtimes; removing a node
+// used to throw inside the kill handler and break the frame.
+const removeNode = (node) => {
+  if (!node) return;
+  if (node.parentNode) node.parentNode.removeChild(node);
+  else if (typeof node.remove === 'function') node.remove();
+};
+
 class Game {
   constructor() {
     this.state = 'loading'; // loading | menu | playing | paused | dead
@@ -155,6 +163,7 @@ class Game {
   }
 
   async _load() {
+    console.log('[boot] load start');
     const loader = new GLTFLoader();
     const assets = [
       ...Object.entries(ZOMBIE_TYPES).map(([k, v]) => [k, `assets/models/${v.file}`]),
@@ -167,17 +176,34 @@ class Game {
     };
     setProgress('ЗАГРУЗКА МИРА…');
 
+    console.log('[boot] loading', assets.length, 'assets');
     this.gltfs = {};
-    for (const [key, url] of assets) {
+    const loadOne = async (key, url) => {
+      const t0 = performance.now();
       try {
-        this.gltfs[key] = await loader.loadAsync(url);
+        const gltf = await Promise.race([
+          loader.loadAsync(url),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout 30s')), 30000)),
+        ]);
+        this.gltfs[key] = gltf;
+        console.log(`[asset] ${url} ok in ${Math.round(performance.now() - t0)} ms`);
       } catch (e) {
         console.error('failed to load', url, e);
+        this._missingAssets = (this._missingAssets || []).concat(url);
       }
       loaded++;
-      setProgress(`МОДЕЛИ ЗОМБИ ${loaded}/${assets.length}`);
+      setProgress(`МОДЕЛИ ${loaded}/${assets.length}`);
+    };
+    await Promise.all(assets.map(([k, u]) => loadOne(k, u)));
+    if (this._missingAssets && this._missingAssets.length) {
+      const msg = 'Не загрузились модели:\n' + this._missingAssets.join('\n') +
+        '\n\nЕсли файл открыт как file:// — запустите DeadZone.exe. ' +
+        'Иначе смотрите %LOCALAPPDATA%\\DeadZone\\launcher.log.';
+      console.error(msg);
+      if (typeof window.__dzFatal === 'function') window.__dzFatal('Модели не загрузились', msg);
     }
 
+    console.log('[boot] assets done', Object.keys(this.gltfs).length);
     setProgress('ПОСТРОЙКА ЛОКАЦИИ…');
     this.world = new World(this.scene, this.renderer);
     this.effects = new Effects(this.scene);
@@ -187,7 +213,12 @@ class Game {
       scene: this.scene, camera: this.camera, world: this.world,
       audio: this.audio, effects: this.effects, input: this.input,
     });
-    await this.player.loadViewModels(loader);
+    try {
+      await this.player.loadViewModels(loader);
+    } catch (e) {
+      console.error('viewmodel load failed', e);
+      this._missingAssets = (this._missingAssets || []).concat('оружие');
+    }
     this.player.onShootCallback = (o, d, w) => this.handleShot(o, d, w);
     this.player.onDamageCallback = (amt) => this.onPlayerDamaged(amt);
     this.player.onWeaponSwitch = (w) => this.updateWeaponUI(w);
@@ -212,6 +243,7 @@ class Game {
       const z = this.zombies.spawn(i === 4 ? 'brute' : (i === 2 ? 'runner' : 'walker'), new V(spots[i][0] * 1.4, 0, spots[i][1] - 4));
       if (z) {
         z.speed = 0.35 + Math.random() * 0.3;
+        z.menuMode = true;          // scenery only: no damage, no attack sound spam
         this._menuZombies.push(z);
       }
     }
@@ -397,9 +429,17 @@ class Game {
   }
 
   startGame() {
-    this.audio.init();
-    this.audio.resume();
-    this.audio.waveStart();
+    if (this._startingUp) return;      // double click on "ИГРАТЬ" must not double-start
+    this._startingUp = true;
+    setTimeout(() => { this._startingUp = false; }, 600);
+    // Audio must never be able to block the game (no device / policy block).
+    try {
+      this.audio.init();
+      this.audio.resume();
+      this.audio.waveStart();
+    } catch (e) {
+      console.warn('[audio] disabled:', e);
+    }
     this.state = 'playing';
     this.kills = 0; this.score = 0; this.wave = 1;
     this.spawnQueue = []; this.pickups.forEach((p) => this.scene.remove(p.mesh)); this.pickups = [];
@@ -443,11 +483,14 @@ class Game {
     this.state = 'playing';
     $('pause').classList.add('hidden');
     this.requestLock();
-    this.audio.resume();
+    try { this.audio.resume(); } catch (e) { /* ignore */ }
   }
 
   toMenu() {
     this.state = 'menu';
+    // coming back from a death must not leave the player at 0 HP
+    this.player.alive = true;
+    this.player.health = this.player.maxHealth;
     this.zombies.clear();
     $('pause').classList.add('hidden');
     $('hud').classList.add('hidden');
@@ -461,7 +504,7 @@ class Game {
     const spots = [[-6, -13], [-1.5, -17], [4.5, -12], [8, -19], [-10, -21]];
     for (let i = 0; i < spots.length; i++) {
       const z = this.zombies.spawn(i === 4 ? 'brute' : (i === 2 ? 'runner' : 'walker'), new V(spots[i][0], 0, spots[i][1]));
-      if (z) this._menuZombies.push(z);
+      if (z) { z.menuMode = true; this._menuZombies.push(z); }
     }
   }
 
@@ -594,8 +637,9 @@ class Game {
     feed.className = 'kf';
     feed.innerHTML = headshot ? `В ГОЛОВУ <b>${z.def.label}</b>` : `<b>${z.def.label}</b> уничтожен`;
     $('killfeed').appendChild(feed);
-    setTimeout(() => feed.remove(), 2200);
-    while ($('killfeed').children.length > 6) $('killfeed').firstChild.remove();
+    setTimeout(() => removeNode(feed), 2200);
+    const feedBox = $('killfeed');
+    while (feedBox.children.length > 6) removeNode(feedBox.firstChild);
 
     // drops
     if (Math.random() < 0.16) this._spawnPickupAt(z.position, 'health');
@@ -615,6 +659,7 @@ class Game {
   }
 
   _onPlayerDeath() {
+    if (this.state === 'dead') return;   // the frame loop may call this repeatedly
     this.state = 'dead';
     this.audio.gameOver();
     if (document.pointerLockElement) document.exitPointerLock();
@@ -937,6 +982,7 @@ class Game {
       this.update(dt, this.time);
       this.renderer.render(this.scene, this.camera);
       this._afterFrame(dt);
+      this.renderer.info.reset();   // so the next frame's numbers are its own
     } catch (e) {
       // Report the first fatal frame error instead of a silent black screen.
       if (!this._frameErrorShown) {

@@ -113,7 +113,13 @@ export class Player {
   async loadViewModels(loader) {
     // gun models
     for (const w of this.weapons) {
-      const gltf = await loader.loadAsync(`assets/models/${w.file}`);
+      let gltf = null;
+      try {
+        gltf = await loader.loadAsync(`assets/models/${w.file}`);
+      } catch (e) {
+        console.error('weapon model failed:', w.file, e);
+        continue;
+      }
       const obj = gltf.scene;
       obj.traverse((o) => {
         if (o.isMesh) {
@@ -218,11 +224,14 @@ export class Player {
     this.health -= amount;
     this.lastDamageTime = performance.now() / 1000;
     this.shake = Math.min(1.2, this.shake + 0.55);
-    if (this.onDamageCallback) this.onDamageCallback(amount, fromDir);
+    // Death must be flagged BEFORE the callback: the callback is what shows the
+    // game-over screen, and it checks this.alive (previously the player could
+    // sit at 0 HP forever because the flag was set after the callback).
     if (this.health <= 0) {
       this.health = 0;
       this.alive = false;
     }
+    if (this.onDamageCallback) this.onDamageCallback(amount, fromDir);
   }
 
   heal(n) {

@@ -11,29 +11,64 @@ export class AudioEngine {
   }
 
   init() {
-    if (this.ctx) return;
+    if (this.ctx || this._failed) return;
     const AC = window.AudioContext || window.webkitAudioContext;
-    this.ctx = new AC();
-    this.master = this.ctx.createGain();
+    if (!AC) {
+      // No WebAudio at all (old runtime, blocked by policy, no audio device):
+      // the game must keep working silently instead of failing to start.
+      this._failed = true;
+      console.warn('[audio] WebAudio is unavailable — running without sound');
+      return;
+    }
+    try {
+      this.ctx = new AC();
+    } catch (e) {
+      this._failed = true;
+      this.ctx = null;
+      console.warn('[audio] AudioContext failed to start — running without sound', e);
+      return;
+    }
+    try {
+      this._buildGraph();
+    } catch (e) {
+      console.warn('[audio] audio graph failed — running without sound', e);
+      this.ctx = null;
+      this._failed = true;
+    }
+  }
+
+  _buildGraph() {
+    const ctx = this.ctx;
+    this.master = ctx.createGain();
     this.master.gain.value = this.volume;
-    const comp = this.ctx.createDynamicsCompressor();
+    const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.knee.value = 20; comp.ratio.value = 6;
     comp.attack.value = 0.002; comp.release.value = 0.25;
-    this.master.connect(comp).connect(this.ctx.destination);
-    this.musicGain = this.ctx.createGain();
+    this.master.connect(comp).connect(ctx.destination);
+    this.musicGain = ctx.createGain();
     this.musicGain.gain.value = 0.28;
     this.musicGain.connect(this.master);
     // pre-render noise buffer
-    const len = this.ctx.sampleRate * 2;
-    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const len = ctx.sampleRate * 2;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this._noise = buf;
     this._startAmbience();
   }
 
-  resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
+  resume() {
+    try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { /* ignore */ }
+  }
+
+  get ready() { return !!this.ctx; }
   setVolume(v) { this.volume = v; if (this.master) this.master.gain.value = v; }
+
+  // Every public sound call is guarded: a dead audio device must not break gameplay.
+  safe(fn) {
+    if (!this.ctx) return;
+    try { fn(); } catch (e) { /* sound is optional */ }
+  }
 
   _noiseSrc() {
     const s = this.ctx.createBufferSource();

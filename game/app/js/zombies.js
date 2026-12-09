@@ -237,7 +237,8 @@ class Zombie {
       // attack lands mid-animation
       if (!this.attackLanded && this.attackAnimT > 0.38) {
         this.attackLanded = true;
-        if (dist < this.def.attackRange + 1.1) {
+        // Decorative zombies (main menu) must never hurt the real player.
+        if (!this.menuMode && dist < this.def.attackRange + 1.1) {
           this.mgr.damagePlayer(this.def.damage * (1 + (this.mgr.wave - 1) * 0.035), this);
         }
       }
@@ -273,7 +274,7 @@ class Zombie {
         this.group.rotation.y = Math.atan2(dir.x, dir.z);
         const a = this._play('attack', 0.1, true);
         if (a) a.setEffectiveTimeScale(1.1);
-        this.mgr.audio.zombieAttack(this.position.x, 1.2, this.position.z, this.mgr.listenerPos);
+        if (!this.menuMode) this.mgr.audio.zombieAttack(this.position.x, 1.2, this.position.z, this.mgr.listenerPos);
       }
     }
 
