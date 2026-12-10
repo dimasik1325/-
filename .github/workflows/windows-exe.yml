@@ -87,30 +87,32 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          Write-Host '=== jar contents ==='
+          # GitHub keeps at most 10 notices per step, so pack the report into a
+          # handful of big notices instead of one per line.
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [System.IO.Compression.ZipFile]::OpenRead('build\libs\MansionHorror-all.jar')
-          $natives = $zip.Entries | Where-Object { $_.FullName -like 'native/*' }
-          Write-Host "::notice title=jar::native entries: $($natives.Count)"
-          $natives | Select-Object -First 12 | ForEach-Object {
-            Write-Host "::notice title=jar::native/$($_.FullName) $($_.Length)"
-          }
-          $dll = $zip.Entries | Where-Object { $_.FullName -like '*.dll' }
-          Write-Host "::notice title=jar::dll entries: $($dll.Count)"
+          $natives = @($zip.Entries | Where-Object { $_.FullName -like 'native/*' })
+          $dlls = @($zip.Entries | Where-Object { $_.FullName -like '*.dll' })
+          $sample = ($natives | Where-Object { $_.FullName -like 'native/windows*' } |
+            Select-Object -ExpandProperty FullName) -join ', '
           $zip.Dispose()
+          Write-Host "::notice title=jar $($natives.Count)n/$($dlls.Count)d::$sample"
 
-          $lines = Get-Content selftest.log -ErrorAction SilentlyContinue
-          $shown = 0
-          foreach ($l in $lines) {
-            $text = $l.Trim()
-            if ($text.Length -eq 0) { continue }
-            if ($text.Length -gt 380) { $text = $text.Substring(0, 380) }
-            $shown = $shown + 1
-            if ($shown -le 60) {
-              Write-Host "::notice title=selftest::$text"
-            }
+          $all = ''
+          if (Test-Path selftest.log) {
+            $all = (Get-Content selftest.log -Raw) -replace "`r", ''
           }
-          Write-Host "selftest lines reported: $shown"
+          $chunk = 6000
+          $i = 0
+          $part = 0
+          while ($i -lt $all.Length -and $part -lt 8) {
+            $len = [Math]::Min($chunk, $all.Length - $i)
+            $body = $all.Substring($i, $len) -replace '%', '%25' -replace "`n", '%0A'
+            Write-Host "::notice title=selftest$part::$body"
+            $i = $i + $len
+            $part = $part + 1
+          }
+          if ($part -eq 0) { Write-Host '::notice title=selftest::no output captured' }
           if ('${{ steps.selftest.outcome }}' -ne 'success') {
             Write-Host '::error title=selftest::self test failed, see notices above'
             exit 1
