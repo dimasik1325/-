@@ -87,32 +87,33 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          # GitHub keeps at most 10 notices per step, so pack the report into a
-          # handful of big notices instead of one per line.
+          # GitHub keeps at most 10 notices per step, so this packs the report
+          # into a few large notices and drops Minie's per-body INFO spam.
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [System.IO.Compression.ZipFile]::OpenRead('build\libs\MansionHorror-all.jar')
-          $natives = @($zip.Entries | Where-Object { $_.FullName -like 'native/*' })
-          $dlls = @($zip.Entries | Where-Object { $_.FullName -like '*.dll' })
-          $sample = ($natives | Where-Object { $_.FullName -like 'native/windows*' } |
-            Select-Object -ExpandProperty FullName) -join ', '
+          $natives = @($zip.Entries | Where-Object { $_.FullName -like 'native/windows*' })
           $zip.Dispose()
-          Write-Host "::notice title=jar $($natives.Count)n/$($dlls.Count)d::$sample"
+          Write-Host "::notice title=jar::$($natives.Count) windows native entries"
 
           $all = ''
           if (Test-Path selftest.log) {
             $all = (Get-Content selftest.log -Raw) -replace "`r", ''
           }
-          $chunk = 6000
-          $i = 0
-          $part = 0
-          while ($i -lt $all.Length -and $part -lt 8) {
-            $len = [Math]::Min($chunk, $all.Length - $i)
-            $body = $all.Substring($i, $len) -replace '%', '%25' -replace "`n", '%0A'
-            Write-Host "::notice title=selftest$part::$body"
-            $i = $i + $len
-            $part = $part + 1
+          $keep = @()
+          foreach ($l in ($all -split "`n")) {
+            if ($l -match 'rebuildRigidBody' -or $l -match '^INFO: Created') { continue }
+            if ($l -match '^Dec \d\d, 2026') { continue }
+            if ($l.Trim().Length -eq 0) { continue }
+            if ($l -match '^INFO: ') { continue }
+            $keep += $l.Trim()
           }
-          if ($part -eq 0) { Write-Host '::notice title=selftest::no output captured' }
+          $clean = ($keep -join "`n")
+          $head = $clean.Substring(0, [Math]::Min(3500, $clean.Length))
+          $tailStart = [Math]::Max(0, $clean.Length - 5500)
+          $tail = $clean.Substring($tailStart)
+          Write-Host ("::notice title=selftest-head::" + ($head -replace '%', '%25' -replace "`n", '%0A'))
+          Write-Host ("::notice title=selftest-tail::" + ($tail -replace '%', '%25' -replace "`n", '%0A'))
+          Write-Host "clean log length: $($clean.Length)"
           if ('${{ steps.selftest.outcome }}' -ne 'success') {
             Write-Host '::error title=selftest::self test failed, see notices above'
             exit 1

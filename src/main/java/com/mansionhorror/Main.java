@@ -546,6 +546,9 @@ public final class Main extends SimpleApplication implements ActionListener {
             return;
         }
         try {
+            // Minie logs one INFO line per rigid body, which floods the console.
+            java.util.logging.Logger.getLogger("com.jme3.bullet")
+                    .setLevel(java.util.logging.Level.WARNING);
             NativeLibraryLoader.loadNativeLibrary("bulletjme", true);
             bulletNativesLoaded = true;
             System.out.println("[boot] Bullet natives ready");
