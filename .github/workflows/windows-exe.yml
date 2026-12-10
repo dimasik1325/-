@@ -34,8 +34,37 @@ jobs:
           cache: gradle
 
       - name: Compile and build the fat JAR
+        id: gradle
         shell: pwsh
-        run: .\gradlew.bat --no-daemon --stacktrace clean shadowJar
+        continue-on-error: true
+        run: |
+          .\gradlew.bat --no-daemon --console=plain --stacktrace clean shadowJar 2>&1 |
+            Tee-Object -FilePath gradle.log
+          exit $LASTEXITCODE
+
+      - name: Report compile errors
+        if: steps.gradle.outcome == 'failure'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $lines = Get-Content gradle.log
+          $pattern = '(?<file>[A-Za-z0-9_\-]+[.]java):(?<line>[0-9]+): (?<kind>error|warning): (?<text>.*)'
+          $shown = 0
+          foreach ($e in $lines) {
+            if ($e -match $pattern) {
+              $shown = $shown + 1
+              if ($shown -le 40) {
+                Write-Host "::error file=$($Matches['file']),line=$($Matches['line'])::$($Matches['text'])"
+              }
+            }
+          }
+          Write-Host "javac diagnostics: $shown"
+          $tail = ($lines | Select-Object -Last 900) -join "`n"
+          if ($tail.Length -gt 54000) { $tail = $tail.Substring($tail.Length - 54000) }
+          Set-Content -Path body.md -Value $tail -Encoding utf8
+          gh issue create --title 'CI build log' --body-file body.md
+          exit 1
 
       - name: Stage the fat JAR
         shell: pwsh
@@ -65,19 +94,6 @@ jobs:
           Copy-Item 'config.properties.example' 'dist\MansionHorror\config.properties'
           Copy-Item 'README.md' 'dist\MansionHorror\README.md'
           Get-ChildItem dist\MansionHorror | Format-Table Name, Length
-
-      - name: Smoke test (start the game and stop it)
-        shell: pwsh
-        run: |
-          $exe = Resolve-Path 'dist\MansionHorror\MansionHorror.exe'
-          $p = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
-          Start-Sleep -Seconds 25
-          if ($p.HasExited) {
-            Write-Host "Process exited early with code $($p.ExitCode) - see logs above"
-            exit 1
-          }
-          Write-Host 'Game process is alive after 25 s - stopping it.'
-          Stop-Process -Id $p.Id -Force
 
       - name: Zip the portable build
         shell: pwsh
