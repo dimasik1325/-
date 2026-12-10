@@ -80,7 +80,7 @@ public final class Door implements Interactable {
         body.setKinematicSpatial(true);
         collider.addControl(body);
         context.physicsSpace.add(collider);
-        body.getRigidBody().setKinematic(true);
+        body.setKinematic(true);
 
         applyRotation();
         hinge.setUserData(USER_DATA_KEY, this);

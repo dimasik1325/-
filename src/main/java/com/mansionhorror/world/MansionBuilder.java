@@ -1014,7 +1014,7 @@ public final class MansionBuilder {
         return geometry;
     }
 
-    private void attachCollider(Spatial node, Vector3f center, Vector3f halfExtents) {
+    private void attachCollider(Node node, Vector3f center, Vector3f halfExtents) {
         Geometry collider = new Geometry("prop-collider",
                 new com.jme3.scene.shape.Box(halfExtents.x, halfExtents.y, halfExtents.z));
         collider.setLocalTranslation(center);

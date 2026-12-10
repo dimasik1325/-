@@ -117,8 +117,14 @@ public final class StalkerAI implements WorldContext.NoiseListener {
         node.setLocalTranslation(spawn);
 
         visual = new Node("stalker-visual");
-        Spatial model = context.models.instance(SketchfabAssetLoader.Role.STALKER);
-        if (model == null) {
+        Node model;
+        Spatial online = context.models.instance(SketchfabAssetLoader.Role.STALKER);
+        if (online instanceof Node onlineNode) {
+            model = onlineNode;
+        } else if (online != null) {
+            model = new Node("stalker-model");
+            model.attachChild(online);
+        } else {
             model = context.meshes.monster();
         }
         visual.attachChild(model);
