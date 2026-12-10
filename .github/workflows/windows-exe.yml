@@ -74,6 +74,35 @@ jobs:
           gh issue create --title 'CI build log' --body-file body.md
           exit 1
 
+      - name: Headless self test (no GPU required)
+        id: selftest
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          java -jar build\libs\MansionHorror-all.jar --selftest 2>&1 |
+            Tee-Object -FilePath selftest.log
+          exit $LASTEXITCODE
+
+      - name: Publish self test result
+        if: always()
+        shell: pwsh
+        run: |
+          $lines = Get-Content selftest.log -ErrorAction SilentlyContinue
+          $shown = 0
+          foreach ($l in $lines) {
+            if ($l -match '\[selftest\]') {
+              $shown = $shown + 1
+              $text = $l.Trim()
+              if ($text.Length -gt 400) { $text = $text.Substring(0, 400) }
+              Write-Host "::notice title=selftest::$text"
+            }
+          }
+          Write-Host "selftest lines reported: $shown"
+          if ('${{ steps.selftest.outcome }}' -ne 'success') {
+            Write-Host '::error title=selftest::self test failed, see notices above'
+            exit 1
+          }
+
       - name: Stage the fat JAR
         shell: pwsh
         run: |

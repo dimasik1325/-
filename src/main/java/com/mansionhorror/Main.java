@@ -3,6 +3,7 @@ package com.mansionhorror;
 import com.jme3.app.SimpleApplication;
 import com.jme3.asset.AssetManager;
 import com.jme3.bullet.BulletAppState;
+import com.jme3.bullet.PhysicsSpace;
 import com.jme3.effect.ParticleEmitter;
 import com.jme3.input.KeyInput;
 import com.jme3.input.controls.ActionListener;
@@ -13,6 +14,7 @@ import com.jme3.math.ColorRGBA;
 import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
 import com.jme3.system.AppSettings;
+import com.jme3.system.JmeSystem;
 
 import java.util.List;
 
@@ -23,6 +25,12 @@ import com.mansionhorror.world.MansionBuilder;
 import com.mansionhorror.world.MaterialLibrary;
 import com.mansionhorror.world.ProceduralMeshes;
 import com.mansionhorror.world.ProceduralTextures;
+import com.mansionhorror.world.Door;
+import com.mansionhorror.world.ExitDoor;
+import com.mansionhorror.world.HideSpot;
+import com.mansionhorror.world.Interactable;
+import com.mansionhorror.world.NavGraph;
+import com.mansionhorror.world.PickupItem;
 import com.mansionhorror.world.WorldContext;
 
 /**
@@ -94,7 +102,17 @@ public final class Main extends SimpleApplication implements ActionListener {
             }
         }
 
+        boolean selfTest = false;
+        for (String arg : args) {
+            if ("--selftest".equalsIgnoreCase(arg)) {
+                selfTest = true;
+            }
+        }
+
         GameConfig config = GameConfig.load();
+        if (selfTest) {
+            System.exit(runSelfTest(config));
+        }
         if (prefetch) {
             System.out.println("[startup] prefetching Sketchfab models...");
             System.out.println("[startup] " + config);
@@ -516,5 +534,140 @@ public final class Main extends SimpleApplication implements ActionListener {
 
     public BulletAppState bullet() {
         return bullet;
+    }
+
+    // ===================================================================
+    //  headless self test (CI): exercises everything that needs no GPU
+    // ===================================================================
+
+    /**
+     * Builds the whole world without opening a window: procedural textures,
+     * materials, meshes, the synthesised soundscape, the physics space, every
+     * collider, all doors, pickups and the navigation graph. Used by the CI
+     * pipeline to prove the game boots on a machine with no OpenGL.
+     *
+     * @return process exit code (0 = healthy)
+     */
+    private static int runSelfTest(GameConfig config) {
+        System.out.println("[selftest] config: " + config);
+        try {
+            AssetManager manager = JmeSystem.newAssetManager(
+                    Thread.currentThread().getContextClassLoader()
+                            .getResource("com/jme3/asset/Desktop.cfg"));
+            if (manager == null) {
+                System.err.println("[selftest] FAIL: asset manager could not be created");
+                return 2;
+            }
+            System.out.println("[selftest] asset manager ready");
+
+            ProceduralTextures textures = new ProceduralTextures();
+            MaterialLibrary materials = new MaterialLibrary(manager, textures);
+            System.out.println("[selftest] textures: " + check(materials.darkWood(), materials.stone()));
+
+            ProceduralMeshes meshes = new ProceduralMeshes(materials);
+            System.out.println("[selftest] mesh library ready");
+
+            Node audioRoot = new Node("audio-root");
+            ProceduralAudio audio = new ProceduralAudio(manager, audioRoot, 0.8f);
+            long audioStart = System.currentTimeMillis();
+            audio.generateAll();
+            System.out.println("[selftest] audio synthesised in "
+                    + (System.currentTimeMillis() - audioStart) + " ms");
+
+            SketchfabAssetLoader loader = new SketchfabAssetLoader(config);
+            loader.prepareAsync();
+            ModelLibrary models = new ModelLibrary(loader, manager);
+
+            PhysicsSpace space = new PhysicsSpace(PhysicsSpace.BroadphaseType.DBVT);
+            space.setGravity(new Vector3f(0f, -9.81f, 0f));
+            Node world = new Node("world-root");
+            WorldContext context = new WorldContext(manager, space, materials, meshes, audio,
+                    models, (position, loudness) -> {
+                    }, world);
+
+            long buildStart = System.currentTimeMillis();
+            Mansion mansion = new MansionBuilder(context).build();
+            System.out.println("[selftest] mansion built in "
+                    + (System.currentTimeMillis() - buildStart) + " ms");
+
+            int navNodes = mansion.navigation.size();
+            int doorCount = mansion.doors.size();
+            int hideCount = mansion.hideSpots.size();
+            int pickupCount = mansion.pickups.size();
+            int interactables = mansion.interactables().size();
+            System.out.println("[selftest] nav nodes=" + navNodes + " doors=" + doorCount
+                    + " hideSpots=" + hideCount + " pickups=" + pickupCount
+                    + " interactables=" + interactables
+                    + " dustAnchors=" + mansion.dustAnchors.size());
+
+            // The graph must be fully connected or the stalker gets stuck.
+            int navStart = mansion.navigation.nearest(mansion.stalkerSpawn);
+            int unreachable = 0;
+            for (int i = 0; i < navNodes; i++) {
+                if (mansion.navigation.findPath(navStart, i).isEmpty()) {
+                    unreachable++;
+                }
+            }
+            System.out.println("[selftest] unreachable nav nodes from the stalker spawn: " + unreachable);
+
+            // Simulate a few seconds so doors, pickups and lights all tick.
+            for (int i = 0; i < 180; i++) {
+                mansion.update(1f / 60f);
+                space.update(1f / 60f, 4);
+            }
+            for (Door door : mansion.doors) {
+                door.forceOpen();
+            }
+            for (int i = 0; i < 60; i++) {
+                mansion.update(1f / 60f);
+            }
+            int openDoors = 0;
+            for (Door door : mansion.doors) {
+                if (door.isOpen()) {
+                    openDoors++;
+                }
+            }
+            System.out.println("[selftest] doors opened: " + openDoors + "/" + doorCount);
+
+            int keyCount = 0;
+            for (PickupItem pickup : mansion.pickups) {
+                if (pickup.kind() == PickupItem.Kind.KEY) {
+                    keyCount++;
+                }
+            }
+            HideSpot firstSpot = mansion.hideSpots.isEmpty() ? null : mansion.hideSpots.get(0);
+            System.out.println("[selftest] ritual keys placed: " + keyCount
+                    + " first hide spot: " + (firstSpot == null ? "none" : firstSpot.name()));
+
+            int colliders = space.countRigidBodies();
+            System.out.println("[selftest] rigid bodies in the space: " + colliders);
+
+            audio.startAmbient();
+            audio.update(1f / 60f, 0.4f, 12f, false);
+            audio.stopAll();
+            loader.shutdown();
+
+            boolean ok = keyCount == ExitDoor.REQUIRED_KEYS
+                    && doorCount > 0
+                    && hideCount > 0
+                    && pickupCount > keyCount
+                    && navNodes > 40
+                    && unreachable == 0
+                    && colliders > 20
+                    && openDoors == doorCount;
+            System.out.println(ok ? "[selftest] SELFTEST OK" : "[selftest] SELFTEST FAILED");
+            return ok ? 0 : 3;
+        } catch (Throwable t) {
+            System.err.println("[selftest] EXCEPTION " + t.getClass().getName() + ": " + t.getMessage());
+            StackTraceElement[] trace = t.getStackTrace();
+            for (int i = 0; i < Math.min(8, trace.length); i++) {
+                System.err.println("[selftest]   at " + trace[i]);
+            }
+            return 4;
+        }
+    }
+
+    private static String check(Object a, Object b) {
+        return (a != null && b != null) ? "ok" : "MISSING MATERIAL";
     }
 }
