@@ -150,7 +150,7 @@ public final class StalkerAI implements WorldContext.NoiseListener {
             growl.setRefDistance(3.5f);
             growl.setMaxDistance(34f);
             growl.setVolume(0f);
-            growl.play();
+            audio.play(growl);
         }
 
         lastKnown.set(spawn);
@@ -670,7 +670,7 @@ public final class StalkerAI implements WorldContext.NoiseListener {
             character.setWalkDirection(Vector3f.ZERO);
         }
         if (growl != null) {
-            growl.stop();
+            audio.stop(growl);
         }
     }
 }

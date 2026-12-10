@@ -98,11 +98,53 @@ public final class ProceduralAudio {
                 + (System.currentTimeMillis() - start) + " ms");
     }
 
+    /**
+     * True once playback was found to be impossible (headless run, no sound
+     * device). Avoids repeating the same failure for every single sound.
+     */
+    private boolean playbackUnavailable = false;
+
+    /** Plays a node, or mutes the whole soundscape if there is no device. */
+    private void safePlay(AudioNode node) {
+        if (node == null || playbackUnavailable) {
+            return;
+        }
+        try {
+            node.play();
+        } catch (RuntimeException ex) {
+            playbackUnavailable = true;
+            System.err.println("[audio] playback unavailable (" + ex.getMessage()
+                    + ") - continuing without sound");
+        }
+    }
+
+    /** Public wrapper so callers never crash on a machine without sound. */
+    public void play(AudioNode node) {
+        safePlay(node);
+    }
+
+    /** Stops a node, tolerating a missing audio renderer. */
+    private void safeStop(AudioNode node) {
+        if (node == null || playbackUnavailable) {
+            return;
+        }
+        try {
+            node.stop();
+        } catch (RuntimeException ex) {
+            playbackUnavailable = true;
+        }
+    }
+
+    /** Public wrapper for {@link #safeStop}. */
+    public void stop(AudioNode node) {
+        safeStop(node);
+    }
+
     /** Starts the looping ambient bed, heartbeat and breathing tracks. */
     public void startAmbient() {
         if (ambient == null) {
             ambient = makeLoop(Sound.AMBIENT_DRONE, 0.0f);
-            ambient.play();
+            safePlay(ambient);
         }
         if (heartbeat == null) {
             heartbeat = makeLoop(Sound.HEARTBEAT, 0.0f);
@@ -117,23 +159,23 @@ public final class ProceduralAudio {
 
     public void stopAll() {
         if (ambient != null) {
-            ambient.stop();
+            safeStop(ambient);
             ambient.removeFromParent();
             ambient = null;
         }
         if (heartbeat != null) {
-            heartbeat.stop();
+            safeStop(heartbeat);
             heartbeat.removeFromParent();
             heartbeat = null;
             heartbeatStarted = false;
         }
         if (breath != null) {
-            breath.stop();
+            safeStop(breath);
             breath.removeFromParent();
             breath = null;
         }
         for (Playing entry : playing) {
-            entry.node.stop();
+            safeStop(entry.node);
             entry.node.removeFromParent();
         }
         playing.clear();
@@ -149,7 +191,7 @@ public final class ProceduralAudio {
         }
         AudioNode node = createNode(sound, buffer, volume, pitch, false);
         audioRoot.attachChild(node);
-        node.play();
+        safePlay(node);
         playing.add(new Playing(node, sound.duration / Math.max(0.2f, pitch) + 0.25f));
         return node;
     }
@@ -163,7 +205,7 @@ public final class ProceduralAudio {
         AudioNode node = createNode(sound, buffer, volume, pitch, true);
         node.setLocalTranslation(position);
         audioRoot.attachChild(node);
-        node.play();
+        safePlay(node);
         playing.add(new Playing(node, sound.duration / Math.max(0.2f, pitch) + 0.25f));
         return node;
     }
@@ -230,10 +272,10 @@ public final class ProceduralAudio {
             heartbeat.setVolume(FastMath.clamp(volume, 0f, 1f) * masterVolume);
             heartbeat.setPitch(1.05f + 0.55f * proximity);
             if (volume > 0.02f && !heartbeatStarted) {
-                heartbeat.play();
+                safePlay(heartbeat);
                 heartbeatStarted = true;
             } else if (volume <= 0.02f && heartbeatStarted) {
-                heartbeat.stop();
+                safeStop(heartbeat);
                 heartbeatStarted = false;
             }
         }
@@ -248,7 +290,7 @@ public final class ProceduralAudio {
             Playing entry = iterator.next();
             float remaining = entry.remaining - tpf;
             if (remaining <= 0f) {
-                entry.node.stop();
+                safeStop(entry.node);
                 entry.node.removeFromParent();
                 iterator.remove();
             } else {
