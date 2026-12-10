@@ -10,6 +10,21 @@ can hear you.
 
 ---
 
+## Download the ready-to-run build
+
+A compiled Windows x64 build is published by the CI pipeline:
+
+**https://github.com/dimasik1325/-/releases/download/v1.0.0/MansionHorror-windows-x64.zip**
+
+* Unpack the ZIP, keep the folder together and run `MansionHorror.exe`.
+* No Java installation is required - the runtime is bundled.
+* Windows SmartScreen may warn about an unsigned executable: *More info ->
+  Run anyway*.
+* Build logs and the headless self test report are on the
+  [Actions page](https://github.com/dimasik1325/-/actions).
+
+---
+
 ## Contents
 
 1. [Features](#features)
@@ -153,6 +168,21 @@ For an MSI with Start-menu and desktop shortcuts (requires the WiX Toolset 3.x):
 ```bat
 build_exe.bat installer
 ```
+
+---
+
+### Verifying a build without a GPU
+
+The game ships a headless self test that builds the entire level, all physics
+colliders, the audio bank and the navigation graph, then validates the result:
+
+```
+java -jar build/libs/MansionHorror-all.jar --selftest
+```
+
+It exits with `0` and prints `[selftest] SELFTEST OK` when the level is healthy
+and `3`/`4`/`5` with a diagnostic otherwise. The Windows workflow runs it on
+every push, so a published `.exe` always passes it.
 
 ---
 
