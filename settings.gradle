@@ -1,0 +1,8 @@
+/*
+ * Mansion Horror - Gradle settings.
+ *
+ * The project is intentionally self-contained: no custom plugin repositories are
+ * required beyond the Gradle Plugin Portal (used for the Shadow plugin) and
+ * Maven Central (used for jMonkeyEngine, Minie and Gson).
+ */
+rootProject.name = 'MansionHorror'

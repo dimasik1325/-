@@ -1,0 +1,42 @@
+# -----------------------------------------------------------------------------
+# Mansion Horror - local configuration
+# -----------------------------------------------------------------------------
+# Copy this file to "config.properties" next to MansionHorror.jar (or the project
+# root when running from source) and fill in your own values.
+#
+# The Sketchfab token is ALWAYS optional: when it is missing, invalid, rate
+# limited or the network is down, the game transparently falls back to its
+# procedurally generated PBR assets and remains fully playable.
+# -----------------------------------------------------------------------------
+
+# Your Sketchfab Data API v3 token (https://sketchfab.com/settings/password).
+# An environment variable named SKETCHFAB_API_TOKEN takes precedence over this.
+sketchfab.api.token=
+
+# Set to false to skip the Sketchfab pipeline entirely and start instantly with
+# procedural assets only.
+sketchfab.enabled=true
+
+# Hard time budget (milliseconds) for the whole online asset pipeline. The game
+# starts with whatever finished in time and uses procedural meshes for the rest.
+sketchfab.timeout.ms=25000
+
+# Maximum number of search results inspected per asset role.
+sketchfab.results.per.query=8
+
+# Directory used for the on-disk model cache (relative to the working directory).
+sketchfab.cache.dir=assets_cache/sketchfab
+
+# -----------------------------------------------------------------------------
+# Window / presentation
+# -----------------------------------------------------------------------------
+window.width=1600
+window.height=900
+window.fullscreen=false
+window.vsync=true
+
+# Master audio volume, 0.0 .. 1.0
+audio.master.volume=0.85
+
+# 0 = low (no shadow maps), 1 = normal, 2 = high
+graphics.quality=1

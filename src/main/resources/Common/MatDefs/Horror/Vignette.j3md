@@ -1,0 +1,26 @@
+MaterialDef Horror Vignette {
+
+    MaterialParameters {
+        Int NumSamples
+        Int NumSamplesDepth
+        Texture2D Texture
+        Float Intensity
+        Float Softness
+        Float Grain
+        Float Time
+        Color Color
+    }
+
+    Technique {
+        VertexShader GLSL150 GLSL100:   Common/MatDefs/Horror/Vignette.vert
+        FragmentShader GLSL150 GLSL100: Common/MatDefs/Horror/Vignette.frag
+
+        WorldParameters {
+        }
+
+        Defines {
+            RESOLVE_MS : NumSamples
+            RESOLVE_DEPTH_MS : NumSamplesDepth
+        }
+    }
+}

@@ -1,0 +1,111 @@
+/*
+ * Mansion Horror
+ * -----------------------------------------------------------------------------
+ * A first-person psychological survival-horror game for Java 21 built on
+ * jMonkeyEngine 3.6.1 and Minie 8.2.0 (Bullet physics).
+ *
+ * Build:
+ *   ./gradlew shadowJar      -> build/libs/MansionHorror-all.jar (fat JAR)
+ *   ./gradlew run            -> run from source
+ *
+ * See build_exe.bat (Windows) for the jpackage step that turns the fat JAR into
+ * a standalone, double-clickable MansionHorror.exe with a bundled JRE.
+ */
+plugins {
+    id 'java'
+    id 'application'
+    // com.gradleup.shadow is the maintained fork of the old com.github.johnrengelman.shadow
+    id 'com.gradleup.shadow' version '8.3.5'
+}
+
+group = 'com.mansionhorror'
+version = '1.0.0'
+
+ext {
+    // Minie 8.2.0 is compiled against jMonkeyEngine 3.6.1-stable.
+    jmeVersion = '3.6.1-stable'
+    minieVersion = '8.2.0'
+    gsonVersion = '2.10.1'
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    // jMonkeyEngine 3.6.x targets Java 8 bytecode but runs happily on 21.
+    // We compile and run on 21 (required by build_exe.bat / jpackage).
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+    options.compilerArgs << '-Xlint:unchecked'
+}
+
+dependencies {
+    // --- jMonkeyEngine -------------------------------------------------------
+    implementation "org.jmonkeyengine:jme3-core:${jmeVersion}"
+    implementation "org.jmonkeyengine:jme3-desktop:${jmeVersion}"
+    implementation "org.jmonkeyengine:jme3-lwjgl3:${jmeVersion}"   // LWJGL 3 window + OpenAL + natives for all desktop OSes
+    implementation "org.jmonkeyengine:jme3-plugins:${jmeVersion}"  // glTF loader (Sketchfab .gltf/.glb)
+    implementation "org.jmonkeyengine:jme3-effects:${jmeVersion}"  // FilterPostProcessor filters (fog, bloom, FXAA, ...)
+
+    // --- Physics -------------------------------------------------------------
+    implementation "com.github.stephengold:Minie:${minieVersion}"
+
+    // --- JSON (Sketchfab Data API v3) ---------------------------------------
+    implementation "com.google.code.gson:gson:${gsonVersion}"
+}
+
+application {
+    mainClass = 'com.mansionhorror.Main'
+    applicationDefaultJvmArgs = ['-Xms512m', '-Xmx2g']
+}
+
+// -----------------------------------------------------------------------------
+// Fat JAR (all-in-one, includes every dependency and the LWJGL native libraries)
+// -----------------------------------------------------------------------------
+shadowJar {
+    archiveBaseName = 'MansionHorror'
+    archiveClassifier = 'all'
+    archiveVersion = ''
+    mergeServiceFiles()
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    // Signed dependency jars carry signature files that break an uber-jar.
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    exclude 'META-INF/MANIFEST.MF'
+    manifest {
+        attributes(
+                'Main-Class': 'com.mansionhorror.Main',
+                'Implementation-Title': 'Mansion Horror',
+                'Implementation-Version': project.version
+        )
+    }
+}
+
+jar {
+    archiveBaseName = 'MansionHorror'
+    archiveClassifier = 'thin'
+    manifest {
+        attributes 'Main-Class': 'com.mansionhorror.Main'
+    }
+}
+
+build.dependsOn shadowJar
+
+tasks.named('run', JavaExec) {
+    jvmArgs = ['-Xms512m', '-Xmx2g']
+    // Allow the game to find config.properties / assets next to the project root.
+    workingDir = projectDir
+}
+
+// Small convenience task: `./gradlew printJarPath` is used by build_exe.bat.
+tasks.register('printJarPath') {
+    dependsOn shadowJar
+    doLast {
+        println "FAT_JAR=${shadowJar.archiveFile.get().asFile.absolutePath}"
+    }
+}
