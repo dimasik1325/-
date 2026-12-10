@@ -13,6 +13,7 @@ import com.jme3.util.BufferUtils;
 import javax.sound.sampled.AudioFileFormat;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.UnsupportedAudioFileException;
 import javax.sound.sampled.AudioSystem;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -627,7 +628,7 @@ public final class ProceduralAudio {
                 out.write(chunk, 0, read);
             }
             return out.toByteArray();
-        } catch (IOException | RuntimeException ex) {
+        } catch (IOException | UnsupportedAudioFileException | RuntimeException ex) {
             System.err.println("[audio] WAV decoding failed: " + ex.getMessage());
             return null;
         }

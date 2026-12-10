@@ -51,11 +51,19 @@ jobs:
           $lines = Get-Content gradle.log
           $pattern = '(?<file>[A-Za-z0-9_\-]+[.]java):(?<line>[0-9]+): (?<kind>error|warning): (?<text>.*)'
           $shown = 0
-          foreach ($e in $lines) {
-            if ($e -match $pattern) {
+          for ($i = 0; $i -lt $lines.Count; $i++) {
+            $line = $lines[$i]
+            if ($line -match $pattern) {
+              $file = $Matches['file']
+              $lineNo = $Matches['line']
+              $text = $Matches['text']
               $shown = $shown + 1
               if ($shown -le 40) {
-                Write-Host "::error file=$($Matches['file']),line=$($Matches['line'])::$($Matches['text'])"
+                $last = [Math]::Min($i + 3, $lines.Count - 1)
+                $extra = ($lines[($i + 1)..$last] | ForEach-Object { $_.Trim() }) -join ' / '
+                $detail = ($text + ' || ' + $extra)
+                if ($detail.Length -gt 400) { $detail = $detail.Substring(0, 400) }
+                Write-Host "::error file=$file,line=$lineNo::$detail"
               }
             }
           }

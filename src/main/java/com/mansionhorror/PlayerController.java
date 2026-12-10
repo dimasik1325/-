@@ -83,6 +83,8 @@ public final class PlayerController implements ActionListener, AnalogListener {
 
     // --------------------------------------------------------------- player
     private final Set<String> collectedKeys = new LinkedHashSet<>();
+    /** Mappings currently held down; InputManager exposes no query for that. */
+    private final Set<String> heldKeys = new java.util.HashSet<>();
     private final Vector3f lastPosition = new Vector3f();
     private final Vector3f walkDirection = new Vector3f();
     private final List<PhysicsRayTestResult> rayResults = new ArrayList<>();
@@ -197,7 +199,9 @@ public final class PlayerController implements ActionListener, AnalogListener {
         input.addMapping("Act.Interact", new KeyTrigger(KeyInput.KEY_E));
         input.addMapping("Act.Torch", new KeyTrigger(KeyInput.KEY_F));
 
-        input.addListener(this, "Act.Interact", "Act.Torch");
+        input.addListener(this, "Act.Interact", "Act.Torch",
+                "Move.Forward", "Move.Back", "Move.Left", "Move.Right",
+                "Move.Sprint", "Move.Sprint2", "Move.Crouch", "Move.Crouch2", "Move.Jump");
     }
 
     public void unregisterInput() {
@@ -240,6 +244,11 @@ public final class PlayerController implements ActionListener, AnalogListener {
 
     @Override
     public void onAction(String name, boolean pressed, float tpf) {
+        if (pressed) {
+            heldKeys.add(name);
+        } else {
+            heldKeys.remove(name);
+        }
         if (!pressed || !inputEnabled || dead) {
             return;
         }
@@ -264,6 +273,10 @@ public final class PlayerController implements ActionListener, AnalogListener {
         if (focus != null && focus.isAvailable()) {
             focus.interact(this);
         }
+    }
+
+    private boolean isHeld(String mapping) {
+        return heldKeys.contains(mapping);
     }
 
     public void toggleTorch() {
@@ -291,6 +304,9 @@ public final class PlayerController implements ActionListener, AnalogListener {
 
     public void update(float tpf, boolean inputAllowed, float distanceToStalker) {
         this.inputEnabled = inputAllowed && !dead && !escaped;
+        if (!this.inputEnabled) {
+            heldKeys.clear();
+        }
         this.stalkerDistance = distanceToStalker;
 
         damageFlash = Math.max(0f, damageFlash - tpf * 1.35f);
@@ -315,14 +331,12 @@ public final class PlayerController implements ActionListener, AnalogListener {
             character.setWalkDirection(Vector3f.ZERO);
             return;
         }
-        var inputManager = app.getInputManager();
-
-        boolean forward = inputEnabled && inputManager.isPressed("Move.Forward");
-        boolean back = inputEnabled && inputManager.isPressed("Move.Back");
-        boolean left = inputEnabled && inputManager.isPressed("Move.Left");
-        boolean right = inputEnabled && inputManager.isPressed("Move.Right");
-        boolean wantsCrouch = inputEnabled && (inputManager.isPressed("Move.Crouch") || inputManager.isPressed("Move.Crouch2"));
-        boolean wantsSprint = inputEnabled && (inputManager.isPressed("Move.Sprint") || inputManager.isPressed("Move.Sprint2"));
+        boolean forward = inputEnabled && isHeld("Move.Forward");
+        boolean back = inputEnabled && isHeld("Move.Back");
+        boolean left = inputEnabled && isHeld("Move.Left");
+        boolean right = inputEnabled && isHeld("Move.Right");
+        boolean wantsCrouch = inputEnabled && (isHeld("Move.Crouch") || isHeld("Move.Crouch2"));
+        boolean wantsSprint = inputEnabled && (isHeld("Move.Sprint") || isHeld("Move.Sprint2"));
 
         if (noteOpen) {
             forward = back = left = right = wantsSprint = wantsCrouch = false;
@@ -364,7 +378,7 @@ public final class PlayerController implements ActionListener, AnalogListener {
         }
         character.setWalkDirection(walkDirection);
 
-        if (inputEnabled && inputManager.isPressed("Move.Jump") && !crouching && !hidden) {
+        if (inputEnabled && isHeld("Move.Jump") && !crouching && !hidden) {
             character.jump();
         }
 
