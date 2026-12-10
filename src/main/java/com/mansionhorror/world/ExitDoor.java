@@ -67,7 +67,7 @@ public final class ExitDoor implements Interactable {
 
         context.worldRoot.attachChild(node);
         context.physicsSpace.add(collider);
-        node.setUserData(USER_DATA_KEY, this);
+        Interactable.attach(node, this);
     }
 
     @Override

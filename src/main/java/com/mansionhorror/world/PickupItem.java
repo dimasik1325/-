@@ -55,7 +55,7 @@ public final class PickupItem implements Interactable {
         Spatial visual = buildVisual();
         node.attachChild(visual);
         context.worldRoot.attachChild(node);
-        node.setUserData(USER_DATA_KEY, this);
+        Interactable.attach(node, this);
     }
 
     private Spatial buildVisual() {
@@ -113,7 +113,7 @@ public final class PickupItem implements Interactable {
         }
         collected = true;
         node.removeFromParent();
-        node.setUserData(USER_DATA_KEY, null);
+        Interactable.detach(node);
 
         switch (kind) {
             case KEY:

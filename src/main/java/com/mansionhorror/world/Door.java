@@ -83,7 +83,7 @@ public final class Door implements Interactable {
         body.setKinematic(true);
 
         applyRotation();
-        hinge.setUserData(USER_DATA_KEY, this);
+        Interactable.attach(hinge, this);
     }
 
     private Spatial buildLeafVisual(float width, float height) {

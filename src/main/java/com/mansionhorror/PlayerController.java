@@ -549,15 +549,7 @@ public final class PlayerController implements ActionListener, AnalogListener {
     }
 
     private Interactable findInteractable(Spatial spatial) {
-        Spatial current = spatial;
-        while (current != null) {
-            Object data = current.getUserData(Interactable.USER_DATA_KEY);
-            if (data instanceof Interactable) {
-                return (Interactable) data;
-            }
-            current = current.getParent();
-        }
-        return null;
+        return Interactable.find(spatial);
     }
 
     private void updateCamera(float tpf) {

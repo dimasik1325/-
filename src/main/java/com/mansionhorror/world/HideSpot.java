@@ -61,7 +61,7 @@ public final class HideSpot implements Interactable {
         this.exitPosition = base.add(forward.mult(0.95f));
         this.interiorPosition = base.add(new Vector3f(0f, 1.28f, 0f)).subtract(forward.mult(0.06f));
 
-        node.setUserData(USER_DATA_KEY, this);
+        Interactable.attach(node, this);
     }
 
     @Override

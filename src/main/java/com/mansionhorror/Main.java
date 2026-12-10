@@ -459,6 +459,7 @@ public final class Main extends SimpleApplication implements ActionListener {
 
         stateManager.detach(bullet);
         bullet = null;
+        com.mansionhorror.world.Interactable.clearRegistry();
 
         rootNode.detachAllChildren();
         LightList lights = rootNode.getLocalLightList();
