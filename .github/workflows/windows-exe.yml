@@ -87,13 +87,26 @@ jobs:
         if: always()
         shell: pwsh
         run: |
+          Write-Host '=== jar contents ==='
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead('build\libs\MansionHorror-all.jar')
+          $natives = $zip.Entries | Where-Object { $_.FullName -like 'native/*' }
+          Write-Host "::notice title=jar::native entries: $($natives.Count)"
+          $natives | Select-Object -First 12 | ForEach-Object {
+            Write-Host "::notice title=jar::native/$($_.FullName) $($_.Length)"
+          }
+          $dll = $zip.Entries | Where-Object { $_.FullName -like '*.dll' }
+          Write-Host "::notice title=jar::dll entries: $($dll.Count)"
+          $zip.Dispose()
+
           $lines = Get-Content selftest.log -ErrorAction SilentlyContinue
           $shown = 0
           foreach ($l in $lines) {
-            if ($l -match '\[selftest\]') {
-              $shown = $shown + 1
-              $text = $l.Trim()
-              if ($text.Length -gt 400) { $text = $text.Substring(0, 400) }
+            $text = $l.Trim()
+            if ($text.Length -eq 0) { continue }
+            if ($text.Length -gt 380) { $text = $text.Substring(0, 380) }
+            $shown = $shown + 1
+            if ($shown -le 60) {
               Write-Host "::notice title=selftest::$text"
             }
           }
