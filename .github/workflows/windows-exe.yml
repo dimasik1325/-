@@ -1,0 +1,117 @@
+name: Windows executable
+
+# Builds the game on a real Windows runner, packages it with jpackage into a
+# portable MansionHorror.exe (bundled Java runtime) and publishes the archive
+# as a release asset plus a workflow artifact.
+
+on:
+  push:
+    branches: [ '**' ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to publish (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Compile and build the fat JAR
+        shell: pwsh
+        run: .\gradlew.bat --no-daemon --stacktrace clean shadowJar
+
+      - name: Stage the fat JAR
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path stage | Out-Null
+          if (-not (Test-Path 'build\libs\MansionHorror-all.jar')) {
+            Write-Error 'build\libs\MansionHorror-all.jar was not produced'
+            exit 1
+          }
+          Copy-Item 'build\libs\MansionHorror-all.jar' 'stage\MansionHorror-all.jar'
+
+      - name: jpackage app-image (portable, bundled JRE)
+        shell: pwsh
+        run: |
+          jpackage --type app-image `
+            --name MansionHorror `
+            --app-version 1.0.0 `
+            --vendor "Mansion Horror" `
+            --description "A first-person psychological survival-horror game" `
+            --input stage `
+            --main-jar MansionHorror-all.jar `
+            --main-class com.mansionhorror.Main `
+            --dest dist `
+            --java-options "-Xms512m" `
+            --java-options "-Xmx2g" `
+            --java-options "-Dfile.encoding=UTF-8"
+          Copy-Item 'config.properties.example' 'dist\MansionHorror\config.properties'
+          Copy-Item 'README.md' 'dist\MansionHorror\README.md'
+          Get-ChildItem dist\MansionHorror | Format-Table Name, Length
+
+      - name: Smoke test (start the game and stop it)
+        shell: pwsh
+        run: |
+          $exe = Resolve-Path 'dist\MansionHorror\MansionHorror.exe'
+          $p = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+          Start-Sleep -Seconds 25
+          if ($p.HasExited) {
+            Write-Host "Process exited early with code $($p.ExitCode) - see logs above"
+            exit 1
+          }
+          Write-Host 'Game process is alive after 25 s - stopping it.'
+          Stop-Process -Id $p.Id -Force
+
+      - name: Zip the portable build
+        shell: pwsh
+        run: Compress-Archive -Path 'dist\MansionHorror' -DestinationPath 'MansionHorror-windows-x64.zip' -Force
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MansionHorror-windows-x64
+          path: MansionHorror-windows-x64.zip
+          retention-days: 90
+
+      - name: Publish release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release_tag || 'v1.0.0' }}
+          name: Mansion Horror ${{ github.event.inputs.release_tag || 'v1.0.0' }}
+          draft: false
+          fail_on_unmatched_files: true
+          body: |
+            **Mansion Horror** - a first-person psychological survival-horror game
+            (Java 21, jMonkeyEngine 3.6.1, Minie 8.2).
+
+            ### Download
+            `MansionHorror-windows-x64.zip` - unzip anywhere and run
+            `MansionHorror\MansionHorror.exe`. No Java installation is required;
+            a private runtime is bundled next to the executable.
+
+            ### Optional: real Sketchfab models
+            Put your Sketchfab Data API token in `config.properties` next to the
+            executable (`sketchfab.api.token=...`) or set `SKETCHFAB_API_TOKEN`.
+            Without a token the game runs on its procedural PBR assets - fully
+            playable, no download, no internet.
+
+            Controls: **WASD** move, **Shift** sprint, **Ctrl** crouch,
+            **E** interact, **F** flashlight, **Esc** pause, **R** restart after death.
+          files: MansionHorror-windows-x64.zip
