@@ -15,6 +15,7 @@ import com.jme3.math.Vector3f;
 import com.jme3.scene.Node;
 import com.jme3.system.AppSettings;
 import com.jme3.system.JmeSystem;
+import com.jme3.system.NativeLibraryLoader;
 
 import java.util.List;
 
@@ -144,6 +145,7 @@ public final class Main extends SimpleApplication implements ActionListener {
 
     @Override
     public void simpleInitApp() {
+        ensureBulletNatives();
         // Reset every piece of per-session state so a restart behaves like a launch.
         state = State.BOOT;
         bootStep = 0;
@@ -532,6 +534,26 @@ public final class Main extends SimpleApplication implements ActionListener {
         return worldRoot;
     }
 
+    private static boolean bulletNativesLoaded = false;
+
+    /**
+     * Minie hands its Bullet natives to jME's loader but never triggers it
+     * (only Minie's own tests call this). Without it the first physics call
+     * dies with UnsatisfiedLinkError, so the game loads the library itself.
+     */
+    static void ensureBulletNatives() {
+        if (bulletNativesLoaded) {
+            return;
+        }
+        try {
+            NativeLibraryLoader.loadNativeLibrary("bulletjme", true);
+            bulletNativesLoaded = true;
+            System.out.println("[boot] Bullet natives ready");
+        } catch (Throwable t) {
+            System.err.println("[boot] Bullet natives failed to load: " + t);
+        }
+    }
+
     public BulletAppState bullet() {
         return bullet;
     }
@@ -578,6 +600,11 @@ public final class Main extends SimpleApplication implements ActionListener {
             loader.prepareAsync();
             ModelLibrary models = new ModelLibrary(loader, manager);
 
+            ensureBulletNatives();
+            if (!bulletNativesLoaded) {
+                System.err.println("[selftest] FAIL: Bullet natives unavailable");
+                return 5;
+            }
             PhysicsSpace space = new PhysicsSpace(PhysicsSpace.BroadphaseType.DBVT);
             space.setGravity(new Vector3f(0f, -9.81f, 0f));
             Node world = new Node("world-root");
